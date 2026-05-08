@@ -69,15 +69,7 @@ class CollectionSchemas:
         fields = [
             {"FieldName": "id", "FieldType": "string", "IsPrimaryKey": True},
             {"FieldName": "uri", "FieldType": "path"},
-            # type 字段：当前版本未使用，保留用于未来扩展
-            # 预留用于表示资源的具体类型，如 "file", "directory", "image", "video", "repository" 等
             {"FieldName": "type", "FieldType": "string"},
-            # context_type 字段：区分上下文的大类
-            # 枚举值："resource"（资源，默认）, "memory"（记忆）, "skill"（技能）
-            # 推导规则：
-            #   - URI 以 viking://agent/skills 开头 → "skill"
-            #   - URI 包含 "memories" → "memory"
-            #   - 其他情况 → "resource"
             {"FieldName": "context_type", "FieldType": "string"},
             {"FieldName": "vector", "FieldType": "vector", "Dim": vector_dim},
             {"FieldName": "sparse_vector", "FieldType": "sparse_vector"},
@@ -87,15 +79,6 @@ class CollectionSchemas:
         ]
         fields.extend(
             [
-                # level 字段：区分 L0/L1/L2 层级
-                # 枚举值：
-                #   - 0 = L0（abstract，摘要）
-                #   - 1 = L1（overview，概览）
-                #   - 2 = L2（detail/content，详情/内容，默认）
-                # URI 命名规则：
-                #   - level=0: {目录}/.abstract.md
-                #   - level=1: {目录}/.overview.md
-                #   - level=2: {文件路径}
                 {"FieldName": "level", "FieldType": "int64"},
                 {"FieldName": "name", "FieldType": "string"},
                 {"FieldName": "description", "FieldType": "string"},
@@ -277,7 +260,7 @@ async def init_context_collection(storage) -> bool:
 
     logger.warning(
         "Existing collection embedding metadata does not match current configuration. "
-        "existing=%s, current=%s. Continuing anyway — search quality may degrade if "
+        "existing=%s, current=%s. Continuing anyway  search quality may degrade if "
         "the embedding model actually changed.",
         existing_embedding_meta,
         embedding_meta,
@@ -446,7 +429,7 @@ class TextEmbeddingHandler(DequeueHandlerBase):
                         self.report_requeue()
                         report_success = True
                         return None
-                    # No queue manager — cannot re-enqueue, drop with error
+                    # No queue manager  cannot re-enqueue, drop with error
                     request_failed_message = "Circuit breaker open and no queue manager"
                     report_error_args = ("Circuit breaker open and no queue manager", data)
                     return None
@@ -498,7 +481,7 @@ class TextEmbeddingHandler(DequeueHandlerBase):
                             report_error_args = (error_msg, data)
                             return None
 
-                        # Transient or unknown — re-enqueue for retry
+                        # Transient or unknown  re-enqueue for retry
                         logger.warning(error_msg)
                         self._circuit_breaker.record_failure(embed_err)
                         if getattr(self._vikingdb, "has_queue_manager", False):

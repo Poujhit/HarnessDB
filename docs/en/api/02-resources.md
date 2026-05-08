@@ -55,7 +55,7 @@ Resources go through the following processing stages when added:
 
 ```
 Source Input -> Parse -> Resource Tree Build -> Persistence -> Semantic Processing
-    ↓           ↓            ↓                 ↓               ↓
+                                                           
   URL/File    Parser    TreeBuilder        AGFS       Summarizer/Vector
 ```
 

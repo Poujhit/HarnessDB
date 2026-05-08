@@ -16,9 +16,9 @@ if pgrep -f "vikingbot.*openapi" > /dev/null 2>&1 || pgrep -f "vikingbot.*gatewa
     pkill -f "vikingbot.*openapi" 2>/dev/null || true
     pkill -f "vikingbot.*gateway" 2>/dev/null || true
     sleep 2
-    echo "  ✓ Stopped vikingbot processes"
+    echo "   Stopped vikingbot processes"
 else
-    echo "  ✓ No vikingbot processes found"
+    echo "   No vikingbot processes found"
 fi
 
 # Kill existing openviking-server processes
@@ -33,12 +33,12 @@ if pgrep -f "openviking-server" > /dev/null 2>&1; then
         pkill -9 -f "openviking-server" 2>/dev/null || true
         sleep 1
     fi
-    echo "  ✓ Stopped openviking-server processes"
+    echo "   Stopped openviking-server processes"
 else
-    echo "  ✓ No openviking-server processes found"
+    echo "   No openviking-server processes found"
 fi
 
 echo ""
 echo "=========================================="
-echo "✓ All processes stopped"
+echo " All processes stopped"
 echo "=========================================="

@@ -10,7 +10,7 @@ try:
     # Add resource (supports URL, file, or directory)
     add_result = client.add_resource(
         path="/Users/bytedance/Downloads/exp/experience_data_mini.json",
-        resource_type="json",  # 明确指定类型
+        resource_type="json",
         tags=["large_data", "agent_context", "structured"],
     )
     root_uri = add_result["root_uri"]

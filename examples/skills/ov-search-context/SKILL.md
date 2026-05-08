@@ -4,7 +4,7 @@ description: Search context data(memories, skills and resource) from OpenViking 
 compatibility: CLI configured at `~/.openviking/ovcli.conf`
 ---
 # OpenViking (OV) context searching
-The `ov search` command performs context-aware retrieval across all memories and resources in OpenViking — combining semantic understanding with directory recursive retrieval to find the most relevant context for any query.
+The `ov search` command performs context-aware retrieval across all memories and resources in OpenViking  combining semantic understanding with directory recursive retrieval to find the most relevant context for any query.
 
 ## Table of Content
 - When to Use

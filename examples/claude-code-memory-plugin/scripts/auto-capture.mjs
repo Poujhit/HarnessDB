@@ -4,10 +4,10 @@
  * Auto-Capture Hook Script for Claude Code
  *
  * Triggered by Stop hook.
- * Reads transcript_path from stdin → extracts INCREMENTAL new turns since last
- * capture → pushes them to a PERSISTENT per-CC-session OpenViking session.
+ * Reads transcript_path from stdin  extracts INCREMENTAL new turns since last
+ * capture  pushes them to a PERSISTENT per-CC-session OpenViking session.
  *
- * Unlike the previous one-shot model (create→add→extract→delete every Stop),
+ * Unlike the previous one-shot model (createaddextractdelete every Stop),
  * this keeps a stable ovSessionId derived from the CC session_id. OV's own
  * auto_commit_threshold (openviking/session/session.py) drives archive + extract.
  * This preserves cross-turn context for the memory extractor, produces archives
@@ -83,11 +83,11 @@ async function saveState(sessionId, state) {
 
 const MEMORY_TRIGGERS = [
   /remember|preference|prefer|important|decision|decided|always|never/i,
-  /记住|偏好|喜欢|喜爱|崇拜|讨厌|害怕|重要|决定|总是|永远|优先|习惯|爱好|擅长|最爱|不喜欢/i,
+  /||||||||||||||||/i,
   /[\w.-]+@[\w.-]+\.\w+/,
   /\+\d{10,}/,
-  /(?:我|my)\s*(?:是|叫|名字|name|住在|live|来自|from|生日|birthday|电话|phone|邮箱|email)/i,
-  /(?:我|i)\s*(?:喜欢|崇拜|讨厌|害怕|擅长|不会|爱|恨|想要|需要|希望|觉得|认为|相信)/i,
+  /(?:|my)\s*(?:|||name||live||from||birthday||phone||email)/i,
+  /(?:|i)\s*(?:|||||||||||||)/i,
   /(?:favorite|favourite|love|hate|enjoy|dislike|admire|idol|fan of)/i,
 ];
 
@@ -97,13 +97,13 @@ const SYSTEM_REMINDER_BLOCK_RE = /<system-reminder>[\s\S]*?<\/system-reminder>/g
 const SUBAGENT_CONTEXT_LINE_RE = /^\[Subagent Context\][^\n]*$/gmi;
 const COMMAND_TEXT_RE = /^\/[a-z0-9_-]{1,64}\b/i;
 const NON_CONTENT_TEXT_RE = /^[\p{P}\p{S}\s]+$/u;
-const CJK_CHAR_RE = /[぀-ヿ㐀-鿿豈-﫿가-힯]/;
+const CJK_CHAR_RE = /[----]/;
 // Question-only heuristic (ported from openclaw-plugin/text-utils.ts
 // looksLikeQuestionOnlyText). Pure interrogatives rarely yield memories.
-const QUESTION_ONLY_RE = /^(who|what|when|where|why|how|is|are|does|did|can|could|would|should|may|might|will|谁|什么|何|哪|为什么|怎么|如何|是|会|能|能否)\b.{0,200}[?？]$/i;
+const QUESTION_ONLY_RE = /^(who|what|when|where|why|how|is|are|does|did|can|could|would|should|may|might|will|||||||||||)\b.{0,200}[?]$/i;
 
 // Strip plugin-injected blocks (auto-recall context, system reminders,
-// subagent context, relevant-memories) without collapsing whitespace —
+// subagent context, relevant-memories) without collapsing whitespace 
 // preserves the user's original formatting (newlines, code blocks) for
 // storage in OV. Without this, the auto-recall block we inject this turn
 // would be captured back into OV next turn, causing a self-referential
@@ -154,7 +154,7 @@ function shouldCapture(text) {
     return { capture: false, reason: "no_trigger", text: normalized };
   }
 
-  // semantic mode — always capture
+  // semantic mode  always capture
   return { capture: true, reason: "semantic", text: normalized };
 }
 
@@ -177,14 +177,14 @@ function parseTranscript(content) {
 }
 
 // Tool result (output) retention. 0 = drop tool_result blocks entirely; >0 = keep,
-// truncated to that many chars. Default 0 — memory extraction signal lives in the
+// truncated to that many chars. Default 0  memory extraction signal lives in the
 // agent's prose summary of what happened, not in the raw bytes the tool returned
 // (file contents, web pages, command stdout). Operators who want replay-style
 // archives can set this >0 to retain truncated results.
 const TOOL_RESULT_MAX_CHARS = 0;
 
 function formatToolInput(value) {
-  // Tool inputs are agent-authored. We keep them verbatim — they're usually short
+  // Tool inputs are agent-authored. We keep them verbatim  they're usually short
   // (URLs, file paths, queries) and a pathologically long input is itself signal
   // worth surfacing to the memory extractor.
   if (typeof value === "string") return value;
@@ -402,10 +402,10 @@ async function main() {
   // user message* (length bounds, command/punctuation/question-only filters, keyword
   // trigger). Applied to a multi-turn batch concatenated by formatTurnsAsText(), it
   // misfires:
-  //   - tool I/O inlining easily pushes combined text over captureMaxLength → entire
-  //     batch silently dropped + state advanced → permanent data loss
-  //   - JSON-shaped tool I/O can match the punctuation-only regex → non_content drop
-  //   - a leading `/cmd` user turn flips the whole batch to `command` → drop
+  //   - tool I/O inlining easily pushes combined text over captureMaxLength  entire
+  //     batch silently dropped + state advanced  permanent data loss
+  //   - JSON-shaped tool I/O can match the punctuation-only regex  non_content drop
+  //   - a leading `/cmd` user turn flips the whole batch to `command`  drop
   //   - a question-shaped user turn ("why?") tags the whole batch as question_only
   // For batches we only need: skip empty batches, and (keyword mode) require *some*
   // user turn to carry a trigger phrase. Per-turn substance is already bounded by
@@ -469,7 +469,7 @@ async function main() {
 
   // Snapshot for the statusline. Lives across sessions; statusline reads it
   // alongside last-recall.json to show pending/committed counts. commit_count
-  // is the running total of archives this session has produced — distinct
+  // is the running total of archives this session has produced  distinct
   // from `committed` (which is just whether THIS turn triggered a commit).
   writeJsonState("last-capture.json", {
     turns_captured: result.ok,
@@ -483,7 +483,7 @@ async function main() {
     cc_session_id: sessionId,
   });
 
-  // Cross-session daily counter — number of archives produced today across
+  // Cross-session daily counter  number of archives produced today across
   // all CC sessions. Cheap proxy for "how much OV digested today" without
   // hitting the server again. Resets on date rollover.
   if (committed) {

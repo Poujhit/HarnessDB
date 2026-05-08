@@ -315,7 +315,7 @@ async def test_sdk_find_summary_only_telemetry(http_client):
 
 
 async def test_sdk_full_workflow(http_client):
-    """End-to-end: add resource → wait → find → session → ls → rm."""
+    """End-to-end: add resource  wait  find  session  ls  rm."""
     client, _ = http_client
 
     # Add resource

@@ -2,20 +2,20 @@
 # SPDX-License-Identifier: AGPL-3.0
 """SQLite-backed OAuth state storage.
 
-Holds three tables — DCR clients, short-lived codes (auth codes + OTPs share
+Holds three tables  DCR clients, short-lived codes (auth codes + OTPs share
 this table, distinguished by ``kind``), and refresh tokens. Uses stdlib
 ``sqlite3`` wrapped in ``asyncio.to_thread`` for async ergonomics; Phase 1
 QPS doesn't justify the new ``aiosqlite`` dependency.
 
 Concurrency: a single ``sqlite3.Connection`` is shared across worker threads
-(``check_same_thread=False``). Every DB access — both reads and writes —
+(``check_same_thread=False``). Every DB access  both reads and writes 
 serializes through ``self._lock``, because the stdlib connection's cursor
 state is not safe for concurrent use across threads. With ``isolation_level=
 None`` each statement is autocommitted, so the lock granularity is per-call.
 
 Atomicity guarantee: one-shot consumption (OTP / auth code / refresh) is done
 via a single ``UPDATE ... WHERE used = 0 RETURNING ...`` so that two concurrent
-consumers cannot both succeed — the loser sees zero rows and is rejected.
+consumers cannot both succeed  the loser sees zero rows and is rejected.
 """
 
 from __future__ import annotations
@@ -492,7 +492,7 @@ class OAuthStore:
         Returns the original token's identity/scope claims, or None if the
         token is unknown/expired/already consumed. Reuse detection: callers
         that get None for a previously-known token MUST call ``revoke_chain``
-        to invalidate the entire family — see RFC 9700 §4.14.
+        to invalidate the entire family  see RFC 9700 4.14.
         """
         token_hash = hash_secret(token_plain)
         replaced_hash = hash_secret(replaced_by_plain) if replaced_by_plain else None
@@ -772,7 +772,7 @@ class OAuthStore:
         """Atomically mark a pending authorization as verified and bind identity.
 
         ``verified_key_fp`` is the SHA-256 fingerprint of the API key behind
-        the verifying request — every OAuth token derived from this pending
+        the verifying request  every OAuth token derived from this pending
         row inherits it for lifecycle binding.
 
         Returns True on success, False if the row is missing, expired, or
@@ -816,9 +816,9 @@ class OAuthStore:
                 "DELETE FROM oauth_codes WHERE expires_at < ? OR used = 1", (now,)
             ).rowcount
             # Refresh tombstones (consumed=1) are KEPT until the row's natural
-            # expires_at. Replay detection (RFC 9700 §4.14) depends on being
+            # expires_at. Replay detection (RFC 9700 4.14) depends on being
             # able to distinguish "I've seen this token, it was consumed" from
-            # "never seen this token" — deleting tombstones early collapses
+            # "never seen this token"  deleting tombstones early collapses
             # those two cases and silently breaks family revocation. Storage
             # cost is bounded by the refresh TTL (default 30d).
             refreshes = self._conn.execute(

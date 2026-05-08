@@ -35,7 +35,7 @@ jobs:
     steps:
       - name: Clean up previous artifacts
         run: |
-          echo "🧹 Cleaning up previous artifacts..."
+          echo " Cleaning up previous artifacts..."
           
           # Clean up old test reports
           echo "  - Removing old test reports..."
@@ -58,11 +58,11 @@ jobs:
           echo "  - Removing __pycache__ directories..."
           find tests/oc2ov_test -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
           
-          echo "✅ Cleanup completed"
+          echo " Cleanup completed"
 
       - name: Debug - Start
         run: |
-          echo "🚀 Job started at $(date)"
+          echo " Job started at $(date)"
           echo "Runner: $(hostname)"
           echo "Working directory: $(pwd)"
           echo "Python version: $(python3 --version 2>&1 || echo 'Python not found')"
@@ -80,7 +80,7 @@ jobs:
 
       - name: Upgrade OpenViking to latest main
         run: |
-          echo "🔄 Upgrading OpenViking to latest main branch..."
+          echo " Upgrading OpenViking to latest main branch..."
           
           # Make upgrade script executable
           chmod +x tests/oc2ov_test/upgrade_openviking.sh
@@ -88,22 +88,22 @@ jobs:
           # Run upgrade script
           bash tests/oc2ov_test/upgrade_openviking.sh
           
-          echo "✅ OpenViking upgrade completed"
+          echo " OpenViking upgrade completed"
           
           # Wait for services to be fully ready
-          echo "⏳ Waiting for services to be ready..."
+          echo " Waiting for services to be ready..."
           sleep 10
           
           # Health check
-          echo "🏥 Performing health check..."
+          echo " Performing health check..."
           
           echo "Checking OpenViking server (port 1933)..."
           for i in {1..10}; do
             if curl -sf http://127.0.0.1:1933/health 2>/dev/null | grep -q "healthy"; then
-              echo "✅ OpenViking server is healthy"
+              echo " OpenViking server is healthy"
               break
             else
-              echo "⏳ Attempt $i/10: OpenViking not ready, waiting..."
+              echo " Attempt $i/10: OpenViking not ready, waiting..."
               sleep 5
             fi
           done
@@ -111,49 +111,49 @@ jobs:
           echo "Checking OpenClaw gateway (port 18789)..."
           for i in {1..10}; do
             if ss -tuln 2>/dev/null | grep -q ":18789 "; then
-              echo "✅ OpenClaw gateway is listening on port 18789"
+              echo " OpenClaw gateway is listening on port 18789"
               break
             else
-              echo "⏳ Attempt $i/10: Gateway not ready, waiting..."
+              echo " Attempt $i/10: Gateway not ready, waiting..."
               sleep 5
             fi
           done
 
       - name: Install test dependencies
         run: |
-          echo "📦 Setting up Python virtual environment..."
+          echo " Setting up Python virtual environment..."
           cd tests/oc2ov_test
           
           # Create virtual environment
           python3 -m venv venv
-          echo "✅ Virtual environment created"
+          echo " Virtual environment created"
           
           # Activate and install dependencies
           source venv/bin/activate
           pip install --upgrade pip
           pip install -r requirements.txt
           pip install pytest pytest-html pytest-timeout
-          echo "✅ Dependencies installed in virtual environment"
+          echo " Dependencies installed in virtual environment"
 
       - name: Create settings.py from example
         run: |
-          echo "📝 Creating settings.py from settings.example.py..."
+          echo " Creating settings.py from settings.example.py..."
           cd tests/oc2ov_test/config
           
           # Check if settings.py exists
           if [ -f "settings.py" ]; then
-            echo "✅ settings.py already exists"
+            echo " settings.py already exists"
           else
             # Copy settings.example.py to settings.py
             cp settings.example.py settings.py
-            echo "✅ settings.py created from settings.example.py"
-            echo "⚠️  Note: Using default settings. For custom settings, manually create settings.py on the ECS node."
+            echo " settings.py created from settings.example.py"
+            echo "  Note: Using default settings. For custom settings, manually create settings.py on the ECS node."
           fi
 
       - name: Run P0 tests
         id: run-tests
         run: |
-          echo "🧪 Starting P0 tests..."
+          echo " Starting P0 tests..."
           cd tests/oc2ov_test
           
           # Activate virtual environment
@@ -172,7 +172,7 @@ jobs:
             --self-contained-html \
             --tb=short \
             --timeout=3600
-          echo "✅ P0 tests completed"
+          echo " P0 tests completed"
         continue-on-error: true
 
       - name: Upload test reports

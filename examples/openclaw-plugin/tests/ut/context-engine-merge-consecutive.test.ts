@@ -14,7 +14,7 @@ type AgentMessage = {
 };
 
 // =====================================================================
-// mergeConsecutiveUsers — core fix for issue #1724
+// mergeConsecutiveUsers  core fix for issue #1724
 // =====================================================================
 
 describe("mergeConsecutiveUsers", () => {
@@ -180,7 +180,7 @@ describe("mergeConsecutiveUsers + tool_result hoisting", () => {
 });
 
 // =====================================================================
-// ensureAlternation — defensive invariant for assistant-assistant
+// ensureAlternation  defensive invariant for assistant-assistant
 // =====================================================================
 
 describe("ensureAlternation", () => {
@@ -260,7 +260,7 @@ describe("issue #1724 end-to-end", () => {
     const assembled: AgentMessage[] = [
       // archive injection
       { role: "user", content: "[Session History Summary]\n# Working Memory\n..." },
-      // retained tail (5 alternating, ending in assistant — standard cadence)
+      // retained tail (5 alternating, ending in assistant  standard cadence)
       { role: "assistant", content: "previous response" },
       { role: "user", content: "got it" },
       { role: "assistant", content: "anything else?" },
@@ -277,7 +277,7 @@ describe("issue #1724 end-to-end", () => {
     ];
 
     // Simulate the full pipeline that buildAssembledContext now runs:
-    //   sanitizeToolUseResultPairing → mergeConsecutiveUsers → ensureAlternation
+    //   sanitizeToolUseResultPairing  mergeConsecutiveUsers  ensureAlternation
     // (sanitize step is a no-op for this scenario since there are no tool calls)
     const merged = mergeConsecutiveUsers(assembled);
     const final = ensureAlternation(merged);

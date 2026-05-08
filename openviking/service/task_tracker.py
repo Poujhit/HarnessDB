@@ -65,7 +65,7 @@ class TaskRecord:
         return d
 
 
-# ── Singleton ──
+#  Singleton 
 
 _instance: Optional["TaskTracker"] = None
 _init_lock = threading.Lock()
@@ -87,7 +87,7 @@ def reset_task_tracker() -> None:
     _instance = None
 
 
-# ── Sanitization ──
+#  Sanitization 
 
 _SENSITIVE_PATTERNS = re.compile(
     r"(sk-|cr_|ghp_|ntn_|xox[baprs]-|Bearer\s+)[a-zA-Z0-9._-]+",
@@ -105,7 +105,7 @@ def _sanitize_error(error: str) -> str:
     return sanitized
 
 
-# ── TaskTracker ──
+#  TaskTracker 
 
 
 class TaskTracker:
@@ -125,7 +125,7 @@ class TaskTracker:
         self._cleanup_task: Optional[asyncio.Task] = None
         logger.info("[TaskTracker] Initialized (in-memory, max_tasks=%d)", self.MAX_TASKS)
 
-    # ── Lifecycle ──
+    #  Lifecycle 
 
     def start_cleanup_loop(self) -> None:
         """Start the background TTL cleanup coroutine.
@@ -196,7 +196,7 @@ class TaskTracker:
         if not owner_account_id or not owner_user_id:
             raise ValueError("Task ownership requires non-empty owner_account_id and owner_user_id")
 
-    # ── CRUD ──
+    #  CRUD 
 
     def create(
         self,

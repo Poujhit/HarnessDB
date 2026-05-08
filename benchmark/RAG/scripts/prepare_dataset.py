@@ -45,7 +45,7 @@ def prepare_dataset(
             verify=True
         )
         if not download_success:
-            print(f"❌ Failed to download {dataset_name}")
+            print(f" Failed to download {dataset_name}")
             success = False
     else:
         print("\n[Step 1/2] Skipping download (--skip-download)")
@@ -69,7 +69,7 @@ def prepare_dataset(
             sample_mode
         )
         if not sample_success:
-            print(f"❌ Failed to sample {dataset_name}")
+            print(f" Failed to sample {dataset_name}")
             success = False
     elif skip_sampling:
         print("\n[Step 2/2] Skipping sampling (--skip-sampling)")
@@ -240,13 +240,13 @@ Examples:
     print(f"Success: {success_count}/{len(datasets)} datasets")
     
     if success_count == len(datasets):
-        print("\n✅ All datasets prepared successfully!")
+        print("\n All datasets prepared successfully!")
         print(f"\nPrepared datasets are in: {output_dir}")
         print("\nYou can now use these datasets with the RAG benchmark.")
         print("\nUpdate your config file's 'dataset_path' path to point to the prepared dataset.")
         return 0
     else:
-        print(f"\n❌ {len(datasets) - success_count} dataset(s) failed to prepare")
+        print(f"\n {len(datasets) - success_count} dataset(s) failed to prepare")
         return 1
 
 

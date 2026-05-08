@@ -288,7 +288,6 @@ class SemanticProcessor(DequeueHandlerBase):
                             target_exists = await viking_fs.exists(
                                 msg.target_uri, ctx=self._current_ctx
                             )
-                            # Check if target URI exists and is not the same as the source URI（避免重复处理）
                             if target_exists and msg.uri != msg.target_uri:
                                 is_incremental = True
                                 logger.info(
@@ -360,7 +359,7 @@ class SemanticProcessor(DequeueHandlerBase):
                     )
                 self.report_error(str(e), data)
             else:
-                # Transient or unknown — re-enqueue for retry
+                # Transient or unknown  re-enqueue for retry
                 logger.warning(
                     f"Transient API error processing semantic message, re-enqueueing: {e}",
                     exc_info=True,
@@ -1105,7 +1104,7 @@ class SemanticProcessor(DequeueHandlerBase):
         many_files = len(file_summaries) > semantic.overview_batch_size
 
         if over_budget and many_files:
-            # Many files, oversized prompt → batch and merge
+            # Many files, oversized prompt  batch and merge
             logger.info(
                 f"Overview prompt for {dir_uri} exceeds budget "
                 f"({estimated_size} chars, {len(file_summaries)} files). "
@@ -1120,7 +1119,7 @@ class SemanticProcessor(DequeueHandlerBase):
                 output_language=output_language,
             )
         elif over_budget:
-            # Few files but long summaries → truncate summaries to fit budget
+            # Few files but long summaries  truncate summaries to fit budget
             logger.info(
                 f"Overview prompt for {dir_uri} exceeds budget "
                 f"({estimated_size} chars) with {len(file_summaries)} files. "

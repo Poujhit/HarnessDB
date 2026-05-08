@@ -11,7 +11,7 @@ try:
 except PackageNotFoundError:
     __version__ = "0.0.0+unknown"
 
-__logo__ = "🐈"
+__logo__ = ""
 
 # Suppress RequestsDependencyWarning from requests module
 # This is safe - urllib3 2.x and chardet 7.x actually work fine with requests 2.32.5

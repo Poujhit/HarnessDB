@@ -30,7 +30,7 @@ fields:
     type: string
     description: |
       Execution trace in EXACTLY this format:
-      - Goal: <what the user wanted to achieve — one sentence>
+      - Goal: <what the user wanted to achieve  one sentence>
       - Trajectory:
         1. <what the agent aimed to achieve>. 
            Actions: <summarized interactions, tools used, and summarized responses>. 
@@ -39,7 +39,7 @@ fields:
            Actions: <...>. 
            Progress: <...>.
         3. <... continue sequentially to capture the entire execution>
-      - Result: <final outcome and any important side effects — one sentence>
+      - Result: <final outcome and any important side effects  one sentence>
       - Fail reason: <If task succeeded, leave empty or write "None". If failed, provide a detailed analysis of why the failure occurred and suggest how the agent's approach could be improved.>
 
       Rules for 'Trajectory' section:

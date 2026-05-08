@@ -1,10 +1,10 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """
-Memory Isolation Handler - 处理记忆的隔离机制
+Memory Isolation Handler - 
 
-根据 account namespace policy 和 session 参与者列表，
-计算记忆的写入目录并校验 role_id。
+ account namespace policy  session 
+ role_id
 """
 
 from dataclasses import dataclass
@@ -25,10 +25,10 @@ logger = get_logger(__name__)
 
 @dataclass
 class RoleScope:
-    """Role 作用范围 - 从 messages 推断的可访问范围"""
+    """Role  -  messages """
 
-    user_ids: List[str]  # 参与者中的 user_id 列表
-    agent_ids: List[str]  # 参与者中的 agent_id 列表
+    user_ids: List[str]
+    agent_ids: List[str]
 
 
 class MemoryIsolationHandler:
@@ -43,7 +43,7 @@ class MemoryIsolationHandler:
         )
 
     def prepare_messages(self) -> None:
-        """开关关闭时，清空 messages 中的 role_id，使下游统一使用登录用户。"""
+        """ messages  role_id"""
         if self.enable_role_id_memory_isolate:
             return
         messages = self._extract_context.messages if self._extract_context else []
@@ -54,7 +54,6 @@ class MemoryIsolationHandler:
         user_ids = set()
         agent_ids = set()
 
-        # 先从 messages 中提取 role_id
         messages = self._extract_context.messages if self._extract_context else []
         for msg in messages:
             role = msg.role
@@ -66,7 +65,6 @@ class MemoryIsolationHandler:
             elif role == "assistant":
                 agent_ids.add(role_id)
 
-        # 只有当 messages 中没有提取到 user_ids/agent_ids 时，才添加 ctx 中的 userid/agentid
         if self.ctx and self.ctx.user:
             user_id = self.ctx.user.user_id
             agent_id = self.ctx.user.agent_id
@@ -112,9 +110,7 @@ class MemoryIsolationHandler:
             item_dict["agent_id"] = list(agent_ids)[0]
 
         else:
-            # 使用 ExtractContext 的方法解析 ranges
             msg_range = self._extract_context.read_message_ranges(item_dict.get("ranges"))
-            # elements 是 List[List[Message]] - 遍历所有消息组
             for msg_group in msg_range.elements:
                 for msg in msg_group:
                     if msg.role == "user":
@@ -129,9 +125,9 @@ class MemoryIsolationHandler:
         self, ranges: Optional[str], user_ids: Set[str], agent_ids: Set[str]
     ):
         """
-        从 events 的 ranges 字段提取涉及的 role_id。
+         events  ranges  role_id
 
-        解析 ranges 格式，提取范围内的所有 user 角色的消息参与者。
+         ranges  user 
         """
         if not ranges or not self._extract_context:
             return
@@ -154,7 +150,6 @@ class MemoryIsolationHandler:
         agent_ids = operation.memory_fields.get("agent_ids") or [
             operation.memory_fields.get("agent_id")
         ]
-        # 文件
         uris = set()
         for user_id in user_ids:
             for agent_id in agent_ids:

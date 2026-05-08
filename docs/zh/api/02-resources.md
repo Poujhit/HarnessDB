@@ -1,159 +1,143 @@
-# 资源管理
 
-资源是智能体可以引用的外部知识。本模块提供资源的添加、导入/导出、临时文件上传等功能。
+/
 
-## 核心概念
 
-### 资源类型
 
-OpenViking 支持多种资源类型，按照功能分类如下：
+OpenViking 
 
-文档类
-| 类型 | 扩展名 | 说明 |
+
+|  |  |  |
 |------|--------|------|
-| PDF | `.pdf` | 支持本地解析和 MinerU API 转换 |
-| Markdown | `.md`, `.markdown`, `.mdown`, `.mkd` | 原生支持，会提取结构并分段存储 |
-| HTML | `.html`, `.htm` | 清理导航/广告后提取内容，转换为 Markdown |
-| Word | `.docx` | 提取文本、标题、表格并转换为 Markdown |
-| 纯文本 | `.txt`, `.text` | 直接导入处理 |
-| EPUB | `.epub` | 电子书格式，支持 ebooklib 或手动提取 |
+| PDF | `.pdf` |  MinerU API  |
+| Markdown | `.md`, `.markdown`, `.mdown`, `.mkd` |  |
+| HTML | `.html`, `.htm` | / Markdown |
+| Word | `.docx` |  Markdown |
+|  | `.txt`, `.text` |  |
+| EPUB | `.epub` |  ebooklib  |
 
-表格类
-| 类型 | 扩展名 | 说明 |
+
+|  |  |  |
 |------|--------|------|
-| Excel | `.xlsx`, `.xls`, `.xlsm` | 支持新版和老版 Excel，按工作表转换为 Markdown 表格 |
-| PowerPoint | `.pptx` | 按幻灯片提取内容，支持提取备注 |
+| Excel | `.xlsx`, `.xls`, `.xlsm` |  Excel Markdown  |
+| PowerPoint | `.pptx` |  |
 
-代码类
-| 类型 | 资源名 | 说明 |
+
+|  |  |  |
 |------|--------|------|
-| 代码文件 | `*.py`, `*.js`, ... | 支持常见编程语言（Python, JavaScript, Go, Rust, Java 等） |
-| Git 协议代码仓库 | `git://...` | Git URL, 本地目录, `.zip` 包，遵循 `.gitignore` 并自动过滤 `.git`, `node_modules` 等目录 |
-| Git 代码托管平台 | `https://github.com/{org}/{repo}` | GitHub, GitLab, Bitbucket 等代码托管平台的 URL |
-| Git 代码托管平台上的 raw 文件 | `https://github.com/{org}/{repo}/raw/{branch}/{path}` | GitHub, GitLab, Bitbucket 等代码托管平台的 raw 文件下载 URL |
+|  | `*.py`, `*.js`, ... | Python, JavaScript, Go, Rust, Java  |
+| Git  | `git:
+| Git  | `https:
+| Git  raw  | `https:
 
-媒体类
-| 类型 | 资源名 | 说明 |
+
+|  |  |  |
 |------|--------|------|
-| 图片 | `*.jpg`, `*.jpeg`, `*.png`, `*.gif` ... | 多种图片格式，通过 VLM 生成描述（实验特性） |
-| 视频 | `*.mp4`, `*.avi`, `*.mov` ... | 提取关键帧后使用 VLM 分析（规划） |
-| 音频 | `*.mp3`, `*.wav`, `*.m4a` ... | 进行语音转录处理（规划） |
+|  | `*.jpg`, `*.jpeg`, `*.png`, `*.gif` ... |  VLM  |
+|  | `*.mp4`, `*.avi`, `*.mov` ... |  VLM  |
+|  | `*.mp3`, `*.wav`, `*.m4a` ... |  |
 
-云文档类
-| 类型 | 说明 |
+
+|  |  |
 |------|------|
-| 飞书/Lark | URL 方式，支持 docx, wiki, sheets, bitable，需要配置 FEISHU_APP_ID 和 FEISHU_APP_SECRET |
+| /Lark | URL  docx, wiki, sheets, bitable FEISHU_APP_ID  FEISHU_APP_SECRET |
 
-### 资源处理流程
 
-资源添加经过以下处理阶段：
+
 
 ```
-源输入 → 解析 → 资源树构建 → 持久化 → 语义处理
-  ↓        ↓         ↓          ↓          ↓
-URL/文件  Parser  TreeBuilder  AGFS    Summarizer/Vector
+        
+                                       
+URL/  Parser  TreeBuilder  AGFS    Summarizer/Vector
 ```
 
-#### 阶段 1：源解析 (Parse)
-- 使用 `UnifiedResourceProcessor` 根据资源类型解析内容
-- 支持多种格式：文档（PDF/Markdown/Word）、表格（Excel/PPT）、代码、媒体文件等
-- 解析结果写入临时 VikingFS 目录
-- 媒体文件通过 VLM（视觉语言模型）生成描述
+-  `UnifiedResourceProcessor` 
+- PDF/Markdown/WordExcel/PPT
+-  VikingFS 
+-  VLM
 
-#### 阶段 2：资源树构建 (TreeBuilder)
-- `TreeBuilder.finalize_from_temp()` 扫描临时目录结构
-- 构建资源树节点，处理 URI 冲突（自动重命名）
-- 建立目录与资源的关联关系
+- `TreeBuilder.finalize_from_temp()` 
+-  URI 
+- 
 
-#### 阶段 3：持久化存储 (Persist)
-- 检查目标 URI 是否已存在
-- 新资源：移动临时文件到正式 AGFS 位置
-- 已存在资源：保留临时树用于后续差异比较
-- 获取生命周期锁防止并发修改
-- 清理临时目录
+-  URI 
+-  AGFS 
+- 
+- 
+- 
 
-#### 阶段 4：语义处理 (Semantic Processing)
-- **摘要生成**：`Summarizer` 生成 L0（摘要）和 L1（概述）
-- **向量索引**：将内容向量化用于语义搜索
-- 通过 `SemanticQueue` 异步处理，可通过 `wait=True` 等待完成
+- ****`Summarizer`  L0 L1
+- ****
+-  `SemanticQueue`  `wait=True` 
 
-### 资源的增量更新
 
-资源增量更新通过**监控任务 (Watch Task)** 机制实现：
+** (Watch Task)** 
 
-#### 监控任务创建
-- 调用 `add_resource` 时设置 `watch_interval > 0` （单位：分钟）创建监控任务
-- 需指定 `to` 参数确定目标 URI
-- `WatchManager` 负责任务持久化存储
-- 支持多租户权限控制（ROOT/ADMIN/USER 权限分级）
+-  `add_resource`  `watch_interval > 0` 
+-  `to`  URI
+- `WatchManager` 
+- ROOT/ADMIN/USER 
 
-#### 任务调度执行
-- `WatchScheduler` 每 60 秒检查到期任务
-- 默认并发控制，避免重复执行
-- 到期任务自动重新调用 `add_resource` 处理
-- 更新任务的最后执行时间和下次执行时间
+- `WatchScheduler`  60 
+- 
+-  `add_resource` 
+- 
 
-#### 任务管理操作
-- **创建**：`watch_interval > 0` 时创建新任务或重新激活已停用任务
-- **更新**：对同一目标 URI 重新设置参数
-- **取消**：对同一目标 URI 设置 `watch_interval <= 0` 时停用任务
-- **查询**：通过任务 ID 或目标 URI 查询任务状态
+- ****`watch_interval > 0` 
+- **** URI 
+- **** URI  `watch_interval <= 0` 
+- **** ID  URI 
 
-## API 参考
 
 ### add_resource
 
-向知识库添加资源，支持本地文件/目录、URL 等多种来源。
+/URL 
 
-#### 1. API 实现介绍
 
-此接口是资源管理的核心入口，支持多种来源的资源添加，并可选择等待语义处理完成。
 
-**处理流程**：
-1. 识别资源来源（URL 或上传的临时文件）
-2. 调用对应 Parser 解析内容
-3. 构建目录树并写入 AGFS
-4. 如指定 `--watch-interval`，设置定时更新任务
-5. 如指定 `--wait=true`，等待语义处理完成
 
-**代码入口**：
-- `openviking/client/local.py:LocalClient.add_resource` - SDK 入口（嵌入式）
-- `openviking_cli/client/http.py:AsyncHTTPClient.add_resource` - SDK 入口（HTTP）
-- `openviking/server/routers/resources.py:add_resource` - HTTP 路由
-- `openviking/service/resource_service.py` - 核心服务实现
-- `crates/ov_cli/src/handlers.rs:handle_add_resource` - CLI 处理
+****
+1. URL 
+2.  Parser 
+3.  AGFS
+4.  `--watch-interval`
+5.  `--wait=true`
 
-#### 2. 接口和参数说明
+****
+- `openviking/client/local.py:LocalClient.add_resource` - SDK 
+- `openviking_cli/client/http.py:AsyncHTTPClient.add_resource` - SDK HTTP
+- `openviking/server/routers/resources.py:add_resource` - HTTP 
+- `openviking/service/resource_service.py` - 
+- `crates/ov_cli/src/handlers.rs:handle_add_resource` - CLI 
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+****
+
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| path | string | 否 | - | 远程资源 URL（HTTP/HTTPS/Git）。与 `temp_file_id` 二选一 |
-| temp_file_id | string | 否 | - | 临时上传文件 ID。与 `path` 二选一 |
-| to | string | 否 | - | 目标 Viking URI（精确位置）。与 `parent` 和 `parent_auto_create` 互斥 |
-| parent | string | 否 | - | 父级 Viking URI（资源放入此目录下）。与 `to` 和 `parent_auto_create` 互斥 |
-| create_parent | bool | 否 | False | 如果父目录不存在，自动创建父目录（服务端标志） |
-| reason | string | 否 | "" | 添加资源的原因（用于文档化和相关性提升，实验特性） |
-| instruction | string | 否 | "" | 语义提取的处理指令（实验特性） |
-| wait | bool | 否 | False | 是否等待语义处理和向量化完成才返回 |
-| timeout | float | 否 | None | 超时时间（秒），仅 `wait=true` 时生效 |
-| strict | bool | 否 | False | 是否使用严格模式 |
-| ignore_dirs | string | 否 | None | 要忽略的目录名（逗号分隔） |
-| include | string | 否 | None | 包含的文件模式（glob） |
-| exclude | string | 否 | None | 排除的文件模式（glob） |
-| directly_upload_media | bool | 否 | True | 是否直接上传媒体文件 |
-| preserve_structure | bool | 否 | None | 是否保留目录结构 |
-| watch_interval | float | 否 | 0 | 定时更新间隔（分钟）。>0 创建任务；≤0 取消任务，依赖 `to` 目标指定 |
-| telemetry | TelemetryRequest | 否 | False | 是否返回遥测数据 |
+| path | string |  | - |  URLHTTP/HTTPS/Git `temp_file_id`  |
+| temp_file_id | string |  | - |  ID `path`  |
+| to | string |  | - |  Viking URI `parent`  `parent_auto_create`  |
+| parent | string |  | - |  Viking URI `to`  `parent_auto_create`  |
+| create_parent | bool |  | False |  |
+| reason | string |  | "" |  |
+| instruction | string |  | "" |  |
+| wait | bool |  | False |  |
+| timeout | float |  | None |  `wait=true`  |
+| strict | bool |  | False |  |
+| ignore_dirs | string |  | None |  |
+| include | string |  | None | glob |
+| exclude | string |  | None | glob |
+| directly_upload_media | bool |  | True |  |
+| preserve_structure | bool |  | None |  |
+| watch_interval | float |  | 0 | >0 0  `to`  |
+| telemetry | TelemetryRequest |  | False |  |
 
-**补充说明**：
-- `to`、`parent` 和 `parent_auto_create` 都可用于指定目标路径，但不能同时使用；指定 `to` 且目标已存在时，触发增量更新。
-- `path` 和 `temp_file_id` 不能同时指定，上传本地文件需要先通过 [temp_upload](#temp_upload) 上传获取 `temp_file_id`，在 SDK 和 CLI 中已经封装好。
-- `watch_interval` 仅在指定 `to` 时生效
-- 本地目录输入会遵循 `.gitignore`（根目录和子目录，标准 Git 语义）；`ignore_dirs`、`include`、`exclude` 会在此基础上进一步过滤。
+****
+- `to``parent`  `parent_auto_create`  `to` 
+- `path`  `temp_file_id`  [temp_upload](
+- `watch_interval`  `to` 
+-  `.gitignore` Git `ignore_dirs``include``exclude` 
 
-#### 3. 使用示例
 
 **HTTP API**
 
@@ -163,7 +147,6 @@ Content-Type: application/json
 ```
 
 ```bash
-# 从 URL 添加资源
 curl -X POST http://localhost:1933/api/v1/resources \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-key" \
@@ -173,7 +156,6 @@ curl -X POST http://localhost:1933/api/v1/resources \
     "wait": true
   }'
 
-# 从本地文件添加（需先使用 temp_upload 上传）
 TEMP_FILE_ID=$(
   curl -s -X POST http://localhost:1933/api/v1/resources/temp_upload \
     -H "X-API-Key: your-key" \
@@ -196,72 +178,56 @@ curl -X POST http://localhost:1933/api/v1/resources \
 ```python
 import openviking as ov
 
-# 使用嵌入式模式（以后不再推荐和详细介绍）
 client = ov.OpenViking(path="./data")
 client.initialize()
 
-# 使用 HTTP 客户端模式
 client = ov.SyncHTTPClient(url="http://localhost:1933", api_key="your-key")
 client.initialize()
 
-## 添加本地文件
 result = client.add_resource(
     "./documents/guide.md",
     reason="User guide documentation"
 )
 print(f"Added: {result['root_uri']}")
 
-## 从 URL 添加到指定位置
 result = client.add_resource(
     "https://example.com/api-docs.md",
     to="viking://resources/external/api-docs.md",
     reason="External API docs"
 )
 
-## 等待处理完成
 client.wait_processed()
 
-## 开启定时更新
 client.add_resource(
     "./documents/guide.md",
     to="viking://resources/guide.md",
-    watch_interval=60  # 每60分钟更新一次
+    watch_interval=60
 )
 ```
 
 **CLI**
 
 ```bash
-# 添加本地文件
 ov add-resource ./documents/guide.md --reason "User guide"
 
-# 从 URL 添加
 ov add-resource https://example.com/guide.md --to viking://resources/guide.md
 
-# 等待处理完成
 ov add-resource ./documents/guide.md --wait
 
-# 开启定时更新（每60分钟检测一次）
 ov add-resource https://github.com/example/repo.git --to viking://resources/my_repo --watch-interval 60
 
-# 取消定时更新
 ov add-resource https://github.com/example/repo.git --to viking://resources/my_repo --watch-interval 0
 
-# 添加到指定父目录（父目录必须存在）
 ov add-resource ./documents/guide.md --parent viking://resources/docs
 
-# 添加到指定父目录（父目录不存在时自动创建）
 ov add-resource ./documents/guide.md -p viking://resources/docs/2026/05/07
-# 或使用完整参数名
 ov add-resource ./documents/guide.md --parent-auto-create viking://resources/docs/2026/05/07
 
-# 使用路径变量配合自动创建父目录
 ov add-resource ./documents/guide.md -p viking://resources/docs/{calendar:today}
 ```
 
-#### 4. 响应示例
 
-**HTTP API 响应 (JSON)**
+**HTTP API  (JSON)**
 
 ```json
 {
@@ -285,7 +251,7 @@ ov add-resource ./documents/guide.md -p viking://resources/docs/{calendar:today}
 }
 ```
 
-**CLI 响应 (默认表格格式)**
+**CLI  ()**
 
 ```
 Note: Resource is being processed in the background.
@@ -298,7 +264,7 @@ root_uri     viking://resources/01-overview
 temp_uri     viking://temp/shengmaojia/04291108_b62dc7/01-overview
 ```
 
-**CLI 响应 (JSON 格式，使用 -o json)**
+**CLI  (JSON  -o json)**
 
 ```json
 {
@@ -311,55 +277,52 @@ temp_uri     viking://temp/shengmaojia/04291108_b62dc7/01-overview
 }
 ```
 
-**字段说明**
+****
 
-| 字段 | 类型 | 说明 |
+|  |  |  |
 |------|------|------|
-| `status` | string | 处理状态："success" 成功，"error" 失败 |
-| `root_uri` | string | 资源在 OpenViking 中的最终 URI |
-| `temp_uri` | string | 处理过程中的临时 URI（仅在后台处理阶段有效） |
-| `source_path` | string | 原始源文件路径或 URL |
-| `meta` | object | 资源解析过程中的元数据（如文件类型、大小等） |
-| `errors` | array | 处理过程中的错误列表 |
-| `warnings` | array | （可选）处理过程中的警告列表（仅在 `strict=False` 时可能出现） |
-| `queue_status` | object | （可选，仅当 `wait=true` 时）队列处理状态，包含 `pending`、`processing`、`completed` 计数 |
+| `status` | string | "success" "error"  |
+| `root_uri` | string |  OpenViking  URI |
+| `temp_uri` | string |  URI |
+| `source_path` | string |  URL |
+| `meta` | object |  |
+| `errors` | array |  |
+| `warnings` | array |  `strict=False`  |
+| `queue_status` | object |  `wait=true`  `pending``processing``completed`  |
 
 ---
 
 ### add_skill
 
-向知识库添加技能。
 
-#### 1. API 实现介绍
 
-技能是一种特殊的资源，用于定义智能体可以执行的操作或工具。
 
-**处理流程**：
-1. 接收技能数据或上传的临时文件
-2. 解析技能定义
-3. 存储到技能目录
-4. 如指定 `wait=true`，等待技能处理完成
 
-**代码入口**：
-- `openviking/client/local.py:LocalClient.add_skill` - SDK 入口（嵌入式）
-- `openviking_cli/client/http.py:AsyncHTTPClient.add_skill` - SDK 入口（HTTP）
-- `openviking/server/routers/resources.py:add_skill` - HTTP 路由
-- `openviking/service/resource_service.py` - 核心服务实现
-- `crates/ov_cli/src/handlers.rs:handle_add_skill` - CLI 处理
 
-#### 2. 接口和参数说明
+****
+1. 
+2. 
+3. 
+4.  `wait=true`
 
-**参数**
+****
+- `openviking/client/local.py:LocalClient.add_skill` - SDK 
+- `openviking_cli/client/http.py:AsyncHTTPClient.add_skill` - SDK HTTP
+- `openviking/server/routers/resources.py:add_skill` - HTTP 
+- `openviking/service/resource_service.py` - 
+- `crates/ov_cli/src/handlers.rs:handle_add_skill` - CLI 
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+
+****
+
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| data | Any | 否 | - | 内联技能内容或结构化数据。与 `temp_file_id` 二选一 |
-| temp_file_id | string | 否 | - | 临时上传文件 ID（通过 [temp_upload](#temp_upload) 获取）。与 `data` 二选一 |
-| wait | bool | 否 | False | 是否等待技能处理完成 |
-| timeout | float | 否 | None | 超时时间（秒），仅 `wait=true` 时生效 |
-| telemetry | TelemetryRequest | 否 | False | 是否返回遥测数据 |
+| data | Any |  | - |  `temp_file_id`  |
+| temp_file_id | string |  | - |  ID [temp_upload](
+| wait | bool |  | False |  |
+| timeout | float |  | None |  `wait=true`  |
+| telemetry | TelemetryRequest |  | False |  |
 
-#### 3. 使用示例
 
 **HTTP API**
 
@@ -369,7 +332,6 @@ Content-Type: application/json
 ```
 
 ```bash
-# 使用内联数据
 curl -X POST http://localhost:1933/api/v1/skills \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-key" \
@@ -381,7 +343,6 @@ curl -X POST http://localhost:1933/api/v1/skills \
     }
   }'
 
-# 使用本地文件（需先使用 temp_upload 上传）
 TEMP_FILE_ID=$(
   curl -s -X POST http://localhost:1933/api/v1/resources/temp_upload \
     -H "X-API-Key: your-key" \
@@ -405,26 +366,21 @@ import openviking as ov
 client = ov.SyncHTTPClient(url="http://localhost:1933", api_key="your-key")
 client.initialize()
 
-# 从本地文件添加技能
 result = client.add_skill("./skills/my-skill.json")
 
-# 等待处理完成
 client.wait_processed()
 ```
 
 **CLI**
 
 ```bash
-# 添加技能
 ov add-skill ./skills/my-skill.json
 
-# 等待处理完成
 ov add-skill ./skills/my-skill.json --wait
 ```
 
-#### 4. 响应示例
 
-**HTTP API 响应 (JSON)**
+**HTTP API  (JSON)**
 
 ```json
 {
@@ -447,7 +403,7 @@ ov add-skill ./skills/my-skill.json --wait
 }
 ```
 
-**CLI 响应 (默认表格格式)**
+**CLI  ()**
 
 ```
 Note: Skill is being processed in the background.
@@ -459,7 +415,7 @@ name            my-skill
 auxiliary_files 2
 ```
 
-**CLI 响应 (JSON 格式，使用 -o json)**
+**CLI  (JSON  -o json)**
 
 ```json
 {
@@ -471,55 +427,52 @@ auxiliary_files 2
 }
 ```
 
-**字段说明**
+****
 
-| 字段 | 类型 | 说明 |
+|  |  |  |
 |------|------|------|
-| `status` | string | 处理状态："success" 成功，"error" 失败 |
-| `root_uri` | string | 技能在 OpenViking 中的最终 URI（同 `uri`） |
-| `uri` | string | 技能在 OpenViking 中的最终 URI（同 `root_uri`） |
-| `name` | string | 技能名称 |
-| `auxiliary_files` | number | 技能附带的辅助文件数量 |
-| `queue_status` | object | （可选，仅当 `wait=true` 时）队列处理状态，包含 `pending`、`processing`、`completed` 计数 |
+| `status` | string | "success" "error"  |
+| `root_uri` | string |  OpenViking  URI `uri` |
+| `uri` | string |  OpenViking  URI `root_uri` |
+| `name` | string |  |
+| `auxiliary_files` | number |  |
+| `queue_status` | object |  `wait=true`  `pending``processing``completed`  |
 
 ---
 
 ### temp_upload
 
-上传临时文件，用于后续通过 [add_resource](#add_resource) 或 [add_skill](#add_skill) 导入本地文件。
+ [add_resource](
 
-#### 1. API 实现介绍
 
-此接口用于把本地文件上传到服务端托管的临时存储中，返回 `temp_file_id` 供后续 API 使用。这是一个辅助接口，通常不直接调用，而是通过 SDK 或 CLI 自动使用。
+ `temp_file_id`  API  SDK  CLI 
 
-**处理流程**：
-1. 接收上传的文件
-2. 根据 `upload_mode` 选择临时上传后端
-3. 保存文件并记录原始文件名
-4. 返回临时文件 ID
+****
+1. 
+2.  `upload_mode` 
+3. 
+4.  ID
 
-**代码入口**：
-- `openviking/server/routers/resources.py:temp_upload` - HTTP 路由
-- `openviking/service/resource_service.py` - 服务实现
+****
+- `openviking/server/routers/resources.py:temp_upload` - HTTP 
+- `openviking/service/resource_service.py` - 
 
-#### 2. 接口和参数说明
 
-**参数**
+****
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| file | UploadFile | 是 | - | 上传的文件（multipart/form-data） |
-| telemetry | bool | 否 | False | 是否返回遥测数据 |
-| upload_mode | string | 否 | `"local"` | 临时上传模式。`local` 保持现有单机行为；`shared` 将文件上传到共享临时存储，适用于分布式部署。 |
+| file | UploadFile |  | - | multipart/form-data |
+| telemetry | bool |  | False |  |
+| upload_mode | string |  | `"local"` | `local` `shared`  |
 
-说明：
 
-- 默认值是 `local`，所以现有客户端在不改动的情况下仍保持原有行为。
-- 只有在你明确需要分布式共享临时上传时，才应显式使用 `upload_mode=shared`。
-- `shared` 模式下返回的一次性 `temp_file_id` 形如 `shared_<upload_id>`。
-- shared 上传对象存放在内部 `viking://upload/...` 命名空间下，不属于普通文件系统浏览空间。
 
-#### 3. 使用示例
+-  `local`
+-  `upload_mode=shared`
+- `shared`  `temp_file_id`  `shared_<upload_id>`
+- shared  `viking:
+
 
 **HTTP API**
 
@@ -534,7 +487,7 @@ curl -X POST http://localhost:1933/api/v1/resources/temp_upload \
   -F "file=@./documents/guide.md"
 ```
 
-分布式 / shared 上传：
+ / shared 
 
 ```bash
 curl -X POST http://localhost:1933/api/v1/resources/temp_upload \
@@ -545,13 +498,13 @@ curl -X POST http://localhost:1933/api/v1/resources/temp_upload \
 
 **Python SDK**
 
-Python SDK 中的 `add_resource`、`add_skill` 等接口会自动处理本地文件上传，无需手动调用此接口。在 Python HTTP client 模式下，如果要启用分布式 shared 临时上传，可以在 `ovcli.conf` 中设置 `upload.mode = "shared"`。
+Python SDK  `add_resource``add_skill`  Python HTTP client  shared  `ovcli.conf`  `upload.mode = "shared"`
 
 **CLI**
 
-CLI 命令也会自动处理本地文件上传，无需手动调用此接口。
+CLI 
 
-**响应示例**
+****
 
 ```json
 {
@@ -565,7 +518,7 @@ CLI 命令也会自动处理本地文件上传，无需手动调用此接口。
 }
 ```
 
-shared 模式的响应示例：
+shared 
 
 ```json
 {
@@ -578,9 +531,8 @@ shared 模式的响应示例：
 
 ---
 
-## 相关文档
 
-- [文件系统](03-filesystem.md) - 文件和目录操作
-- [技能](04-skills.md) - 技能管理 API
-- [检索](06-retrieval.md) - 搜索和上下文获取
-- [ovpack 指南](../guides/09-ovpack.md) - ovpack 导入导出详细说明
+- [](03-filesystem.md) - 
+- [](04-skills.md) -  API
+- [](06-retrieval.md) - 
+- [ovpack ](../guides/09-ovpack.md) - ovpack 

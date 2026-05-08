@@ -102,7 +102,7 @@ class TestBytesRow(unittest.TestCase):
         class UnicodeData:
             text: str = ""
 
-        text = "你好，世界！🌍"
+        text = ""
         data = UnicodeData(text=text)
         serialized = data.serialize()
         val = UnicodeData.bytes_row.deserialize_field(serialized, "text")

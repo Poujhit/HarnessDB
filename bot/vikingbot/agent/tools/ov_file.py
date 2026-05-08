@@ -88,7 +88,7 @@ class VikingSearchTool(OVFileTool):
     def description(self) -> str:
         return ("Using query to search for resources (knowledge, code, files, workflow, etc.) in OpenViking. "
                 "This operation performs semantic retrieval, not full character matching. Please avoid repeated calls with similar queries as much as possible."
-                "bad-case: after searching with ‘Nate Joanna dog playdate 3:00 pm', another search was performed using 'Nate Joanna dog playdate'.")
+                "bad-case: after searching with Nate Joanna dog playdate 3:00 pm', another search was performed using 'Nate Joanna dog playdate'.")
 
     @property
     def parameters(self) -> dict[str, Any]:
@@ -438,7 +438,7 @@ class VikingGrepTool(OVFileTool):
             for match_uri, matches in merged_results.items():
                 # Sort matches by line number
                 matches.sort(key=lambda x: int(x[0]) if str(x[0]).isdigit() else 0)
-                result_lines.append(f"\n📄 {match_uri}")
+                result_lines.append(f"\n {match_uri}")
                 for line, content, pattern_name in matches:
                     result_lines.append(f"   Line {line} (pattern: '{pattern_name}'):")
                     result_lines.append(f"   {content}")
@@ -498,7 +498,7 @@ class VikingGlobTool(OVFileTool):
             for match_uri in matches:
                 if isinstance(match_uri, dict):
                     match_uri = match_uri.get("uri", str(match_uri))
-                result_lines.append(f"📄 {match_uri}")
+                result_lines.append(f" {match_uri}")
 
             return "\n".join(result_lines)
         except Exception as e:
@@ -584,7 +584,7 @@ class VikingMultiReadTool(OVFileTool):
         uris: list[str],
         **kwargs: Any,
     ) -> str:
-        level = "read"  # 默认获取完整内容
+        level = "read"
         try:
             if not uris:
                 return "Error: No URIs provided."
@@ -610,11 +610,9 @@ class VikingMultiReadTool(OVFileTool):
                             "success": False,
                         }
 
-            # 并发读取所有URI
             read_tasks = [read_single_uri(uri) for uri in uris]
             results = await asyncio.gather(*read_tasks)
 
-            # 构建结果
             result_lines = [f"Multi-read results for {len(uris)} resources (level: {level}):"]
 
             for i, result in enumerate(results, 1):

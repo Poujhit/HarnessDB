@@ -98,7 +98,7 @@ class TestMiniMaxSystemMessageHandling:
         """Call the LiteLLMProvider._handle_system_message without a real provider."""
         from vikingbot.providers.litellm_provider import LiteLLMProvider
 
-        # Instantiate without a real API key — we only call the static-ish helper.
+        # Instantiate without a real API key  we only call the static-ish helper.
         provider = LiteLLMProvider.__new__(LiteLLMProvider)
         provider._gateway = None
         return provider._handle_system_message(model, messages)

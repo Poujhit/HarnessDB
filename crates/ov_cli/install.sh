@@ -197,7 +197,7 @@ main() {
     download_binary
     install_binary
     verify_installation
-    info "Installation complete! 🎉"
+    info "Installation complete! "
 }
 
 # Run main function

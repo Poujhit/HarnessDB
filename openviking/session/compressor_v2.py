@@ -107,7 +107,6 @@ class SessionCompressorV2:
         vlm = config.vlm.get_vlm_instance()
         viking_fs = get_viking_fs()
 
-        # Create context provider with messages (provider 负责加载 schema)
         from openviking.session.memory.session_extract_context_provider import (
             SessionExtractContextProvider,
         )
@@ -194,7 +193,6 @@ class SessionCompressorV2:
         from openviking.storage.transaction import get_lock_manager, init_lock_manager
         from openviking.storage.viking_fs import get_viking_fs
 
-        # 初始化锁管理器（仅在有 AGFS 时使用锁机制）
         viking_fs = get_viking_fs()
         lock_manager = None
         transaction_handle = None
@@ -214,7 +212,6 @@ class SessionCompressorV2:
             # Create MemoryIsolationHandler
             isolation_handler = MemoryIsolationHandler(ctx, extract_context)
             isolation_handler.prepare_messages()
-            # 获取所有记忆 schema 目录并加锁（仅在有锁管理器时）
             orchestrator = self._get_or_create_react(
                 ctx=ctx,
                 messages=messages,
@@ -224,7 +221,6 @@ class SessionCompressorV2:
             )
             read_scope = isolation_handler.get_read_scope()
             if lock_manager:
-                # 基于 provider 的 schemas 生成目录列表
                 schemas = orchestrator.context_provider.get_memory_schemas(ctx)
                 memory_schema_dirs = []
                 for schema in schemas:
@@ -252,7 +248,6 @@ class SessionCompressorV2:
                 max_retries = config.memory.v2_lock_max_retries
                 retry_count = 0
 
-                # 循环重试获取锁（机制确保不会死锁）
                 while True:
                     lock_acquired = await lock_manager.acquire_subtree_batch(
                         transaction_handle,
@@ -275,7 +270,7 @@ class SessionCompressorV2:
                     if retry_interval > 0:
                         await asyncio.sleep(retry_interval)
 
-            orchestrator._transaction_handle = transaction_handle  # 传递给 ExtractLoop
+            orchestrator._transaction_handle = transaction_handle
 
             # Run ReAct orchestrator
             operations, tools_used = await orchestrator.run()
@@ -368,7 +363,6 @@ class SessionCompressorV2:
                 raise
             return []
         finally:
-            # 确保释放所有锁（仅在有锁管理器时）
             if lock_manager and transaction_handle:
                 try:
                     await lock_manager.release(transaction_handle)
@@ -695,7 +689,7 @@ class SessionCompressorV2:
     ) -> None:
         """Append traj_uris to the source_trajectories list of each experience file.
 
-        This is the system-side management of source_trajectories — the LLM never
+        This is the system-side management of source_trajectories  the LLM never
         outputs this field; the pipeline appends the batch after a write or edit.
         """
         from openviking.session.memory.utils.content import deserialize_full, serialize_with_metadata

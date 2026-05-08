@@ -413,7 +413,7 @@ export class OpenVikingClient {
           target_uri_input: options.targetUri,
           query:
             query.length > 4000
-              ? `${query.slice(0, 4000)}…(+${query.length - 4000} more chars)`
+              ? `${query.slice(0, 4000)}(+${query.length - 4000} more chars)`
               : query,
           limit: body.limit,
           score_threshold: body.score_threshold ?? null,
@@ -656,7 +656,7 @@ export class OpenVikingClient {
     );
   }
 
-  /** GET session — server auto-creates if absent; returns session meta including message stats and token usage. */
+  /** GET session  server auto-creates if absent; returns session meta including message stats and token usage. */
   async getSession(sessionId: string, agentId?: string): Promise<{
     message_count?: number;
     commit_count?: number;

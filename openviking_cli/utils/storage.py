@@ -22,17 +22,17 @@ class StoragePath:
 
     Directory structure:
     .openviking/
-    ├── media/
-    │   ├── <resource_name>/
-    │   │   ├── images/
-    │   │   │   ├── 001.png
-    │   │   │   └── 002.png
-    │   │   └── tables/
-    │   │       ├── 001.png
-    │   │       └── 002.png
-    │   └── ...
-    └── downloads/
-        └── <temp_files>
+     media/
+        <resource_name>/
+           images/
+              001.png
+              002.png
+           tables/
+               001.png
+               002.png
+        ...
+     downloads/
+         <temp_files>
     """
 
     BASE_DIR = ".openviking"

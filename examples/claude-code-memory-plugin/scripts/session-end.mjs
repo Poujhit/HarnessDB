@@ -4,7 +4,7 @@
  * SessionEnd Hook for Claude Code.
  *
  * Fires when the CC session closes. We commit the persistent OV session so
- * the final turn's pending messages become an archive — without this hook,
+ * the final turn's pending messages become an archive  without this hook,
  * the last window of messages would linger as pending until the next
  * Stop/PreCompact on a resumed session.
  */

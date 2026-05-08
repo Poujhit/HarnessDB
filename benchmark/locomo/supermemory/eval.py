@@ -595,7 +595,7 @@ def run_qa(args: argparse.Namespace) -> None:
                 "timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
             }
             save_row(args.output, row, write_lock)
-            label_str = f"  → {result_label}" if result_label else ""
+            label_str = f"   {result_label}" if result_label else ""
             print(f"  [{idx}/{total}] done {time_cost:.1f}s{label_str}", file=sys.stderr)
 
         # Process sample by sample: restart gateway once per sample to pick up new containerTag

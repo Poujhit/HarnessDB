@@ -76,12 +76,12 @@ template: |
 
   **Query Style**: **Start with verbs, maintain operational intent**
 
-  ✅ Correct Examples:
+   Correct Examples:
   - "Create RFC document", "Write technical specification"
   - "Extract PDF table data", "Merge PDF documents"
   - "Build MCP server", "Add API tools"
 
-  ❌ Wrong Examples:
+   Wrong Examples:
   - "RFC document format specification" (this is a resource query)
   - "PDF processing methods" (this is a resource query)
 
@@ -95,11 +95,11 @@ template: |
 
   **Query Style**: **Noun phrases, describing knowledge content**
 
-  ✅ Correct Examples:
+   Correct Examples:
   - "RFC document standard template", "API usage guide"
   - "Project architecture design", "Code style documentation"
 
-  ❌ Wrong Examples:
+   Wrong Examples:
   - "Create RFC document" (this is a skill query)
   - "How to use API" (this is a skill query)
 
@@ -114,18 +114,18 @@ template: |
   **Query Style**: Distinguish by memory type
 
   **User Memory** - "User XX" format:
-  ✅ Correct Examples:
+   Correct Examples:
   - "User's preferred document style"
   - "User's code style habits"
   - "User's project background information"
 
   **Agent Memory** - "Experience executing XX" or "System insights about YY":
-  ✅ Correct Examples:
+   Correct Examples:
   - "Experience executing document generation tasks"
   - "Historical records of similar RFC creation"
   - "System insights about document collaboration"
 
-  ❌ Wrong Examples:
+   Wrong Examples:
   - "Last execution result" (too vague)
   - "Previously discussed architecture" (too vague)
 
@@ -175,8 +175,8 @@ template: |
   **Important Principles**:
 
   1. **Don't over-transform**:
-     - ❌ Don't convert "Create XX" to "XX format/specification"
-     - ✅ Skill queries for operational tasks must maintain action characteristics
+     -  Don't convert "Create XX" to "XX format/specification"
+     -  Skill queries for operational tasks must maintain action characteristics
 
   2. **Multi-type combination**:
      - A task may require multiple context types

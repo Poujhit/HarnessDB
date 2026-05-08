@@ -472,12 +472,12 @@ Example directory:
 
 ```text
 custom-prompts/
-├── compression/
-│   └── memory_extraction.yaml
-├── retrieval/
-│   └── intent_analysis.yaml
-└── semantic/
-    └── document_summary.yaml
+ compression/
+    memory_extraction.yaml
+ retrieval/
+    intent_analysis.yaml
+ semantic/
+     document_summary.yaml
 ```
 
 Example configuration:
@@ -530,8 +530,8 @@ Example directory:
 
 ```text
 custom-memory/
-├── project_decisions.yaml
-└── user_preferences_ext.yaml
+ project_decisions.yaml
+ user_preferences_ext.yaml
 ```
 
 Example configuration:

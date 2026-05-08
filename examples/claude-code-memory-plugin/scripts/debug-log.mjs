@@ -3,7 +3,7 @@
  *
  * Activation: OPENVIKING_DEBUG=1 env var  OR  claude_code.debug: true in ov.conf.
  * Log path:   OPENVIKING_DEBUG_LOG env var OR  ~/.openviking/logs/cc-hooks.log.
- * Format:     JSON Lines — { ts, hook, stage, data } | { ts, hook, stage, error }.
+ * Format:     JSON Lines  { ts, hook, stage, data } | { ts, hook, stage, error }.
  *
  * When inactive, log() and logError() are zero-cost no-ops.
  */
@@ -21,13 +21,13 @@ function cfg() {
 function ensureDir(filePath) {
   try {
     mkdirSync(dirname(filePath), { recursive: true });
-  } catch { /* already exists or no permission — will fail on write */ }
+  } catch { /* already exists or no permission  will fail on write */ }
 }
 
 function writeLine(filePath, obj) {
   try {
     appendFileSync(filePath, JSON.stringify(obj) + "\n");
-  } catch { /* best effort — never crash the hook */ }
+  } catch { /* best effort  never crash the hook */ }
 }
 
 function localISO() {
@@ -43,7 +43,7 @@ function localISO() {
 const noop = () => {};
 
 /**
- * @param {string} hookName — e.g. "auto-recall" or "auto-capture"
+ * @param {string} hookName  e.g. "auto-recall" or "auto-capture"
  * @param {{ debug?: boolean, debugLogPath?: string }} [overrideCfg]
  *        Pass a config object directly (avoids re-loading ov.conf in test scripts).
  * @returns {{ log: (stage: string, data: any) => void, logError: (stage: string, err: any) => void }}

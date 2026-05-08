@@ -418,7 +418,7 @@ class TestVikingFSEncryptionWithVault:
                         raw_content = agfs_client.read(agfs_path)
                         assert raw_content.startswith(b"OVE1"), f"File {entry_uri} is not encrypted"
                         if print_paths:
-                            print(f"✓ File is encrypted: {entry_uri}")
+                            print(f" File is encrypted: {entry_uri}")
             except Exception as e:
                 if "not found" in str(e).lower():
                     pass
@@ -664,7 +664,7 @@ This is a test skill for verifying Vault encryption.
         test_content = f"Test content for account {random_account_id} with Vault encryption"
         test_resource_uri = f"viking://{random_account_id}/resources/test_workflow.txt"
         await svc.viking_fs.write_file(test_resource_uri, test_content, ctx=ctx)
-        print(f"✓ Resource created successfully: {test_resource_uri}")
+        print(f" Resource created successfully: {test_resource_uri}")
 
         # Create skill
         skill_dir_uri = f"viking://{random_account_id}/agent/test-workflow-skill"
@@ -679,7 +679,7 @@ description: Test skill for complete workflow
 # Workflow Test Skill
 """
         await svc.viking_fs.write_file(skill_md_uri, skill_content, ctx=ctx)
-        print(f"✓ Skill created successfully: {skill_md_uri}")
+        print(f" Skill created successfully: {skill_md_uri}")
 
         # Create memory
         memory_dir_uri = f"viking://{random_account_id}/user/{random_user_id}/memories"
@@ -690,12 +690,12 @@ description: Test skill for complete workflow
             pass
         memory_content = "# Test Memory\n\nThis is a test memory for workflow"
         await svc.viking_fs.write_file(memory_file_uri, memory_content, ctx=ctx)
-        print(f"✓ Memory created successfully: {memory_file_uri}")
+        print(f" Memory created successfully: {memory_file_uri}")
 
         # Create session
         session = await svc.sessions.create(ctx)
         session_id = session.session_id
-        print(f"✓ Session created successfully: {session_id}")
+        print(f" Session created successfully: {session_id}")
 
         # 3. Encryption verification: Check OVE1 header through file system
         print("\n=== Encryption verification ===")
@@ -707,6 +707,6 @@ description: Test skill for complete workflow
         # 4. Postcondition: Delete account
         print("\n=== Cleanup ===")
         await api_key_manager.delete_account(random_account_id)
-        print(f"✓ Account {random_account_id} deleted")
+        print(f" Account {random_account_id} deleted")
 
-        print("\n✓ Complete Vault encryption workflow test completed!")
+        print("\n Complete Vault encryption workflow test completed!")

@@ -8,7 +8,7 @@ def get_config_value(
     config: Optional[Dict[str, Any]], config_key: str, env_var: str, default_value: Any
 ) -> Any:
     """
-    Get config value by priority: config parameter → environment variable → default value
+    Get config value by priority: config parameter  environment variable  default value
 
     Args:
         config: Configuration dictionary

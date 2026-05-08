@@ -36,7 +36,7 @@ class PDFParser(BaseParser):
     """
     PDF parser with dual conversion strategy.
 
-    Converts PDF → Markdown → ParseResult using MarkdownParser.
+    Converts PDF  Markdown  ParseResult using MarkdownParser.
     When available, extracts PDF bookmarks/outlines and injects them as
     markdown headings so MarkdownParser can build a hierarchical directory
     structure instead of flat numbered files.
@@ -258,7 +258,7 @@ class PDFParser(BaseParser):
             with pdfplumber.open(str(pdf_path)) as pdf:
                 meta["total_pages"] = len(pdf.pages)
 
-                # Extract structure (bookmarks → font fallback)
+                # Extract structure (bookmarks  font fallback)
                 detection_mode = self.config.heading_detection
                 bookmarks = []
                 raw_bookmarks = []
@@ -365,7 +365,7 @@ class PDFParser(BaseParser):
                 f"{meta['headings_found']} headings ({meta['heading_source']}, "
                 f"bookmarks={meta['bookmarks_found']}, "
                 f"resolved={meta['bookmarks_resolved']}), "
-                f"{meta['images_extracted']} images, {meta['tables_extracted']} tables → "
+                f"{meta['images_extracted']} images, {meta['tables_extracted']} tables  "
                 f"{len(markdown_content)} chars"
             )
 
@@ -521,7 +521,7 @@ class PDFParser(BaseParser):
                     return
                 if title.isdigit():
                     return
-                if re.match(r"^[\d\s.·…]+$", title):
+                if re.match(r"^[\d\s.]+$", title):
                     return
 
                 headings.append(
@@ -677,7 +677,7 @@ class PDFParser(BaseParser):
                     logger.warning(f"MinerU returned empty content for {pdf_path}")
 
                 logger.info(
-                    f"MinerU conversion: {meta.get('total_pages', '?')} pages → "
+                    f"MinerU conversion: {meta.get('total_pages', '?')} pages  "
                     f"{len(markdown_content)} chars"
                 )
 

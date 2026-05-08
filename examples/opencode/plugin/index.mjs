@@ -8,7 +8,7 @@ import { fileURLToPath } from "url"
 const execAsync = promisify(exec)
 const __dirname = dirname(fileURLToPath(import.meta.url))
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
+//  Helpers 
 
 async function run(cmd, opts = {}) {
   return execAsync(cmd, { timeout: 10000, ...opts })
@@ -42,7 +42,7 @@ function makeToast(client) {
     }).catch(() => {})
 }
 
-// ── Skill auto-install ────────────────────────────────────────────────────────
+//  Skill auto-install 
 
 function installSkill() {
   const src = join(__dirname, "skills", "openviking", "SKILL.md")
@@ -54,7 +54,7 @@ function installSkill() {
   }
 }
 
-// ── Repo context cache ────────────────────────────────────────────────────────
+//  Repo context cache 
 
 let cachedRepos = null
 let lastFetchTime = 0
@@ -84,7 +84,7 @@ async function loadRepos() {
   } catch {}
 }
 
-// ── Init: check deps, start server if needed ─────────────────────────────────
+//  Init: check deps, start server if needed 
 
 async function _init(client) {
   const toast = makeToast(client)
@@ -100,14 +100,14 @@ async function _init(client) {
     return false
   }
 
-  // installed but no config file — cannot start
+  // installed but no config file  cannot start
   const ovConf = join(homedir(), ".openviking", "ov.conf")
   if (!existsSync(ovConf)) {
     await toast("~/.openviking/ov.conf not found. Please configure API keys before starting the server.", "warning")
     return false
   }
 
-  // installed + config exists — auto-start silently
+  // installed + config exists  auto-start silently
   const started = await startServer()
   if (!started) {
     await toast("Failed to start openviking server. Check logs: /tmp/openviking.log", "error")
@@ -122,7 +122,7 @@ async function init(client) {
   return initPromise
 }
 
-// ── Plugin export ─────────────────────────────────────────────────────────────
+//  Plugin export 
 
 /**
  * @type {import('@opencode-ai/plugin').Plugin}
@@ -136,7 +136,7 @@ export async function OpenVikingPlugin({ client }) {
     await toast(`Failed to install skill: ${e.message}`, "error")
   }
 
-  // init in background — do not block opencode startup
+  // init in background  do not block opencode startup
   Promise.resolve().then(async () => {
     const ready = await init(client)
     if (ready) await loadRepos()
@@ -146,7 +146,7 @@ export async function OpenVikingPlugin({ client }) {
     "experimental.chat.system.transform": (_input, output) => {
       if (!cachedRepos) return
       output.system.push(
-        `## OpenViking — Indexed Code Repositories\n\n` +
+        `## OpenViking  Indexed Code Repositories\n\n` +
         `The following repos are semantically indexed and searchable.\n` +
         `When the user asks about any of these projects or their internals, ` +
         `you MUST proactively load skill("openviking") and use the correct ov commands to search and retrieve content before answering.\n\n` +

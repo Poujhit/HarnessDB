@@ -6,7 +6,7 @@
  * 
  * Contributed by: littlelory@convolens.net
  * GitHub: https://github.com/convolens
- * We are building Enterprise AI assistant for consumer brands，with process awareness and memory,
+ * We are building Enterprise AI assistant for consumer brandswith process awareness and memory,
  * Serving product development to pre-launch lifecycle
  * Copyright 2026 Convolens.
  */
@@ -29,8 +29,8 @@ interface SessionMapping {
   ovSessionId: string
   createdAt: number
   capturedMessages: Set<string>  // Track captured message IDs to avoid duplicates
-  messageRoles: Map<string, "user" | "assistant">  // Track message ID → role mapping
-  pendingMessages: Map<string, string>  // Track message ID → content for messages waiting for completion
+  messageRoles: Map<string, "user" | "assistant">  // Track message ID  role mapping
+  pendingMessages: Map<string, string>  // Track message ID  content for messages waiting for completion
   sendingMessages: Set<string>  // Track message IDs currently being sent to avoid duplicate writes
   lastCommitTime?: number
   commitInFlight?: boolean
@@ -43,9 +43,9 @@ interface SessionMapping {
 interface SessionMappingPersisted {
   ovSessionId: string
   createdAt: number
-  capturedMessages: string[]  // Set → Array
-  messageRoles: [string, "user" | "assistant"][]  // Map → Array of tuples
-  pendingMessages: [string, string][]  // Map → Array of tuples
+  capturedMessages: string[]  // Set  Array
+  messageRoles: [string, "user" | "assistant"][]  // Map  Array of tuples
+  pendingMessages: [string, string][]  // Map  Array of tuples
   lastCommitTime?: number
   commitInFlight?: boolean
   commitTaskId?: string
@@ -56,11 +56,11 @@ interface SessionMappingPersisted {
 // Session map file format
 interface SessionMapFile {
   version: 1
-  sessions: Record<string, SessionMappingPersisted>  // opencodeSessionId → mapping
+  sessions: Record<string, SessionMappingPersisted>  // opencodeSessionId  mapping
   lastSaved: number  // timestamp
 }
 
-// Map: OpenCode session ID → OpenViking session ID
+// Map: OpenCode session ID  OpenViking session ID
 const sessionMap = new Map<string, SessionMapping>()
 
 // Buffer for messages that arrive before session mapping is established
@@ -70,7 +70,7 @@ interface BufferedMessage {
   role?: "user" | "assistant"
   timestamp: number
 }
-const sessionMessageBuffer = new Map<string, BufferedMessage[]>()  // sessionId → messages
+const sessionMessageBuffer = new Map<string, BufferedMessage[]>()  // sessionId  messages
 const MAX_BUFFERED_MESSAGES_PER_SESSION = 100
 const BUFFERED_MESSAGE_TTL_MS = 15 * 60 * 1000
 const BUFFER_CLEANUP_INTERVAL_MS = 30 * 1000
@@ -1443,7 +1443,7 @@ interface RecallWithParts {
 
 const AUTO_RECALL_TIMEOUT_MS = 5_000
 
-// ─── Scoring helpers ───
+//  Scoring helpers 
 
 function recallClampScore(value: number | undefined): number {
   if (typeof value !== "number" || Number.isNaN(value)) return 0
@@ -1458,8 +1458,8 @@ const RECALL_STOPWORDS = new Set([
 
 const RECALL_TOKEN_RE = /[a-z0-9]{2,}/gi
 
-const PREFERENCE_QUERY_RE = /prefer|preference|favorite|favourite|like|偏好|喜欢|爱好|更倾向/i
-const TEMPORAL_QUERY_RE = /when|what time|date|day|month|year|yesterday|today|tomorrow|last|next|什么时候|何时|哪天|几月|几年|昨天|今天|明天|上周|下周|上个月|下个月|去年|明年/i
+const PREFERENCE_QUERY_RE = /prefer|preference|favorite|favourite|like||||/i
+const TEMPORAL_QUERY_RE = /when|what time|date|day|month|year|yesterday|today|tomorrow|last|next||||||||||||||/i
 
 interface RecallQueryProfile {
   tokens: string[]
@@ -1513,7 +1513,7 @@ function rankForInjection(item: RecallSearchItem, query: RecallQueryProfile): nu
   return baseScore + leafBoost + eventBoost + preferenceBoost + overlapBoost
 }
 
-// ─── Dedup + selection ───
+//  Dedup + selection 
 
 function normalizeDedupeText(text: string): string {
   return text.toLowerCase().replace(/\s+/g, " ").trim()
@@ -1569,7 +1569,7 @@ function pickMemoriesForInjection(
   return picked
 }
 
-// ─── Post-processing ───
+//  Post-processing 
 
 function postProcessMemories(
   items: RecallSearchItem[],
@@ -1600,7 +1600,7 @@ function formatMemoryBlock(
 ): string {
   if (items.length === 0) return ""
 
-  const maxBlockChars = tokenBudget * 4 // 4 chars ≈ 1 token
+  const maxBlockChars = tokenBudget * 4 // 4 chars  1 token
   let usedChars = 0
   const lines: string[] = ["<relevant-memories>"]
 
@@ -1621,7 +1621,7 @@ function formatMemoryBlock(
   return lines.join("\n")
 }
 
-// ─── Hook helpers ───
+//  Hook helpers 
 
 /** Extract text from the last user message. Returns null if empty or already injected. */
 function extractLatestUserText(messages: RecallWithParts[]): string | null {
@@ -2087,7 +2087,7 @@ export const OpenVikingMemoryPlugin = async (input: PluginInput): Promise<Hooks>
 
       memcommit: tool({
         description:
-          "Commit the current OpenCode session to OpenViking and extract persistent memories from the accumulated conversation.\n\nBy default this tool commits the OpenViking session mapped to the current OpenCode session. Use `session_id` only when you need to target a specific OpenViking session manually.\n\nUse when:\n- You want a mid-session memory extraction without ending the chat\n- You want recently discussed preferences, entities, or cases persisted immediately\n\nAutomatically extracts and stores:\n- User profile, preferences, entities, events → viking://user/memories/\n- Agent cases and patterns → viking://agent/memories/\n\nReturns background commit progress or completion details, including task_id, memories_extracted, and archived.",
+          "Commit the current OpenCode session to OpenViking and extract persistent memories from the accumulated conversation.\n\nBy default this tool commits the OpenViking session mapped to the current OpenCode session. Use `session_id` only when you need to target a specific OpenViking session manually.\n\nUse when:\n- You want a mid-session memory extraction without ending the chat\n- You want recently discussed preferences, entities, or cases persisted immediately\n\nAutomatically extracts and stores:\n- User profile, preferences, entities, events  viking://user/memories/\n- Agent cases and patterns  viking://agent/memories/\n\nReturns background commit progress or completion details, including task_id, memories_extracted, and archived.",
         args: {
           session_id: z
             .string()

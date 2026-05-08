@@ -7,7 +7,7 @@
  * in a shared file under STATE_DIR and let any session within `ttlMs` reuse
  * it.
  *
- * Hard request timeout (see REQUEST_TIMEOUT_MS below) — the statusline has
+ * Hard request timeout (see REQUEST_TIMEOUT_MS below)  the statusline has
  * its own outer budget and we never want a slow server to make the user's
  * terminal feel laggy.
  */
@@ -53,7 +53,7 @@ async function fetchWithTimeout(url, headers, ms) {
 
 /**
  * Probe the server for liveness and (best-effort) queue health. Result is
- * cached for `ttlMs`. Always resolves; never throws — failures map to
+ * cached for `ttlMs`. Always resolves; never throws  failures map to
  * `{healthy: false, error: ...}`.
  */
 export async function probeServer(cfg, { ttlMs = DEFAULT_TTL_MS } = {}) {
@@ -82,7 +82,7 @@ export async function probeServer(cfg, { ttlMs = DEFAULT_TTL_MS } = {}) {
 
   // Note: /api/v1/observer/queue was probed here in earlier iterations to
   // surface a "queue unhealthy" badge, but its `is_healthy` boolean is
-  // derived from `QueueManager.has_errors()` — a lifetime cumulative counter
+  // derived from `QueueManager.has_errors()`  a lifetime cumulative counter
   // that flips to true on the first error and never resets. In practice
   // this means a server with 95%+ success rate still reports unhealthy
   // forever, producing a permanent false-alarm badge. Removed.

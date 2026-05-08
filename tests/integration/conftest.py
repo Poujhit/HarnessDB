@@ -31,16 +31,16 @@ from openviking_cli.utils.config.open_viking_config import OpenVikingConfigSingl
 PROJECT_ROOT = Path(__file__).parent.parent.parent
 TEST_TMP_DIR = PROJECT_ROOT / "test_data" / "tmp_integration"
 
-# ── Gemini integration test helpers ──────────────────────────────────────────
+#  Gemini integration test helpers 
 GOOGLE_API_KEY = os.environ.get("GOOGLE_API_KEY", "")
 requires_api_key = pytest.mark.skipif(not GOOGLE_API_KEY, reason="GOOGLE_API_KEY not set")
 
-# ── Vault integration test helpers ──────────────────────────────────────────
+#  Vault integration test helpers 
 VAULT_ADDR = os.environ.get("VAULT_ADDR", "http://127.0.0.1:8200")
 VAULT_TOKEN = os.environ.get("VAULT_TOKEN", "")
 requires_vault = pytest.mark.skipif(not VAULT_TOKEN, reason="VAULT_TOKEN not set")
 
-# ── Volcengine KMS integration test helpers ──────────────────────────────────────────
+#  Volcengine KMS integration test helpers 
 VOLCENGINE_ACCESS_KEY = os.environ.get("VOLCENGINE_ACCESS_KEY", "")
 VOLCENGINE_SECRET_KEY = os.environ.get("VOLCENGINE_SECRET_KEY", "")
 VOLCENGINE_KMS_KEY_ID = os.environ.get("VOLCENGINE_KMS_KEY_ID", "")

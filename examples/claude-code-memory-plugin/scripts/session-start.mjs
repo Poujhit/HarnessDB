@@ -89,7 +89,7 @@ function writeLastInject(content) {
     mkdirSync(dirname(path), { recursive: true });
     writeFileSync(path, content, "utf-8");
   } catch {
-    /* best effort — last_inject.md is for audit only */
+    /* best effort  last_inject.md is for audit only */
   }
 }
 
@@ -130,7 +130,7 @@ async function main() {
     return;
   }
 
-  // 1. Profile injection — every source unless explicitly disabled.
+  // 1. Profile injection  every source unless explicitly disabled.
   let profile = null;
   if (!cfg.noAutoInject) {
     try {
@@ -140,7 +140,7 @@ async function main() {
     }
   }
 
-  // 2. Archive injection — resume/compact only, requires session_id.
+  // 2. Archive injection  resume/compact only, requires session_id.
   let archiveSection = null;
   let ovSessionId = null;
   if ((source === "resume" || source === "compact") && sessionId) {

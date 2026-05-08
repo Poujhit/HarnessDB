@@ -93,7 +93,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
             )
 
         insert_time = time.time() - start_time
-        print(f"✓ Inserted {total_records} records in {insert_time:.2f}s")
+        print(f" Inserted {total_records} records in {insert_time:.2f}s")
         print(f"  Average: {total_records / insert_time:.0f} records/sec")
 
         # Create index
@@ -108,7 +108,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
             },
         )
         index_time = time.time() - index_start
-        print(f"✓ Index created in {index_time:.2f}s")
+        print(f" Index created in {index_time:.2f}s")
 
         # Test search performance
         print("Testing search performance...")
@@ -123,7 +123,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
             self.assertEqual(len(result.data), 100)
 
         avg_search_time = sum(search_times) / len(search_times)
-        print(f"✓ Average search time: {avg_search_time * 1000:.2f}ms (10 queries, top-100)")
+        print(f" Average search time: {avg_search_time * 1000:.2f}ms (10 queries, top-100)")
 
         # Test filtered search
         print("Testing filtered search...")
@@ -136,7 +136,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
         )
         filter_time = time.time() - filter_start
         print(
-            f"✓ Filtered search completed in {filter_time * 1000:.2f}ms (returned {len(result.data)} results)"
+            f" Filtered search completed in {filter_time * 1000:.2f}ms (returned {len(result.data)} results)"
         )
 
     def test_02_large_batch_insert_50k(self):
@@ -180,7 +180,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
                 print(f"  Inserted {(batch_idx + 1) * batch_size} / {total_records} records")
 
         insert_time = time.time() - start_time
-        print(f"✓ Inserted {total_records} records in {insert_time:.2f}s")
+        print(f" Inserted {total_records} records in {insert_time:.2f}s")
         print(f"  Average: {total_records / insert_time:.0f} records/sec")
 
         # Create index
@@ -195,14 +195,14 @@ class TestLargeScaleScenarios(unittest.TestCase):
             },
         )
         index_time = time.time() - index_start
-        print(f"✓ Index created in {index_time:.2f}s")
+        print(f" Index created in {index_time:.2f}s")
 
         # Test aggregation performance
         print("Testing aggregation on 50K records...")
         agg_start = time.time()
         result = collection.aggregate_data("idx_50k", op="count", field="group")
         agg_time = time.time() - agg_start
-        print(f"✓ Aggregation completed in {agg_time:.2f}s")
+        print(f" Aggregation completed in {agg_time:.2f}s")
         print(f"  Found {len(result.agg)} unique groups")
 
     def test_03_high_dimensional_vectors(self):
@@ -248,9 +248,8 @@ class TestLargeScaleScenarios(unittest.TestCase):
                 print(f"  Inserted {(batch_idx + 1) * batch_size} / {total_records} records")
 
         insert_time = time.time() - start_time
-        print(f"✓ Inserted {total_records} high-dim records in {insert_time:.2f}s")
+        print(f" Inserted {total_records} high-dim records in {insert_time:.2f}s")
 
-        # Create index并测试搜索
         print("Creating index and testing search...")
         collection.create_index(
             "idx_high_dim",
@@ -266,7 +265,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
         search_time = time.time() - search_start
 
         self.assertEqual(len(result.data), 50)
-        print(f"✓ High-dim search completed in {search_time * 1000:.2f}ms (top-50)")
+        print(f" High-dim search completed in {search_time * 1000:.2f}ms (top-50)")
 
     def test_04_massive_updates(self):
         """Test massive updates - 10,000 records batch update"""
@@ -304,7 +303,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
         for i in range(0, len(data_list), batch_size):
             collection.upsert_data(data_list[i : i + batch_size])
         insert_time = time.time() - insert_start
-        print(f"✓ Initial insert completed in {insert_time:.2f}s")
+        print(f" Initial insert completed in {insert_time:.2f}s")
 
         # Create index
         collection.create_index(
@@ -333,14 +332,14 @@ class TestLargeScaleScenarios(unittest.TestCase):
             if (i + batch_size) % 2000 == 0:
                 print(f"  Updated {i + batch_size} / {total_records} records")
         update_time = time.time() - update_start
-        print(f"✓ Massive update completed in {update_time:.2f}s")
+        print(f" Massive update completed in {update_time:.2f}s")
         print(f"  Average: {total_records / update_time:.0f} updates/sec")
 
         # Verify update
         fetch_result = collection.fetch_data([1, 100, 1000, 5000, 10000])
         for item in fetch_result.items:
             self.assertEqual(item.fields["version"], 2)
-        print("✓ Update verification passed")
+        print(" Update verification passed")
 
     def test_05_massive_deletes(self):
         """Test massive deletes - delete 25,000 from 50,000 records"""
@@ -374,7 +373,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
             ]
             collection.upsert_data(batch_data)
 
-        print(f"✓ Inserted {total_records} records")
+        print(f" Inserted {total_records} records")
 
         # Create index
         collection.create_index("idx", {"IndexName": "idx", "VectorIndex": {"IndexType": "flat"}})
@@ -392,14 +391,14 @@ class TestLargeScaleScenarios(unittest.TestCase):
                 print(f"  Deleted {i + delete_batch_size} / 25000 records")
 
         delete_time = time.time() - delete_start
-        print(f"✓ Deleted 25,000 records in {delete_time:.2f}s")
+        print(f" Deleted 25,000 records in {delete_time:.2f}s")
         print(f"  Average: {25000 / delete_time:.0f} deletes/sec")
 
         # Verify deletion - Method 1: fetch_data
         fetch_result = collection.fetch_data([1, 100, 25000, 25001, 50000])
         self.assertEqual(len(fetch_result.items), 2)  # Only 25001 and 50000 exist
         self.assertEqual({item.id for item in fetch_result.items}, {25001, 50000})
-        print("✓ Delete verification passed (fetch_data)")
+        print(" Delete verification passed (fetch_data)")
 
         # Verify deletion - Method 2: verify actual retrievable record count through search
         print("Verifying deletion through search...")
@@ -424,7 +423,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
             self.assertNotIn(
                 deleted_id, search_ids, f"Deleted ID {deleted_id} should not be in search results"
             )
-        print(f"✓ Deletion verified through search: {actual_count} records remain")
+        print(f" Deletion verified through search: {actual_count} records remain")
 
         # Verify deletion - Method 3: aggregate_data to count remaining data
         print("Verifying deletion through aggregation...")
@@ -436,7 +435,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
             25000,
             f"Expected 25000 records after deletion, but aggregate_data returned {agg_count}",
         )
-        print("✓ Aggregate count verification passed")
+        print(" Aggregate count verification passed")
 
     def test_06_complex_multi_filter_large_scale(self):
         """Test large scale complex filter queries"""
@@ -483,7 +482,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
                 )
             collection.upsert_data(batch_data)
 
-        print(f"✓ Inserted {total_records} records")
+        print(f" Inserted {total_records} records")
 
         # Create index
         collection.create_index(
@@ -552,7 +551,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
             f"  Query 3 (scalar sort): {len(result3.data)} results in {search_time3 * 1000:.2f}ms"
         )
 
-        print("✓ Complex multi-filter queries completed")
+        print(" Complex multi-filter queries completed")
 
     def test_07_large_scale_aggregation(self):
         """Test large scale aggregation statistics"""
@@ -598,7 +597,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
                 )
             collection.upsert_data(batch_data)
 
-        print(f"✓ Inserted {total_records} records")
+        print(f" Inserted {total_records} records")
 
         # Create index
         collection.create_index(
@@ -652,7 +651,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
         agg_time4 = time.time() - agg_start
         print(f"  Filtered aggregation: {len(result4.agg)} groups in {agg_time4 * 1000:.2f}ms")
 
-        print("✓ Large scale aggregation tests completed")
+        print(" Large scale aggregation tests completed")
 
     def test_08_persistence_with_large_data(self):
         """Test persistence and recovery with large data"""
@@ -690,7 +689,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
             collection1.upsert_data(batch_data)
 
         write_time = time.time() - write_start
-        print(f"✓ Data written in {write_time:.2f}s")
+        print(f" Data written in {write_time:.2f}s")
 
         # Create index
         print("Creating index...")
@@ -715,33 +714,33 @@ class TestLargeScaleScenarios(unittest.TestCase):
         close_start = time.time()
         collection1.close()
         close_time = time.time() - close_start
-        print(f"✓ Collection closed in {close_time:.2f}s")
+        print(f" Collection closed in {close_time:.2f}s")
 
         # Phase 2: Reload
         print("\nPhase 2: Reloading from disk...")
         reload_start = time.time()
         collection2 = self.register_collection(get_or_create_local_collection(path=TEST_DB_PATH))
         reload_time = time.time() - reload_start
-        print(f"✓ Collection reloaded in {reload_time:.2f}s")
+        print(f" Collection reloaded in {reload_time:.2f}s")
 
         # Verify data integrity
         print("Verifying data integrity...")
         verify_ids = [1, 100, 1000, 5000, 10000, 15000, 20000]
         fetch_result = collection2.fetch_data(verify_ids)
         self.assertEqual(len(fetch_result.items), len(verify_ids))
-        print(f"✓ Data verification passed ({len(verify_ids)} samples)")
+        print(f" Data verification passed ({len(verify_ids)} samples)")
 
         # Verify index and search results
         print("Verifying index and search results...")
         result_after = collection2.search_by_vector("idx_persist", dense_vector=query_vec, limit=50)
         ids_after = [item.id for item in result_after.data]
         self.assertEqual(ids_before, ids_after)
-        print("✓ Search results consistent after reload")
+        print(" Search results consistent after reload")
 
         # Verify aggregation
         agg_result = collection2.aggregate_data("idx_persist", op="count")
         self.assertEqual(agg_result.agg["_total"], total_records)
-        print(f"✓ Total count verified: {agg_result.agg['_total']}")
+        print(f" Total count verified: {agg_result.agg['_total']}")
 
     def test_09_concurrent_operations_simulation(self):
         """Simulate concurrent operations scenario (serial simulation)"""
@@ -781,7 +780,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
                 "ScalarIndex": ["category"],
             },
         )
-        print("✓ Initial setup completed (5000 records)")
+        print(" Initial setup completed (5000 records)")
 
         # Simulate mixed operations: insert, update, delete, search
         print("Simulating mixed operations...")
@@ -850,7 +849,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
 
         total_time = time.time() - start_time
 
-        print(f"✓ Completed {len(operations)} mixed operations in {total_time:.2f}s")
+        print(f" Completed {len(operations)} mixed operations in {total_time:.2f}s")
         print(f"  - Searches: {search_count}")
         print(f"  - Inserts: {insert_count}")
         print(f"  - Updates: {update_count}")
@@ -890,7 +889,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
         collection.create_index(
             "idx_stress", {"IndexName": "idx_stress", "VectorIndex": {"IndexType": "flat"}}
         )
-        print("✓ Initial setup completed")
+        print(" Initial setup completed")
 
         # Stress test: run for 5 seconds
         print("Running stress test for 5 seconds...")
@@ -936,7 +935,7 @@ class TestLargeScaleScenarios(unittest.TestCase):
 
         elapsed_time = time.time() - start_time
 
-        print(f"✓ Completed {operation_count} operations in {elapsed_time:.2f}s")
+        print(f" Completed {operation_count} operations in {elapsed_time:.2f}s")
         print(f"  Throughput: {operation_count / elapsed_time:.0f} ops/sec")
 
         if search_times:

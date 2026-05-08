@@ -27,7 +27,6 @@ from openviking.session.memory import (
 from openviking_cli.session.user_id import UserIdentifier
 from openviking_cli.utils.config import get_openviking_config, initialize_openviking_config
 
-# 让 openviking logger 的日志 propagate 到 pytest
 for logger_name in ["openviking", "openviking.session.memory"]:
     logger = logging.getLogger(logger_name)
     logger.propagate = True
@@ -212,7 +211,6 @@ def print_diff(diff: Dict[str, Dict[str, str]]) -> None:
     Print diff in a readable format using diff-match-patch with colors.
     Uses inline color codes to show character-level changes on the same line.
     """
-    # ANSI color codes - 9m=删除线，31m=红色字体，32m=绿色
     STYLE_DELETE = "\033[9m\033[31m"
     STYLE_INSERT = "\033[32m"
     STYLE_RESET = "\033[0m"
@@ -255,7 +253,7 @@ def print_diff(diff: Dict[str, Dict[str, str]]) -> None:
                     dmp = diff_match_patch()
                     # Compute character-level diff and clean up
                     diffs = dmp.diff_main(old_text, new_text)
-                    dmp.diff_cleanupSemantic(diffs)  # 优化diff结果，减少冗余
+                    dmp.diff_cleanupSemantic(diffs)
 
                     # Format output with inline colors - character-level on same line
                     _print_inline_diff(diffs, STYLE_DELETE, STYLE_INSERT, STYLE_RESET)
@@ -292,14 +290,13 @@ def _print_inline_diff(
     output = []
 
     for op, text in diffs:
-        if op == 0:  # 文本无差异：正常显示
+        if op == 0:
             output.append(f"{text}")
-        elif op == -1:  # 文本删除：红色删除线
+        elif op == -1:
             output.append("\n".join([f"{style_delete}{t}{style_reset}" for t in text.split("\n")]))
-        elif op == 1:  # 文本新增：绿色
+        elif op == 1:
             output.append("\n".join([f"{style_insert}{t}{style_reset}" for t in text.split("\n")]))
 
-    # 合并并打印最终结果，添加行号
     formatted_text = "".join(output)
     for idx, line in enumerate(formatted_text.split("\n")):
         print(f"  {idx + 1}: {line}")
@@ -498,8 +495,8 @@ class TestMemoryExtractorFlow:
         conversation_str = "\n".join([f"[{msg.role}]: {msg.content}" for msg in messages])
 
         print("-" * 60)
-        print("使用真实 LLM 测试完整流程（cards & events）...")
-        print("对话内容：")
+        print(" LLM cards & events...")
+        print("")
         print(conversation_str[:800] + "..." if len(conversation_str) > 800 else conversation_str)
         print("-" * 60)
 
@@ -523,11 +520,11 @@ class TestMemoryExtractorFlow:
         assert tools_used is not None
 
         print("-" * 60)
-        print("生成的操作：")
-        print(f"  写入：{len(operations.write_uris)}")
-        print(f"  编辑：{len(operations.edit_uris)}")
-        print(f"  删除：{len(operations.delete_uris)}")
-        print(f"  使用的工具：{len(tools_used)}")
+        print("")
+        print(f"  {len(operations.write_uris)}")
+        print(f"  {len(operations.edit_uris)}")
+        print(f"  {len(operations.delete_uris)}")
+        print(f"  {len(tools_used)}")
         print("-" * 60)
 
         # Now test MemoryUpdater with the operations, mock get_viking_fs
@@ -539,11 +536,11 @@ class TestMemoryExtractorFlow:
 
             assert isinstance(result, MemoryUpdateResult)
 
-            print("已应用的操作：")
-            print(f"  已写入：{len(result.written_uris)}")
-            print(f"  已编辑：{len(result.edited_uris)}")
-            print(f"  已删除：{len(result.deleted_uris)}")
-            print(f"  错误：{len(result.errors)}")
+            print("")
+            print(f"  {len(result.written_uris)}")
+            print(f"  {len(result.edited_uris)}")
+            print(f"  {len(result.deleted_uris)}")
+            print(f"  {len(result.errors)}")
             print("-" * 60)
 
             # Print diff since snapshot
@@ -554,7 +551,7 @@ class TestMemoryExtractorFlow:
         total_changes = (
             len(operations.write_uris) + len(operations.edit_uris) + len(operations.delete_uris)
         )
-        print(f"LLM 建议的总变更数：{total_changes}")
+        print(f"LLM {total_changes}")
 
     @pytest.mark.integration
     @pytest.mark.asyncio
@@ -582,14 +579,14 @@ class TestMemoryExtractorFlow:
         conversation_str = "\n".join([f"[{msg.role}]: {msg.content}" for msg in messages])
 
         print("=" * 60)
-        print("测试更新已有 cards 和 events...")
+        print(" cards  events...")
         print("-" * 60)
-        print("已有记忆内容：")
+        print("")
         for uri, content in existing_memories.items():
             print(f"\n--- {uri} ---")
             print(content[:300] + "..." if len(content) > 300 else content)
         print("-" * 60)
-        print("新对话内容：")
+        print("")
         print(conversation_str)
         print("=" * 60)
 
@@ -613,14 +610,14 @@ class TestMemoryExtractorFlow:
         assert tools_used is not None
         print(f"operations={operations.model_dump_json(indent=4)}")
         print("=" * 60)
-        print("生成的操作：")
-        print(f"  写入：{len(operations.write_uris)}")
-        print(f"  编辑：{len(operations.edit_uris)}")
-        print(f"  删除：{len(operations.delete_uris)}")
-        print(f"  使用的工具：{len(tools_used)}")
+        print("")
+        print(f"  {len(operations.write_uris)}")
+        print(f"  {len(operations.edit_uris)}")
+        print(f"  {len(operations.delete_uris)}")
+        print(f"  {len(tools_used)}")
 
         if operations.edit_uris:
-            print("\n编辑操作详情：")
+            print("\n")
             for op in operations.edit_uris:
                 # Handle both dict and model objects
                 if isinstance(op, dict):
@@ -628,7 +625,7 @@ class TestMemoryExtractorFlow:
                     if "fields" in op:
                         print(f"  - fields: {op['fields']}")
                     if "patches" in op:
-                        print(f"    补丁：{list(op['patches'].keys())}")
+                        print(f"    {list(op['patches'].keys())}")
                     if "content" in op:
                         print(f"  - content: {str(op['content'])[:100]}...")
                 else:
@@ -640,7 +637,7 @@ class TestMemoryExtractorFlow:
                         print(f"  - fields: {fields}")
                     patches = getattr(op, "patches", None)
                     if patches:
-                        print(f"    补丁：{list(patches.keys())}")
+                        print(f"    {list(patches.keys())}")
                     content = getattr(op, "content", None)
                     if content:
                         print(f"  - content: {str(content)[:100]}...")
@@ -656,11 +653,11 @@ class TestMemoryExtractorFlow:
 
             assert isinstance(result, MemoryUpdateResult)
 
-            print("已应用的操作：")
-            print(f"  已写入：{len(result.written_uris)}")
-            print(f"  已编辑：{len(result.edited_uris)}")
-            print(f"  已删除：{len(result.deleted_uris)}")
-            print(f"  错误：{len(result.errors)}")
+            print("")
+            print(f"  {len(result.written_uris)}")
+            print(f"  {len(result.edited_uris)}")
+            print(f"  {len(result.deleted_uris)}")
+            print(f"  {len(result.errors)}")
             print("=" * 60)
 
             # Print diff since snapshot
@@ -668,36 +665,36 @@ class TestMemoryExtractorFlow:
             print_diff(diff)
 
         # Check updated content
-        print("\n更新后的记忆内容：")
+        print("\n")
         for uri in existing_memories.keys():
             new_content = await viking_fs.read_file(uri)
             if new_content != existing_memories.get(uri, ""):
-                print(f"\n--- {uri} (已更新) ---")
+                print(f"\n--- {uri} () ---")
                 print(new_content[:500] + "..." if len(new_content) > 500 else new_content)
             else:
-                print(f"\n--- {uri} (未变化) ---")
+                print(f"\n--- {uri} () ---")
         # Also check if new cards/events were created
-        print("\n--- cards 目录内容 ---")
+        print("\n--- cards  ---")
         try:
             card_files = await viking_fs.ls("viking://agent/default/memories/cards")
             for f in card_files:
                 print(f"  - {f.get('name', 'unknown')}")
         except Exception as e:
-            print(f"  无法列出目录: {e}")
-        print("\n--- events 目录内容 ---")
+            print(f"  : {e}")
+        print("\n--- events  ---")
         try:
             event_files = await viking_fs.ls("viking://user/default/memories/events")
             for f in event_files:
                 print(f"  - {f.get('name', 'unknown')}")
         except Exception as e:
-            print(f"  无法列出目录: {e}")
+            print(f"  : {e}")
         print("=" * 60)
 
         # Check that at least something happened (could be write/edit/delete depending on LLM)
         total_changes = (
             len(operations.write_uris) + len(operations.edit_uris) + len(operations.delete_uris)
         )
-        print(f"LLM 建议的总变更数：{total_changes}")
+        print(f"LLM {total_changes}")
 
     def test_message_formatting(self):
         """Test that messages can be formatted correctly."""

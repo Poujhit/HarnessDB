@@ -78,7 +78,7 @@ class WebSearchBackendRegistry:
         """
         Auto-select the best available backend.
 
-        Priority: tavily → exa → brave → ddgs
+        Priority: tavily  exa  brave  ddgs
         """
         priority = ["tavily", "exa", "brave", "ddgs"]
 

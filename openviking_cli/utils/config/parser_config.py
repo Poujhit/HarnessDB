@@ -137,8 +137,8 @@ class PDFConfig(ParserConfig):
     Configuration for PDF parsing.
 
     Supports three strategies:
-    - "local": Use pdfplumber for local PDF→Markdown conversion
-    - "mineru": Use MinerU API for remote PDF→Markdown conversion
+    - "local": Use pdfplumber for local PDFMarkdown conversion
+    - "mineru": Use MinerU API for remote PDFMarkdown conversion
     - "auto": Try local first, fallback to MinerU if available
 
     Attributes:

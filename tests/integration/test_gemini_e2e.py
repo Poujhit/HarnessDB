@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0
 """
 End-to-end integration tests for GeminiDenseEmbedder.
-Calls the real Gemini API — requires GOOGLE_API_KEY env var.
+Calls the real Gemini API  requires GOOGLE_API_KEY env var.
 Run: pytest tests/integration/test_gemini_e2e.py -v -m integration
 """
 
@@ -26,7 +26,7 @@ def embedder():
     e = GeminiDenseEmbedder(
         "gemini-embedding-2-preview",
         api_key=GOOGLE_API_KEY,
-        # dimension defaults to 3072 — test the actual default
+        # dimension defaults to 3072  test the actual default
         task_type="RETRIEVAL_DOCUMENT",
     )
     yield e
@@ -85,7 +85,7 @@ class TestGeminiE2EAsyncBatch:
         elapsed = time.monotonic() - t0
         assert len(results) == 300
         assert all(len(r.dense_vector) == 128 for r in results)
-        assert elapsed < 15  # concurrent should be << 3× serial RTT
+        assert elapsed < 15  # concurrent should be << 3 serial RTT
         e.close()
 
 

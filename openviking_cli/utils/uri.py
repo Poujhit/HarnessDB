@@ -145,7 +145,7 @@ class VikingURI:
 
         after_scheme = uri[scheme_end + len(scheme_sep) :]
 
-        # If no / in after_scheme, only scope exists → parent is root
+        # If no / in after_scheme, only scope exists  parent is root
         if "/" not in after_scheme:
             return VikingURI(f"{self.SCHEME}://") if after_scheme else None
 

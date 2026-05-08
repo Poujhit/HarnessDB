@@ -57,14 +57,14 @@ def add_resource(
 
     try:
         if show_output:
-            console.print(f"📂 Adding resource: {resource_path}")
+            console.print(f" Adding resource: {resource_path}")
 
         # Validate file path (if not URL)
         if not resource_path.startswith("http"):
             path = Path(resource_path).expanduser()
             if not path.exists():
                 if show_output:
-                    console.print(f"❌ Error: File not found: {path}", style="red")
+                    console.print(f" Error: File not found: {path}", style="red")
                 return False
 
         # Add resource
@@ -74,34 +74,34 @@ def add_resource(
         if result and "root_uri" in result:
             root_uri = result["root_uri"]
             if show_output:
-                console.print(f"✓ Resource added: {root_uri}")
+                console.print(f" Resource added: {root_uri}")
 
             # Wait for processing
             if show_output:
-                console.print("⏳ Processing and indexing...")
+                console.print(" Processing and indexing...")
             client.wait_processed()
 
             if show_output:
-                console.print("✓ Processing complete!")
-                console.print("🎉 Resource is now searchable!", style="bold green")
+                console.print(" Processing complete!")
+                console.print(" Resource is now searchable!", style="bold green")
 
             return True
 
         elif result and result.get("status") == "error":
             if show_output:
-                console.print("⚠️  Resource had parsing issues:", style="yellow")
+                console.print("  Resource had parsing issues:", style="yellow")
                 if "errors" in result:
                     for error in result["errors"][:3]:
                         console.print(f"  - {error}")
-                console.print("💡 Some content may still be searchable.")
+                console.print(" Some content may still be searchable.")
             return False
 
         else:
             if show_output:
-                console.print("❌ Failed to add resource", style="red")
+                console.print(" Failed to add resource", style="red")
             return False
 
     except Exception as e:
         if show_output:
-            console.print(f"❌ Error: {e}", style="red")
+            console.print(f" Error: {e}", style="red")
         return False

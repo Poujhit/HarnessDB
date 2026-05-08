@@ -13,7 +13,7 @@ Planned Features:
 Example workflow:
     1. Load video file
     2. Extract metadata (duration, resolution, fps)
-    3. Extract audio track → transcribe using AudioParser
+    3. Extract audio track  transcribe using AudioParser
     4. Extract key frames at specified intervals
     5. For each frame: generate VLM description
     6. Create ResourceNode tree:

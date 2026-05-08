@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """
-Integration tests for DashScopeDenseEmbedder — require real DASHSCOPE_API_KEY.
+Integration tests for DashScopeDenseEmbedder  require real DASHSCOPE_API_KEY.
 Run: DASHSCOPE_API_KEY=<key> pytest tests/integration/test_dashscope_embedding_it.py -v
-Auto-skipped when DASHSCOPE_API_KEY is not set. No mocking — real API calls.
+Auto-skipped when DASHSCOPE_API_KEY is not set. No mocking  real API calls.
 """
 
 import os
@@ -17,14 +17,14 @@ requires_dashscope = pytest.mark.skipif(not DASHSCOPE_API_KEY, reason="DASHSCOPE
 
 pytestmark = [requires_dashscope]
 
-# ── Model constants ───────────────────────────────────────────────────────────
+#  Model constants 
 DASHSCOPE_TEXT_MODEL = "text-embedding-v4"
 DASHSCOPE_TEXT_DIM = 1024
 DASHSCOPE_MULTIMODAL_MODEL = "tongyi-embedding-vision-flash"
 DASHSCOPE_MULTIMODAL_DIM = 768
 
 
-# ── Fixtures (module-local, not in conftest) ──────────────────────────────────
+#  Fixtures (module-local, not in conftest) 
 
 
 @pytest.fixture(scope="session")
@@ -49,12 +49,12 @@ def dashscope_multimodal_embedder():
     e.close()
 
 
-# ── Text embedding tests ─────────────────────────────────────────────────────
+#  Text embedding tests 
 
 
 def test_text_embedding_basic(dashscope_text_embedder):
     """Single Chinese text returns a non-zero vector of correct dimension."""
-    r = dashscope_text_embedder.embed("你好世界")
+    r = dashscope_text_embedder.embed("")
     assert r.dense_vector and len(r.dense_vector) == DASHSCOPE_TEXT_DIM
     assert any(v != 0.0 for v in r.dense_vector)
     assert 0.99 < l2_norm(r.dense_vector) < 1.01
@@ -80,24 +80,24 @@ def test_text_embedding_dimension(dashscope_text_embedder):
 
 def test_text_embedding_batch(dashscope_text_embedder):
     """Batch of 3 texts returns 3 results, all correct dimension."""
-    texts = ["苹果是水果", "香蕉也是水果", "樱桃很好吃"]
+    texts = ["", "", ""]
     results = dashscope_text_embedder.embed_batch(texts)
     assert len(results) == 3
     for r in results:
         assert r.dense_vector and len(r.dense_vector) == DASHSCOPE_TEXT_DIM
 
 
-# ── Multimodal embedding tests ───────────────────────────────────────────────
+#  Multimodal embedding tests 
 
 
 def test_multimodal_text_only(dashscope_multimodal_embedder):
     """Multimodal API with text-only input returns correct dimension vector."""
-    r = dashscope_multimodal_embedder.embed("这是一段测试文本")
+    r = dashscope_multimodal_embedder.embed("")
     assert r.dense_vector and len(r.dense_vector) == DASHSCOPE_MULTIMODAL_DIM
     assert 0.99 < l2_norm(r.dense_vector) < 1.01
 
 
-# ── Error handling ───────────────────────────────────────────────────────────
+#  Error handling 
 
 
 def test_error_invalid_api_key():
@@ -111,7 +111,7 @@ def test_error_invalid_api_key():
         bad.embed("hello")
 
 
-# ── Image + multimodal content tests ─────────────────────────────────────────
+#  Image + multimodal content tests 
 
 IMAGE_URL = "https://dashscope.oss-cn-beijing.aliyuncs.com/images/dog_and_girl.jpeg"
 
@@ -120,7 +120,7 @@ def test_multimodal_with_image_url(dashscope_multimodal_embedder):
     """Multimodal API with text + image URL returns correct dimension vector."""
     r = dashscope_multimodal_embedder.embed_content(
         [
-            {"text": "一只可爱的猫咪"},
+            {"text": ""},
             {"image": IMAGE_URL},
         ]
     )
@@ -151,7 +151,7 @@ def test_multimodal_with_fusion(dashscope_multimodal_embedder):
     try:
         r = e.embed_content(
             [
-                {"text": "描述这张图片的内容"},
+                {"text": ""},
                 {"image": IMAGE_URL},
             ]
         )

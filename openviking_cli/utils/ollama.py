@@ -3,7 +3,7 @@
 Used by both the ``openviking-server init`` setup wizard and the ``openviking-server``
 bootstrap to detect, start, and health-check a local Ollama instance.
 
-Design principle: **ensure running, never stop** — Ollama is a shared
+Design principle: **ensure running, never stop**  Ollama is a shared
 service that other tools may depend on.  We start it if needed but never
 tear it down on exit.
 
@@ -195,7 +195,7 @@ def start_ollama(
             stderr_file.close()
             return OllamaStartResult(success=True, message="started")
 
-    # Timeout — read stderr for diagnostics
+    # Timeout  read stderr for diagnostics
     stderr_output = ""
     try:
         stderr_file.seek(0)
@@ -261,18 +261,18 @@ def ensure_ollama_for_server(
     host: str = OLLAMA_DEFAULT_HOST,
     port: int = OLLAMA_DEFAULT_PORT,
 ) -> OllamaStartResult:
-    """Ensure Ollama is available — non-interactive, for server startup.
+    """Ensure Ollama is available  non-interactive, for server startup.
 
-    - Already running → success.
-    - Remote host (not localhost) → only probe, never attempt local start.
-    - Not installed → warn, return failure (no interactive install).
-    - Installed but not running → ``ollama serve`` with stderr capture.
+    - Already running  success.
+    - Remote host (not localhost)  only probe, never attempt local start.
+    - Not installed  warn, return failure (no interactive install).
+    - Installed but not running  ``ollama serve`` with stderr capture.
     """
     # 1. Already running?
     if check_ollama_running(host, port):
         return OllamaStartResult(success=True, message=f"running at {host}:{port}")
 
-    # 2. Remote host — can't start locally
+    # 2. Remote host  can't start locally
     if host not in _LOCAL_HOSTS:
         return OllamaStartResult(
             success=False,
@@ -286,5 +286,5 @@ def ensure_ollama_for_server(
             message="ollama is not installed. Install from https://ollama.com/download",
         )
 
-    # 4. Installed but not running — start it
+    # 4. Installed but not running  start it
     return start_ollama(host, port)

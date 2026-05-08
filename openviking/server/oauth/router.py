@@ -6,11 +6,11 @@ The OAuth 2.1 protocol surface (DCR, /authorize parsing, /token, well-known
 metadata) is delegated to the official ``mcp.server.auth`` SDK (mounted from
 ``app.py``). This module only owns:
 
-- ``/oauth/authorize/page`` — HTML form where the user submits an OTP. The
+- ``/oauth/authorize/page``  HTML form where the user submits an OTP. The
   SDK's AuthorizationHandler returns this URL from ``provider.authorize()``;
   on successful OTP submission we mint an authorization code and 302 back
   to the client's redirect_uri.
-- ``POST /api/v1/auth/otp`` — short-code issuance, authenticated with the
+- ``POST /api/v1/auth/otp``  short-code issuance, authenticated with the
   caller's existing API key. The OTP is bound to that API key's identity
   (account / user / role) so it can be redeemed on the authorize page.
 """
@@ -108,7 +108,7 @@ _AUTHORIZE_PAGE_TEMPLATE = """<!DOCTYPE html>
     <div class="codebox">
       <div class="code" id="displayCode">{display_code}</div>
       <a class="console-link" href="{public_base_url}/console" target="_blank" rel="noopener">
-        Open OpenViking console →
+        Open OpenViking console 
       </a>
     </div>
 
@@ -121,7 +121,7 @@ _AUTHORIZE_PAGE_TEMPLATE = """<!DOCTYPE html>
 
     <div class="status" id="statusBox"></div>
 
-    <p class="hint">Waiting for verification… this page will redirect automatically once you confirm.</p>
+    <p class="hint">Waiting for verification this page will redirect automatically once you confirm.</p>
   </div>
 
   <script>
@@ -177,7 +177,7 @@ _AUTHORIZE_PAGE_TEMPLATE = """<!DOCTYPE html>
             buttonEl.disabled = false;
             return;
           }}
-          showStatus("Authorized — redirecting…", "info");
+          showStatus("Authorized  redirecting", "info");
         }} catch (err) {{
           showStatus("Network error: " + err.message, "error");
           buttonEl.disabled = false;
@@ -281,7 +281,7 @@ def _public_origin(request: Request) -> str:
 
 @router.get("/.well-known/oauth-protected-resource")
 async def oauth_protected_resource(request: Request) -> JSONResponse:
-    """RFC 9728 — protected resource metadata for /mcp.
+    """RFC 9728  protected resource metadata for /mcp.
 
     MCP clients reach this URL via the ``WWW-Authenticate: Bearer
     resource_metadata=..."`` hint emitted by the /mcp 401 path. The body
@@ -351,7 +351,7 @@ async def authorize_page_status(request: Request, pending: str = "") -> JSONResp
     if not record["verified"]:
         return JSONResponse({"status": "pending"}, headers={"Cache-Control": "no-store"})
 
-    # Verified — mint auth code and tear down pending row.
+    # Verified  mint auth code and tear down pending row.
     auth_code = provider.mint_authorization_code()
     scope_str = " ".join(record["scopes"]) if record.get("scopes") else None
     await store.insert_auth_code(
@@ -446,11 +446,11 @@ async def oauth_verify(
         return JSONResponse({"status": "denied"})
 
     # Bind the verifier's current API-key fingerprint into the pending row.
-    # The fp is propagated through auth_code → access/refresh tokens, and
+    # The fp is propagated through auth_code  access/refresh tokens, and
     # every OAuth bearer auth re-checks it against the user's current key.
     # If the verifier has no resolvable key (ROOT, trusted-mode requester
     # without a real key), refuse to mint OAuth: there's no key to bind to,
-    # so we cannot honor the "OAuth lifetime ≤ key lifetime" invariant.
+    # so we cannot honor the "OAuth lifetime  key lifetime" invariant.
     api_key_manager = getattr(request.app.state, "api_key_manager", None)
     verifier_fp: Optional[str] = None
     if api_key_manager is not None and hasattr(api_key_manager, "get_user_key_fingerprint"):
@@ -471,7 +471,7 @@ async def oauth_verify(
         verified_key_fp=verifier_fp,
     )
     if not ok:
-        raise InvalidArgumentError("Verification raced — please restart from the authorize page")
+        raise InvalidArgumentError("Verification raced  please restart from the authorize page")
 
     client = await provider.get_client(record["client_id"])
     return JSONResponse(

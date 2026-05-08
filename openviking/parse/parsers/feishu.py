@@ -57,7 +57,7 @@ class FeishuParser(BaseParser):
     """Parser for Feishu/Lark cloud documents.
 
     Block type detection uses a two-tier strategy:
-    1. Primary: block_type integer → attribute name lookup via _BLOCK_TYPE_TO_ATTR
+    1. Primary: block_type integer  attribute name lookup via _BLOCK_TYPE_TO_ATTR
        (reliable, not affected by SDK changes)
     2. Fallback: scan _KNOWN_CONTENT_ATTRS whitelist for unknown block types
        (auto-compat for new types without code changes)
@@ -66,7 +66,7 @@ class FeishuParser(BaseParser):
     # Attributes that skip processing (structural containers or metadata)
     _SKIP_ATTRS = {"page", "table_cell", "quote_container", "grid", "grid_column"}
 
-    # Attribute → special handler method (non-text blocks)
+    # Attribute  special handler method (non-text blocks)
     _SPECIAL_BLOCK_HANDLERS = {
         "divider": "_handle_divider",
         "image": "_handle_image",
@@ -74,15 +74,15 @@ class FeishuParser(BaseParser):
         "sheet": "_embedded_sheet_to_markdown",
     }
 
-    # Attribute → markdown prefix template for text-bearing blocks.
+    # Attribute  markdown prefix template for text-bearing blocks.
     # "{text}" is replaced with extracted text content.
-    # Headings are handled dynamically (heading1-heading9 → # through #########).
+    # Headings are handled dynamically (heading1-heading9  # through #########).
     _TEXT_FORMAT = {
         "bullet": "- {text}",
         "quote": "> {text}",
     }
 
-    # Known block_type integer → SDK attribute name mapping.
+    # Known block_type integer  SDK attribute name mapping.
     # Primary dispatch mechanism for reliable block detection.
     # Source: Feishu OpenAPI documentation + lark-oapi SDK Block class.
     _BLOCK_TYPE_TO_ATTR = {
@@ -174,7 +174,7 @@ class FeishuParser(BaseParser):
         }
     )
 
-    # Document type → parse method name mapping.
+    # Document type  parse method name mapping.
     # Wiki nodes are resolved to one of these types via _resolve_wiki_node.
     # New types can be supported by adding an entry here and the corresponding method.
     _DOC_TYPE_HANDLERS = {

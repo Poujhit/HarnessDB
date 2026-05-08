@@ -134,7 +134,7 @@ class OpenVikingService:
         )
 
         # Configure queues if QueueManager is available.
-        # Workers are NOT started here — start() is called after VikingFS is initialized
+        # Workers are NOT started here  start() is called after VikingFS is initialized
         # in initialize(), so that recovered tasks don't race against VikingFS init.
         if self._queue_manager:
             self._queue_manager.setup_standard_queues(self._vikingdb_manager, start=False)

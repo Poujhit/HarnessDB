@@ -12,7 +12,7 @@ from openviking.parse.parsers.code.ast.skeleton import CodeSkeleton
 
 logger = logging.getLogger(__name__)
 
-# File extension → internal language key
+# File extension  internal language key
 _EXT_MAP: Dict[str, str] = {
     ".py": "python",
     ".js": "javascript",
@@ -32,7 +32,7 @@ _EXT_MAP: Dict[str, str] = {
     ".lua": "lua",
 }
 
-# Language key → (module path, class name, constructor kwargs)
+# Language key  (module path, class name, constructor kwargs)
 _EXTRACTOR_REGISTRY: Dict[str, tuple] = {
     "python": ("openviking.parse.parsers.code.ast.languages.python", "PythonExtractor", {}),
     "javascript": (

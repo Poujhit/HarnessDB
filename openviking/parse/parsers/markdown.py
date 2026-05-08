@@ -10,11 +10,11 @@ This parser implements the new simplified architecture:
 - Small sections (< 800 tokens) are merged with adjacent sections
 
 The parser handles scenarios:
-1. Small files (< 4000 tokens) → save as single file with original name
-2. Large files with sections → split by sections with merge logic
-3. Sections with subsections → section becomes directory
-4. Small sections (< 800 tokens) → merged with adjacent sections
-5. Oversized sections without subsections → split by paragraphs
+1. Small files (< 4000 tokens)  save as single file with original name
+2. Large files with sections  split by sections with merge logic
+3. Sections with subsections  section becomes directory
+4. Small sections (< 800 tokens)  merged with adjacent sections
+5. Oversized sections without subsections  split by paragraphs
 """
 
 import hashlib
@@ -790,7 +790,7 @@ class MarkdownParser(BaseParser):
             for i, part in enumerate(parts, 1):
                 await viking_fs.write_file(f"{parent_dir}/{name}_{i}.md", part)
             logger.debug(
-                f"[MarkdownParser] Merged then split: {name} ({len(sections)} sections → {len(parts)} parts)"
+                f"[MarkdownParser] Merged then split: {name} ({len(sections)} sections  {len(parts)} parts)"
             )
         else:
             await viking_fs.write_file(f"{parent_dir}/{name}.md", content)

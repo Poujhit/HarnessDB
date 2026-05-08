@@ -25,12 +25,12 @@ Storage layout in user space:
 
 ```
 viking://user/{user_space}/privacy/{category}/{target_key}/
-├── .meta.json                 # metadata (active_version/latest_version/labels, etc.)
-├── current.json               # active version snapshot
-└── history/
-    ├── version_1.json
-    ├── version_2.json
-    └── ...
+ .meta.json                 # metadata (active_version/latest_version/labels, etc.)
+ current.json               # active version snapshot
+ history/
+     version_1.json
+     version_2.json
+     ...
 ```
 
 `current.json` and `history/version_x.json` are full `values` snapshots.

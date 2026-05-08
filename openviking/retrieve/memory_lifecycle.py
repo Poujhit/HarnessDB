@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0
 """Hotness scoring for cold/hot memory lifecycle management (#296).
 
-Provides a pure function to compute a 0.0–1.0 hotness score based on
+Provides a pure function to compute a 0.01.0 hotness score based on
 access frequency (active_count) and recency (updated_at).  The score
 can be blended with semantic similarity to boost frequently-accessed,
 recently-updated contexts in search results.
@@ -22,7 +22,7 @@ def hotness_score(
     now: Optional[datetime] = None,
     half_life_days: float = DEFAULT_HALF_LIFE_DAYS,
 ) -> float:
-    """Compute a 0.0–1.0 hotness score.
+    """Compute a 0.01.0 hotness score.
 
     Formula::
 

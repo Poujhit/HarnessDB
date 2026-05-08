@@ -52,7 +52,7 @@ _VALID_TASK_TYPES: frozenset = frozenset(
 )
 
 _ERROR_HINTS: Dict[int, str] = {
-    400: "Invalid request — check model name and task_type value.",
+    400: "Invalid request  check model name and task_type value.",
     401: "Invalid API key. Verify your GOOGLE_API_KEY or api_key in config.",
     403: "Permission denied. API key may lack access to this model.",
     404: "Model not found: '{model}'. Check spelling (e.g. 'gemini-embedding-2-preview').",
@@ -78,14 +78,14 @@ class GeminiDenseEmbedder(DenseEmbedderBase):
 
     REST endpoint: /v1beta/models/{model}:embedContent (SDK handles Parts format internally).
     Input token limit: per-model (8192 for gemini-embedding-2-preview, 2048 for gemini-embedding-001).
-    Output dimension: 1–3072 (MRL; recommended 768, 1536, 3072; default 3072).
+    Output dimension: 13072 (MRL; recommended 768, 1536, 3072; default 3072).
     Task types: RETRIEVAL_QUERY, RETRIEVAL_DOCUMENT, SEMANTIC_SIMILARITY, CLASSIFICATION,
                 CLUSTERING, CODE_RETRIEVAL_QUERY, QUESTION_ANSWERING, FACT_VERIFICATION.
     Non-symmetric: use query_param/document_param in EmbeddingModelConfig.
     """
 
     # Default output dimensions per model (used when user does not specify `dimension`).
-    # gemini-embedding-2-preview: 3072 MRL model — supports 1–3072 via output_dimensionality
+    # gemini-embedding-2-preview: 3072 MRL model  supports 13072 via output_dimensionality
     # gemini-embedding-001:       3072 (native 768-dim vectors; 3072 shown as default for MRL compat)
     # text-embedding-004:         768  fixed-dim legacy model, does not support MRL truncation
     # Future gemini-embedding-*:  default 3072 via _default_dimension() fallback
@@ -104,14 +104,14 @@ class GeminiDenseEmbedder(DenseEmbedderBase):
 
         Lookup order:
         1. Exact match in KNOWN_DIMENSIONS
-        2. Prefix rule: text-embedding-* → 768 (legacy fixed-dim series)
+        2. Prefix rule: text-embedding-*  768 (legacy fixed-dim series)
         3. Fallback: 3072 (gemini-embedding-* MRL models)
 
         Examples:
-            gemini-embedding-2-preview → 3072 (exact match)
-            gemini-embedding-2         → 3072 (fallback — future model)
-            text-embedding-004         → 768  (exact match)
-            text-embedding-005         → 768  (prefix rule — future model)
+            gemini-embedding-2-preview  3072 (exact match)
+            gemini-embedding-2          3072 (fallback  future model)
+            text-embedding-004          768  (exact match)
+            text-embedding-005          768  (prefix rule  future model)
         """
         if model in cls.KNOWN_DIMENSIONS:
             return cls.KNOWN_DIMENSIONS[model]

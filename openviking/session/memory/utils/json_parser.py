@@ -5,7 +5,7 @@ JSON stable parsing - Five-Layer Fault Tolerance Architecture.
 
 Layer 1: JSON Cleanup    - extract_json_content()
 Layer 2: JSON Repair      - json_repair.loads() (handles markdown too)
-Layer 3: Structure Tolerance - list→object conversion + field filtering
+Layer 3: Structure Tolerance - listobject conversion + field filtering
 Layer 4: Value Tolerance  - value_fault_tolerance()
 Layer 5: Validation Tolerance - TypeAdapter(strict=False) + list item filtering
 """
@@ -50,7 +50,6 @@ __all__ = [
 class PydanticEncoder(json.JSONEncoder):
     def default(self, obj):
         if isinstance(obj, BaseModel):
-            # 保存类名和属性值
             return {**obj.model_dump(mode="python")}
         elif is_dataclass(obj):
             return asdict(obj)
@@ -229,10 +228,10 @@ def value_fault_tolerance(field_type, value):
     Similar to BaseModelCompat.value_fault_tolerance().
 
     Handles common type mismatches:
-    - 'None' → None (for non-str types)
-    - list/dict/number → str (when target type is str)
-    - str → int/float (when target type is number)
-    - str/dict → list (when target type is list)
+    - 'None'  None (for non-str types)
+    - list/dict/number  str (when target type is str)
+    - str  int/float (when target type is number)
+    - str/dict  list (when target type is list)
 
     Args:
         field_type: Target type annotation
@@ -387,7 +386,7 @@ def parse_json_with_stability(
 
     Layer 1: Extract JSON content (remove both leading and trailing non-JSON)
     Layer 2: Repair JSON with json_repair
-    Layer 3: Structure tolerance (list→object, extra fields filtering)
+    Layer 3: Structure tolerance (listobject, extra fields filtering)
     Layer 4: Value fault tolerance (type conversion)
     Layer 5: Validation tolerance (strict=False + list item filtering)
 

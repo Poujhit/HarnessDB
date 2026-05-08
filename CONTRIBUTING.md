@@ -133,56 +133,56 @@ After installation, run `ov --help` to see all available commands. CLI connectio
 
 ```
 openviking/
-├── pyproject.toml        # Project configuration
-├── Cargo.toml            # Rust workspace configuration
-├── third_party/          # Third-party dependencies
-│   └── agfs/             # AGFS filesystem
-│
-├── openviking/           # Python SDK
-│   ├── async_client.py   # AsyncOpenViking client
-│   ├── sync_client.py    # SyncOpenViking client
-│   ├── client/           # Local and HTTP client implementations
-│   ├── console/          # Standalone console UI and proxy service
-│   ├── core/             # Core data models and directory abstractions
-│   ├── message/          # Session message and part models
-│   ├── models/           # Embedding and VLM backends
-│   ├── parse/            # Resource parsers and detectors
-│   ├── resource/         # Resource processing and watch management
-│   ├── retrieve/         # Retrieval system
-│   ├── server/           # HTTP server
-│   ├── service/          # Shared service layer
-│   ├── session/          # Session management and compression
-│   ├── storage/          # Storage layer
-│   ├── telemetry/        # Operation telemetry
-│   ├── trace/            # Trace and runtime tracing helpers
-│   ├── utils/            # Utilities and configuration helpers
-│   └── prompts/          # Prompt templates
-│
-├── crates/               # Rust components
-│   └── ov_cli/           # Rust CLI client
-│       ├── src/          # CLI source code
-│       └── install.sh    # Quick install script
-│
-├── src/                  # C++ extension sources (Python abi3)
-│
-├── tests/                # Test suite
-│   ├── client/           # Client tests
-│   ├── console/          # Console tests
-│   ├── core/             # Core logic tests
-│   ├── parse/            # Parser tests
-│   ├── resource/         # Resource processing tests
-│   ├── retrieve/         # Retrieval tests
-│   ├── server/           # Server tests
-│   ├── service/          # Service layer tests
-│   ├── session/          # Session tests
-│   ├── storage/          # Storage tests
-│   ├── telemetry/        # Telemetry tests
-│   ├── vectordb/         # Vector database tests
-│   └── integration/      # End-to-end tests
-│
-└── docs/                 # Documentation
-    ├── en/               # English docs
-    └── zh/               # Chinese docs
+ pyproject.toml        # Project configuration
+ Cargo.toml            # Rust workspace configuration
+ third_party/          # Third-party dependencies
+    agfs/             # AGFS filesystem
+
+ openviking/           # Python SDK
+    async_client.py   # AsyncOpenViking client
+    sync_client.py    # SyncOpenViking client
+    client/           # Local and HTTP client implementations
+    console/          # Standalone console UI and proxy service
+    core/             # Core data models and directory abstractions
+    message/          # Session message and part models
+    models/           # Embedding and VLM backends
+    parse/            # Resource parsers and detectors
+    resource/         # Resource processing and watch management
+    retrieve/         # Retrieval system
+    server/           # HTTP server
+    service/          # Shared service layer
+    session/          # Session management and compression
+    storage/          # Storage layer
+    telemetry/        # Operation telemetry
+    trace/            # Trace and runtime tracing helpers
+    utils/            # Utilities and configuration helpers
+    prompts/          # Prompt templates
+
+ crates/               # Rust components
+    ov_cli/           # Rust CLI client
+        src/          # CLI source code
+        install.sh    # Quick install script
+
+ src/                  # C++ extension sources (Python abi3)
+
+ tests/                # Test suite
+    client/           # Client tests
+    console/          # Console tests
+    core/             # Core logic tests
+    parse/            # Parser tests
+    resource/         # Resource processing tests
+    retrieve/         # Retrieval tests
+    server/           # Server tests
+    service/          # Service layer tests
+    session/          # Session tests
+    storage/          # Storage tests
+    telemetry/        # Telemetry tests
+    vectordb/         # Vector database tests
+    integration/      # End-to-end tests
+
+ docs/                 # Documentation
+     en/               # English docs
+     zh/               # Chinese docs
 ```
 
 ---
@@ -353,7 +353,7 @@ Issue templates already classify reports such as `bug`, `enhancement`, and `ques
 
 ### Contributor Growth Path
 
-The project uses a practical contribution path so contributors can see what “next step” looks like:
+The project uses a practical contribution path so contributors can see what next step looks like:
 
 | Stage | Typical Signals | Common Next Step |
 |-------|------------------|------------------|

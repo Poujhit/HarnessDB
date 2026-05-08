@@ -29,8 +29,8 @@ template: |
   generate a concise summary (80-200 words) focusing on purpose, key components,
   and relationships. The skeleton was extracted via AST parsing.
 
-  【File Name】{{ file_name }}
-  【Code Structure】
+  File Name{{ file_name }}
+  Code Structure
   {{ skeleton }}
 
   Output requirements:

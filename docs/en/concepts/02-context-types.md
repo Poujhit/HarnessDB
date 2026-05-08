@@ -56,14 +56,14 @@ Memories are divided into user memories and Agent memories, representing learned
 
 | Category | Location | Description | Update Strategy |
 |----------|----------|-------------|-----------------|
-| **profile** | `user/memories/profile.md` | User basic info | ✅ Merge into one file |
-| **preferences** | `user/memories/preferences/` | User preferences by topic | ✅ Appendable |
-| **entities** | `user/memories/entities/` | Entity memories (people, projects) | ✅ Appendable |
-| **events** | `user/memories/events/` | Event records (decisions, milestones) | ❌ No update |
-| **cases** | `agent/memories/cases/` | Learned cases | ❌ No update |
-| **patterns** | `agent/memories/patterns/` | Learned patterns | ✅ Mergeable |
-| **tools** | `agent/memories/tools/` | Tool usage knowledge and best practices | ✅ Mergeable |
-| **skills** | `agent/memories/skills/` | Skill execution knowledge and workflow strategies | ✅ Mergeable |
+| **profile** | `user/memories/profile.md` | User basic info |  Merge into one file |
+| **preferences** | `user/memories/preferences/` | User preferences by topic |  Appendable |
+| **entities** | `user/memories/entities/` | Entity memories (people, projects) |  Appendable |
+| **events** | `user/memories/events/` | Event records (decisions, milestones) |  No update |
+| **cases** | `agent/memories/cases/` | Learned cases |  No update |
+| **patterns** | `agent/memories/patterns/` | Learned patterns |  Mergeable |
+| **tools** | `agent/memories/tools/` | Tool usage knowledge and best practices |  Mergeable |
+| **skills** | `agent/memories/skills/` | Skill execution knowledge and workflow strategies |  Mergeable |
 
 ### Usage
 
@@ -95,9 +95,9 @@ Skills are capabilities that Agents can invoke, such as current Skills, MCP, etc
 
 ```
 viking://agent/skills/{skill-name}/
-├── .abstract.md          # L0: Short description
-├── SKILL.md              # L1: Detailed overview
-└── scripts               # L2: Full definition
+ .abstract.md          # L0: Short description
+ SKILL.md              # L1: Detailed overview
+ scripts               # L2: Full definition
 ```
 
 ### Usage

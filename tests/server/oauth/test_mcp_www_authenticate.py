@@ -3,7 +3,7 @@
 """Tests for the WWW-Authenticate hint emitted by the MCP middleware on 401.
 
 Ensures Claude.ai / Claude Desktop can auto-discover the OAuth authorization
-server per RFC 9728 §5.1.
+server per RFC 9728 5.1.
 """
 
 from __future__ import annotations
@@ -28,7 +28,7 @@ def _build_test_app(*, oauth_enabled: bool, tmp_path=None) -> FastAPI:
     app.state.config = ServerConfig(auth_mode="api_key", root_api_key="root-test-1234567890abcd")
     app.state.api_key_manager = object()  # presence triggers API_KEY auth path
     if oauth_enabled:
-        # Provider just needs to exist on app.state to flag oauth as enabled —
+        # Provider just needs to exist on app.state to flag oauth as enabled 
         # the bearer middleware emits WWW-Authenticate based on its presence,
         # not on any specific verifier behavior.
         app.state.oauth_provider = OpenVikingOAuthProvider(

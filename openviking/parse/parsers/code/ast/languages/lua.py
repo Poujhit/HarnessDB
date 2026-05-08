@@ -131,7 +131,7 @@ class LuaExtractor(LanguageExtractor):
                         FunctionSig(name=name, params=params, return_type="", docstring=doc)
                     )
                 elif name_node.type in ("dot_index_expression", "method_index_expression"):
-                    # M.foo or M:foo — map to class method
+                    # M.foo or M:foo  map to class method
                     id_children = [c for c in name_node.children if c.type == "identifier"]
                     if len(id_children) >= 2:
                         table_name = _node_text(id_children[0], content_bytes)

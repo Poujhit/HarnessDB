@@ -1,6 +1,6 @@
 memory_type: skills
 description: |
-  Record all skills uses，
+  Record all skills uses
 directory: "viking://agent/{{ agent_space }}/memories/skills"
 filename_template: "{{ skill_name }}.md"
 enabled: true

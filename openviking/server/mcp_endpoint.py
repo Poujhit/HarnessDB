@@ -132,7 +132,7 @@ class _IdentityASGIMiddleware:
             # When OAuth is enabled and the request is unauthenticated, advertise
             # the OAuth 2.0 protected resource metadata so MCP clients (Claude.ai,
             # Claude Desktop, etc.) can auto-discover the authorization server
-            # per RFC 9728 §5.1.
+            # per RFC 9728 5.1.
             if status == 401 and _oauth_enabled(scope):
                 origin = _scope_to_origin(scope)
                 if origin:
@@ -349,7 +349,7 @@ _LOCAL_FILE_HINT = (
 
 @mcp.tool()
 async def add_resource(path: str, description: str = "") -> str:
-    """Add a remote resource (HTTP/HTTPS URL or git URL) to OpenViking. Asynchronous — processed in the background. Local file paths are not supported here; use the `ov add-resource` CLI for local files."""
+    """Add a remote resource (HTTP/HTTPS URL or git URL) to OpenViking. Asynchronous  processed in the background. Local file paths are not supported here; use the `ov add-resource` CLI for local files."""
     from openviking.server.local_input_guard import require_remote_resource_source
 
     service = get_service()

@@ -303,7 +303,7 @@ class TestMergeWmSections:
 
     def test_guard_key_facts_update_accepted_when_no_anchors(self):
         """With trivially small content and no lexical anchors, UPDATE passes
-        the consolidation guard — old items are replaced."""
+        the consolidation guard  old items are replaced."""
         old = _make_wm(key_facts_and_decisions="- fact A\n- fact B")
         ops = {s: {"op": "KEEP"} for s in WM_SEVEN_SECTIONS}
         ops["Key Facts & Decisions"] = {"op": "UPDATE", "content": "- fact A\n- fact C"}

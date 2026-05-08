@@ -22,8 +22,8 @@ import { isBypassed } from "./lib/ov-session.mjs";
 import { readJsonState } from "./lib/state.mjs";
 import { probeServer } from "./lib/server-probe.mjs";
 
-const STATE_MAX_AGE_MS = 30 * 60_000;        // 30 min — older = "idle"
-const SESSION_EVENT_MAX_AGE_MS = 60_000;     // 1 min — "🔗 resumed" fades
+const STATE_MAX_AGE_MS = 30 * 60_000;        // 30 min  older = "idle"
+const SESSION_EVENT_MAX_AGE_MS = 60_000;     // 1 min  " resumed" fades
 const MAX_WIDTH = 80;
 const ESC = "\x1b[";
 
@@ -61,7 +61,7 @@ async function readStdin() {
       resolve(val);
     };
     // Hard cap: CC always writes stdin promptly. If we don't see EOF in 50 ms,
-    // assume there's no payload and proceed — never block the render.
+    // assume there's no payload and proceed  never block the render.
     const timer = setTimeout(() => settle({}), 50);
     process.stdin.on("data", (c) => chunks.push(c));
     process.stdin.on("end", () => {
@@ -100,7 +100,7 @@ function truncate(line) {
     visibleLen++;
     i++;
   }
-  return out + "…" + (COLOR ? `${ESC}0m` : "");
+  return out + "" + (COLOR ? `${ESC}0m` : "");
 }
 
 async function main() {
@@ -115,7 +115,7 @@ async function main() {
   // Bypass shortcut: don't even probe the server when the user has opted
   // this session out of OV.
   if (isBypassed(cfg, { sessionId, cwd })) {
-    process.stdout.write(yellow("OV ⚡ bypass"));
+    process.stdout.write(yellow("OV  bypass"));
     return;
   }
 
@@ -128,21 +128,21 @@ async function main() {
   const parts = [];
 
   if (probe.healthy) {
-    parts.push(green("OV ✓"));
+    parts.push(green("OV "));
   } else if (probe.error === "timeout") {
-    // "slow" means the probe missed its 1 s budget — the server might be alive
+    // "slow" means the probe missed its 1 s budget  the server might be alive
     // but lagging (remote SaaS, GC pause). Yellow keeps it advisory; reserving
     // red for actual unreachability (refused, DNS, etc.) makes the distinction
     // legible at a glance.
-    parts.push(yellow("OV ⚠ slow"));
+    parts.push(yellow("OV  slow"));
   } else {
-    parts.push(red("OV ✗ offline"));
+    parts.push(red("OV  offline"));
   }
 
   // Recall summary: only meaningful when we actually injected memories this
   // turn. Skip the segment for empty/bypass/no-results reasons to keep the
   // line tight. The (0.92) trailing parens is the top score among picked
-  // items — quality hint without an extra segment. Token/char count is
+  // items  quality hint without an extra segment. Token/char count is
   // omitted: the only number we have is a chars/4 heuristic, which is
   // misleading enough on CJK text that displaying it does more harm than
   // good. Count + score + latency convey the relevant signal.
@@ -150,39 +150,39 @@ async function main() {
     const top = typeof recall.top_score === "number" && recall.top_score > 0
       ? ` (${recall.top_score.toFixed(2)})`
       : "";
-    const seg = `↩ ${recall.count} mem${top}`
-      + (typeof recall.latency_ms === "number" ? ` · ${recall.latency_ms}ms` : "");
+    const seg = ` ${recall.count} mem${top}`
+      + (typeof recall.latency_ms === "number" ? `  ${recall.latency_ms}ms` : "");
     parts.push(dim(seg));
   }
 
   // Capture summary: pending-tokens progress toward the next archive, plus a
   // running total of archives this session has produced. The pending counter
   // is a sawtooth (climbs to commit_threshold, snaps back to 0 on commit), so
-  // showing only "X/20k tok" of a long conversation can mislead — the
+  // showing only "X/20k tok" of a long conversation can mislead  the
   // archived count makes the cumulative work visible.
   if (capture && capture.cc_session_id === sessionId) {
     const archived = Number(capture.commit_count || 0);
-    const archivedTail = archived > 0 ? ` · ${archived} arch` : "";
+    const archivedTail = archived > 0 ? `  ${archived} arch` : "";
     if (capture.committed) {
-      parts.push(dim(`✎ committed${archivedTail}`));
+      parts.push(dim(` committed${archivedTail}`));
     } else if (capture.pending_tokens > 0) {
       // No "tok" suffix: server-side counter is approximate (chars/N), and
       // mixing it with the recall side (which is a pure heuristic) under the
       // same label invites the wrong mental model. Pending/threshold ratio
       // is meaningful on its own.
       parts.push(dim(
-        `✎ ${human(capture.pending_tokens)}/${human(capture.commit_threshold)}${archivedTail}`,
+        ` ${human(capture.pending_tokens)}/${human(capture.commit_threshold)}${archivedTail}`,
       ));
     } else if (archived > 0) {
-      parts.push(dim(`✎ ${archived} arch`));
+      parts.push(dim(` ${archived} arch`));
     }
 
-    // Capture failure alert. turns_failed comes from THIS batch only —
+    // Capture failure alert. turns_failed comes from THIS batch only 
     // auto-capture overwrites the state every Stop hook, so transient
     // single-turn failures clear themselves after the next successful
     // capture. Sustained failures stay visible (which is the point).
     if (Number(capture.turns_failed) > 0) {
-      parts.push(red(`✗ ${capture.turns_failed} dropped`));
+      parts.push(red(` ${capture.turns_failed} dropped`));
     }
   }
 
@@ -190,7 +190,7 @@ async function main() {
   // SessionStart hook re-hydrated context, then fades.
   if (sessionEvent && sessionEvent.cc_session_id === sessionId) {
     const label = sessionEvent.source === "compact" ? "compact" : "resumed";
-    parts.push(cyan(`🔗 ${label}`));
+    parts.push(cyan(` ${label}`));
   }
 
   // Cross-session daily archive count. Tracks "how much OV digested today"
@@ -201,7 +201,7 @@ async function main() {
     parts.push(dim(`+${daily.archives} today`));
   }
 
-  const line = parts.join(dim(" │ "));
+  const line = parts.join(dim("  "));
   process.stdout.write(truncate(line));
 }
 

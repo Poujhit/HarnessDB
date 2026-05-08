@@ -297,7 +297,7 @@ openclaw gateway restart
 openclaw openviking status --json
 ```
 
-Your existing config fields (`baseUrl`, `apiKey`, `agentId`, etc.) are preserved. The new plugin version reads old field names at runtime — no manual config edits needed.
+Your existing config fields (`baseUrl`, `apiKey`, `agentId`, etc.) are preserved. The new plugin version reads old field names at runtime  no manual config edits needed.
 
 The plugin configuration lives under `plugins.entries.openviking.config`.
 

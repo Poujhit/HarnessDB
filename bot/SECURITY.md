@@ -21,10 +21,10 @@ We aim to respond to security reports within 48 hours.
 **CRITICAL**: Never commit API keys to version control.
 
 ```bash
-# ✅ Good: Store in config file with restricted permissions
+#  Good: Store in config file with restricted permissions
 chmod 600 ~/.vikingbot/config.json
 
-# ❌ Bad: Hardcoding keys in code or committing them
+#  Bad: Hardcoding keys in code or committing them
 ```
 
 **Recommendations:**
@@ -64,12 +64,12 @@ chmod 600 ~/.vikingbot/config.json
 
 The `exec` tool can execute shell commands. While dangerous command patterns are blocked, you should:
 
-- ✅ Review all tool usage in agent logs
-- ✅ Understand what commands the agent is running
-- ✅ Use a dedicated user account with limited privileges
-- ✅ Never run vikingbot as root
-- ❌ Don't disable security checks
-- ❌ Don't run on systems with sensitive data without careful review
+-  Review all tool usage in agent logs
+-  Understand what commands the agent is running
+-  Use a dedicated user account with limited privileges
+-  Never run vikingbot as root
+-  Don't disable security checks
+-  Don't run on systems with sensitive data without careful review
 
 **Blocked patterns:**
 - `rm -rf /` - Root filesystem deletion
@@ -82,10 +82,10 @@ The `exec` tool can execute shell commands. While dangerous command patterns are
 
 File operations have path traversal protection, but:
 
-- ✅ Run vikingbot with a dedicated user account
-- ✅ Use filesystem permissions to protect sensitive directories
-- ✅ Regularly audit file operations in logs
-- ❌ Don't give unrestricted access to sensitive files
+-  Run vikingbot with a dedicated user account
+-  Use filesystem permissions to protect sensitive directories
+-  Regularly audit file operations in logs
+-  Don't give unrestricted access to sensitive files
 
 ### 5. Network Security
 
@@ -206,29 +206,29 @@ If you suspect a security breach:
 
 ### Built-in Security Controls
 
-✅ **Input Validation**
+ **Input Validation**
 - Path traversal protection on file operations
 - Dangerous command pattern detection
 - Input length limits on HTTP requests
 
-✅ **Authentication**
+ **Authentication**
 - Allow-list based access control
 - Failed authentication attempt logging
 - Open by default (configure allowFrom for production use)
 
-✅ **Resource Protection**
+ **Resource Protection**
 - Command execution timeouts (60s default)
 - Output truncation (10KB limit)
 - HTTP request timeouts (10-30s)
 
-✅ **Secure Communication**
+ **Secure Communication**
 - HTTPS for all external API calls
 - TLS for Telegram API
 - WhatsApp bridge: localhost-only binding + optional token auth
 
 ## Known Limitations
 
-⚠️ **Current Security Limitations:**
+ **Current Security Limitations:**
 
 1. **No Rate Limiting** - Users can send unlimited messages (add your own if needed)
 2. **Plain Text Config** - API keys stored in plain text (use keyring for production)

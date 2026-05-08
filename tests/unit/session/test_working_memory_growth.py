@@ -109,7 +109,7 @@ def test_files_and_context_section_can_keep_growing_with_unique_paths():
 
 
 # =====================================================================
-# Key Facts consolidation guard — Layer 1: bullet-count ratio
+# Key Facts consolidation guard  Layer 1: bullet-count ratio
 # =====================================================================
 
 def test_key_facts_consolidation_rejected_when_trivially_small():
@@ -142,7 +142,7 @@ def test_key_facts_consolidation_rejected_when_trivially_small():
 
 
 # =====================================================================
-# Key Facts consolidation guard — Layer 2: anchor coverage
+# Key Facts consolidation guard  Layer 2: anchor coverage
 # =====================================================================
 
 _RICH_KEY_FACTS = "\n".join([
@@ -290,7 +290,7 @@ def test_key_facts_consolidation_accepted_at_low_volume_with_anchors():
 
 
 # =====================================================================
-# _extract_lexical_anchors — mixed-case and multi-word entities
+# _extract_lexical_anchors  mixed-case and multi-word entities
 # =====================================================================
 
 def test_extract_anchors_catches_mixed_case_names():
@@ -540,13 +540,13 @@ def test_antibloat_emergency_inserts_sentinel_and_stops():
     merged = Session._merge_wm_sections(merged, ops2)
     items2 = _section_items(merged, "Key Facts & Decisions")
     assert len(items2) == 56, (
-        f"Sentinel already present — should stay at 56; got {len(items2)}"
+        f"Sentinel already present  should stay at 56; got {len(items2)}"
     )
     assert "Emergency fact B" not in items2
 
 
 def test_antibloat_salvage_bypass_blocked_at_emergency():
-    """UPDATE rejected by Layer1/2 → salvage APPEND should be suppressed
+    """UPDATE rejected by Layer1/2  salvage APPEND should be suppressed
     when Key Facts is at emergency level."""
     facts = "\n".join(
         f"- Person_{i} decided thing_{i} on 2024-01-{i % 28 + 1:02d}."

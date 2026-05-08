@@ -3,7 +3,7 @@
  *
  * ovSessionId is deterministically derived from the CC session_id so that
  * resume / multi-hook invocations all target the same OV session.
- * This replaces the old one-shot session model (create → add → extract → delete)
+ * This replaces the old one-shot session model (create  add  extract  delete)
  * with a persistent session that lets OV's own commit/extract pipeline run.
  *
  * Format:
@@ -23,7 +23,7 @@
 const OV_SESSION_PREFIX = "cc-";
 
 /**
- * Glob → RegExp. Minimal implementation: supports `*` (any chars except /),
+ * Glob  RegExp. Minimal implementation: supports `*` (any chars except /),
  * `**` (any chars including /), and literal text. Sufficient for the few
  * bypass patterns users are likely to configure.
  */
@@ -64,7 +64,7 @@ export function isBypassed(cfg, { sessionId, cwd } = {}) {
  * Derive a stable OV session ID from a CC session_id.
  *
  * Optionally append a suffix (e.g. subagent agent_id) for isolation. The suffix
- * is normalized: `:` → `-` (so `agent:abc123` → `agent-abc123`) and any
+ * is normalized: `:`  `-` (so `agent:abc123`  `agent-abc123`) and any
  * characters outside [A-Za-z0-9._-] become `-`. Result: `cc-<uuid>__<suffix>`.
  */
 export function deriveOvSessionId(ccSessionId, suffix = "") {

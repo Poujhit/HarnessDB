@@ -16,7 +16,7 @@ jobs:
     steps:
       # Checkout required so PR-Agent reads .pr_agent.toml from repo root.
       # All review rules, custom labels, ignore patterns, and tool configs
-      # live in .pr_agent.toml — no inline extra_instructions needed here.
+      # live in .pr_agent.toml  no inline extra_instructions needed here.
       - name: Checkout
         uses: actions/checkout@v6
 

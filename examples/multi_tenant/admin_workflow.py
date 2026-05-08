@@ -32,8 +32,8 @@ import httpx
 
 import openviking as ov
 
-PASS = "\033[32m✓\033[0m"
-FAIL = "\033[31m✗\033[0m"
+PASS = "\033[32m\033[0m"
+FAIL = "\033[31m\033[0m"
 
 
 def expect_error(resp: httpx.Response, label: str, expected_status: int = 0) -> None:
@@ -50,13 +50,13 @@ def admin_api(base_url: str, root_key: str):
     headers = {"X-API-Key": root_key, "Content-Type": "application/json"}
     base = base_url.rstrip("/")
 
-    # ── 1. Health check (no auth) ──
+    #  1. Health check (no auth) 
     print("== 1. Health Check ==")
     resp = httpx.get(f"{base}/health")
     print(f"  {resp.json()}")
     print()
 
-    # ── 2. Create account with first admin ──
+    #  2. Create account with first admin 
     print("== 2. Create Account ==")
     resp = httpx.post(
         f"{base}/api/v1/admin/accounts",
@@ -70,7 +70,7 @@ def admin_api(base_url: str, root_key: str):
     print(f"  Alice's key: {alice_key[:16]}...")
     print()
 
-    # ── 3. Register regular user (as ROOT) ──
+    #  3. Register regular user (as ROOT) 
     print("== 3. Register User (as ROOT) ==")
     resp = httpx.post(
         f"{base}/api/v1/admin/accounts/acme/users",
@@ -82,7 +82,7 @@ def admin_api(base_url: str, root_key: str):
     print(f"  Bob registered, key: {bob_key[:16]}...")
     print()
 
-    # ── 4. Register another user (as ADMIN alice) ──
+    #  4. Register another user (as ADMIN alice) 
     print("== 4. Register User (as ADMIN alice) ==")
     alice_headers = {"X-API-Key": alice_key, "Content-Type": "application/json"}
     resp = httpx.post(
@@ -95,19 +95,19 @@ def admin_api(base_url: str, root_key: str):
     print(f"  Charlie registered by alice, key: {charlie_key[:16]}...")
     print()
 
-    # ── 5. List accounts (ROOT only) ──
+    #  5. List accounts (ROOT only) 
     print("== 5. List Accounts ==")
     resp = httpx.get(f"{base}/api/v1/admin/accounts", headers=headers)
     print(f"  Accounts: {resp.json()['result']}")
     print()
 
-    # ── 6. List users in account ──
+    #  6. List users in account 
     print("== 6. List Users in 'acme' ==")
     resp = httpx.get(f"{base}/api/v1/admin/accounts/acme/users", headers=headers)
     print(f"  Users: {resp.json()['result']}")
     print()
 
-    # ── 7. Change user role ──
+    #  7. Change user role 
     print("== 7. Change Bob's Role to ADMIN ==")
     resp = httpx.put(
         f"{base}/api/v1/admin/accounts/acme/users/bob/role",
@@ -123,7 +123,7 @@ def admin_api(base_url: str, root_key: str):
     print(f"  {PASS} Bob (ADMIN) can list users in acme")
     print()
 
-    # ── 8. Regenerate user key ──
+    #  8. Regenerate user key 
     print("== 8. Regenerate Charlie's Key ==")
     resp = httpx.post(
         f"{base}/api/v1/admin/accounts/acme/users/charlie/key",
@@ -134,7 +134,7 @@ def admin_api(base_url: str, root_key: str):
     print(f"  New key: {new_charlie_key[:16]}...")
     print()
 
-    # ── 9. Use user key to access data ──
+    #  9. Use user key to access data 
     print("== 9. Access Data with User Key ==")
     bob_client = ov.SyncHTTPClient(url=base_url, api_key=bob_key, agent_id="demo-agent")
     bob_client.initialize()
@@ -145,7 +145,7 @@ def admin_api(base_url: str, root_key: str):
         bob_client.close()
     print()
 
-    # ── 10. Error handling & permission tests ──
+    #  10. Error handling & permission tests 
     print("== 10. Error Handling & Permission Tests ==")
 
     # 10a. Invalid / missing key
@@ -309,7 +309,7 @@ def admin_api(base_url: str, root_key: str):
     expect_error(resp, "Regenerate key for non-existent user")
     print()
 
-    # ── 11. Remove user ──
+    #  11. Remove user 
     print("== 11. Remove Charlie ==")
     resp = httpx.delete(
         f"{base}/api/v1/admin/accounts/acme/users/charlie",
@@ -326,7 +326,7 @@ def admin_api(base_url: str, root_key: str):
     print(f"  Charlie's key after removal -> HTTP {resp.status_code}")
     print()
 
-    # ── 12. Delete account ──
+    #  12. Delete account 
     print("== 12. Delete Account ==")
     resp = httpx.delete(f"{base}/api/v1/admin/accounts/acme", headers=headers)
     print(f"  Result: {resp.json()['result']}")

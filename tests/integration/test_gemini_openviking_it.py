@@ -3,13 +3,13 @@
 """
 End-to-end integration tests for OpenViking add-memory + search using Gemini embeddings.
 
-Exercises the full workflow: inject Gemini config → add_resource → wait_processed → find/search.
-No mocking — real Gemini API calls. Auto-skipped when GOOGLE_API_KEY is not set.
+Exercises the full workflow: inject Gemini config  add_resource  wait_processed  find/search.
+No mocking  real Gemini API calls. Auto-skipped when GOOGLE_API_KEY is not set.
 
 Run:
     GOOGLE_API_KEY=<key> pytest tests/integration/test_gemini_openviking_it.py -v
 
-NOTE: provider MUST be "gemini" — "google" is not a valid provider value.
+NOTE: provider MUST be "gemini"  "google" is not a valid provider value.
 """
 
 from pathlib import Path
@@ -53,7 +53,7 @@ async def test_add_and_search_basic(gemini_ov_client, tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Test 2: Batch — multiple documents, search returns relevant one
+# Test 2: Batch  multiple documents, search returns relevant one
 # ---------------------------------------------------------------------------
 
 
@@ -150,7 +150,7 @@ async def test_retrieval_routing_workflow(query_param, doc_param, tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# Test 5: Dimension variants — verify index schema uses requested dim
+# Test 5: Dimension variants  verify index schema uses requested dim
 # ---------------------------------------------------------------------------
 
 

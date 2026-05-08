@@ -131,7 +131,7 @@ def build_session_messages(
 
 
 def load_success_csv(csv_path: str = "./result/import_success.csv") -> set:
-    """加载成功导入的CSV记录，返回已成功的键集合"""
+    """CSV"""
     success_keys = set()
     if Path(csv_path).exists():
         with open(csv_path, "r", encoding="utf-8") as f:
@@ -145,7 +145,7 @@ def load_success_csv(csv_path: str = "./result/import_success.csv") -> set:
 def write_success_record(
     record: Dict[str, Any], csv_path: str = "./result/import_success.csv"
 ) -> None:
-    """写入成功记录到CSV文件"""
+    """CSV"""
     file_exists = Path(csv_path).exists()
     fieldnames = [
         "timestamp",
@@ -186,7 +186,7 @@ def write_success_record(
 def write_error_record(
     record: Dict[str, Any], error_path: str = "./result/import_errors.log"
 ) -> None:
-    """写入错误记录到日志文件"""
+    """"""
     with open(error_path, "a", encoding="utf-8") as f:
         timestamp = record["timestamp"]
         sample_id = record["sample_id"]
@@ -209,15 +209,13 @@ def is_already_ingested(
 # OpenViking import
 # ---------------------------------------------------------------------------
 def _parse_token_usage(commit_result: Dict[str, Any]) -> Dict[str, int]:
-    """解析Token使用数据（从commit返回的telemetry或task result中提取）"""
-    # 尝试从 task result 中提取（task 完成后包含完整 token_usage）
+    """Tokencommittelemetrytask result"""
     if "result" in commit_result:
         result = commit_result["result"]
         if "token_usage" in result:
             tu = result["token_usage"]
             embedding = tu.get("embedding", {})
             llm = tu.get("llm", {})
-            # embedding 格式可能是 {"total": N} 或 {"total_tokens": N}
             embed_total = embedding.get("total", embedding.get("total_tokens", 0))
             llm_total = llm.get("total", llm.get("total_tokens", 0))
             return {
@@ -228,7 +226,6 @@ def _parse_token_usage(commit_result: Dict[str, Any]) -> Dict[str, int]:
                 "total": tu.get("total", {}).get("total_tokens", embed_total + llm_total),
             }
 
-    # 从 commit 响应的 telemetry 中提取
     telemetry = commit_result.get("telemetry", {}).get("summary", {})
     tokens = telemetry.get("tokens", {})
     return {
@@ -257,7 +254,6 @@ async def viking_ingest(
         user_id: User identifier for separate userspace (e.g., "conv-26")
         agent_id: Agent identifier for separate agentspace (e.g., "conv-26")
     """
-    # 解析 session_time - 为每条消息计算递增的时间戳
     base_datetime = None
     if session_time:
         try:
@@ -283,7 +279,6 @@ async def viking_ingest(
         for idx, msg in enumerate(messages):
             msg_created_at = None
             if base_datetime:
-                # 每条消息递增1秒，确保时间顺序
                 msg_dt = base_datetime + timedelta(seconds=idx)
                 msg_created_at = msg_dt.isoformat()
 
@@ -301,11 +296,9 @@ async def viking_ingest(
         if result.get("status") not in ("committed", "accepted"):
             raise RuntimeError(f"Commit failed: {result}")
 
-        # 等待 task 完成以获取准确 token 消耗
         task_id = result.get("task_id")
         if task_id:
-            # 轮询任务状态直到完成
-            max_attempts = 3600  # 最多等待1小时
+            max_attempts = 3600
             for _attempt in range(max_attempts):
                 task = await client.get_task(task_id)
                 status = task.get("status") if task else "unknown"
@@ -345,10 +338,9 @@ async def process_single_session(
     run_time: str,
     args: argparse.Namespace,
 ) -> Dict[str, Any]:
-    """处理单个会话的导入任务"""
+    """"""
     started_at = time.perf_counter()
     try:
-        # 根据参数决定是否使用 sample_id 作为 user_id 和 agent_id
         user_id = str(sample_id) if not args.no_user_agent_id else None
         agent_id = str(sample_id) if not args.no_user_agent_id else None
         result = await viking_ingest(
@@ -384,7 +376,6 @@ async def process_single_session(
             "trace_id": trace_id,
         }
 
-        # 写入成功CSV
         write_success_record(result, args.success_csv)
 
         return result
@@ -406,7 +397,6 @@ async def process_single_session(
             "error": str(e),
         }
 
-        # 写入错误日志
         write_error_record(result, args.error_log)
 
         return result
@@ -415,26 +405,21 @@ async def process_single_session(
 async def run_import(args: argparse.Namespace) -> None:
     session_range = parse_session_range(args.sessions) if args.sessions else None
 
-    # 如果指定了 question-index，自动从 evidence 推断需要的 session
     if args.question_index is not None and not args.sessions:
-        # 加载数据获取 question 的 evidence
         with open(args.input, "r", encoding="utf-8") as f:
             data = json.load(f)
 
-        # 获取 sample
         sample_idx = args.sample if args.sample is not None else 0
         if sample_idx < 0 or sample_idx >= len(data):
             raise ValueError(f"sample index {sample_idx} out of range")
         sample = data[sample_idx]
 
-        # 获取 question 的 evidence
         qa_items = sample.get("qa", [])
         if args.question_index < 0 or args.question_index >= len(qa_items):
             raise ValueError(f"question index {args.question_index} out of range")
         qa = qa_items[args.question_index]
         evidence_list = qa.get("evidence", [])
 
-        # 从 evidence 提取 session 号 (D1:3 -> session 1)
         session_nums = set()
         for ev in evidence_list:
             try:
@@ -453,7 +438,6 @@ async def run_import(args: argparse.Namespace) -> None:
                 file=sys.stderr,
             )
 
-    # 加载成功CSV记录用于去重
     success_keys = set()
     if not args.force_ingest:
         success_keys = load_success_csv(args.success_csv)
@@ -475,7 +459,6 @@ async def run_import(args: argparse.Namespace) -> None:
         # LoCoMo JSON format
         samples = load_locomo_data(args.input, args.sample)
 
-        # 为每个 sample 创建独立的处理协程
         async def process_sample(item):
             sample_id = item["sample_id"]
             sessions = build_session_messages(item, session_range)
@@ -483,7 +466,6 @@ async def run_import(args: argparse.Namespace) -> None:
             print(f"\n=== Sample {sample_id} ===", file=sys.stderr)
             print(f"    {len(sessions)} session(s) to import", file=sys.stderr)
 
-            # 同一 sample 内串行处理所有 sessions
             for sess in sessions:
                 meta = sess["meta"]
                 messages = sess["messages"]
@@ -508,7 +490,6 @@ async def run_import(args: argparse.Namespace) -> None:
                 )
                 print(f"  [{label}] {preview}", file=sys.stderr)
 
-                # 串行执行（等待完成后再处理下一个 session）
                 await process_single_session(
                     messages=messages,
                     sample_id=sample_id,
@@ -518,7 +499,6 @@ async def run_import(args: argparse.Namespace) -> None:
                     args=args,
                 )
 
-        # 不同 sample 之间并行执行
         tasks = [asyncio.create_task(process_sample(item)) for item in samples]
         await asyncio.gather(*tasks, return_exceptions=True)
 
@@ -549,7 +529,6 @@ async def run_import(args: argparse.Namespace) -> None:
             preview = " | ".join([f"{msg['role']}: {msg['text'][:30]}..." for msg in messages[:3]])
             print(f"  {preview}", file=sys.stderr)
 
-            # 创建异步任务
             task = asyncio.create_task(
                 process_single_session(
                     messages=messages,
@@ -562,14 +541,12 @@ async def run_import(args: argparse.Namespace) -> None:
             )
             tasks.append(task)
 
-    # 等待所有 sample 处理完成
     print(
         f"\n[INFO] Starting import with {len(tasks)} tasks to process",
         file=sys.stderr,
     )
     await asyncio.gather(*tasks, return_exceptions=True)
 
-    # 从成功 CSV 统计结果
     if Path(args.success_csv).exists():
         with open(args.success_csv, "r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
@@ -605,7 +582,6 @@ async def run_import(args: argparse.Namespace) -> None:
 
 
 def main():
-    # 基于脚本所在目录计算默认数据文件路径
     script_dir = Path(__file__).parent.resolve()
     default_input = str(script_dir / ".." / "data" / "locomo10.json")
 
@@ -661,7 +637,6 @@ def main():
     )
     args = parser.parse_args()
 
-    # 确保输出目录存在
     Path(args.success_csv).parent.mkdir(parents=True, exist_ok=True)
     Path(args.error_log).parent.mkdir(parents=True, exist_ok=True)
 

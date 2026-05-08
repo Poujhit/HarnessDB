@@ -34,35 +34,35 @@ Moving away from traditional flat database thinking, all context is organized as
 
 ```
 viking://
-├── session/{session_id}/
-│   ├── .abstract.md          # L0: One-line session summary
-│   ├── .overview.md          # L1: Session overview
-│   ├── .meta.json            # Session metadata
-│   ├── messages.json         # Structured message storage
-│   ├── checkpoints/          # Version snapshots
-│   ├── summaries/            # Compression summary history
-│   └── .relations.json       # Relations table
-│
-├── user/
-│   ├── .abstract.md          # L0: Content summary
-│   ├── .overview.md          # User profile
-│   └── memories/             # User memory storage
-│       ├── .overview.md      # Memory overview
-│       ├── preferences/      # User preferences
-│       ├── entities/         # Entity memories
-│       └── events/           # Event records
-│
-├── agent/
-│   ├── .abstract.md          # L0: Content summary
-│   ├── .overview.md          # Agent overview
-│   ├── memories/             # Agent learning memories
-│   │   ├── .overview.md
-│   │   ├── cases/            # Cases
-│   │   └── patterns/         # Patterns
-│   ├── instructions/         # Agent instructions
-│   └── skills/               # Skills directory
-│
-└── resources/{project}/      # Resource workspace
+ session/{session_id}/
+    .abstract.md          # L0: One-line session summary
+    .overview.md          # L1: Session overview
+    .meta.json            # Session metadata
+    messages.json         # Structured message storage
+    checkpoints/          # Version snapshots
+    summaries/            # Compression summary history
+    .relations.json       # Relations table
+
+ user/
+    .abstract.md          # L0: Content summary
+    .overview.md          # User profile
+    memories/             # User memory storage
+        .overview.md      # Memory overview
+        preferences/      # User preferences
+        entities/         # Entity memories
+        events/           # Event records
+
+ agent/
+    .abstract.md          # L0: Content summary
+    .overview.md          # Agent overview
+    memories/             # Agent learning memories
+       .overview.md
+       cases/            # Cases
+       patterns/         # Patterns
+    instructions/         # Agent instructions
+    skills/               # Skills directory
+
+ resources/{project}/      # Resource workspace
 ```
 
 ## URI Examples
@@ -187,37 +187,37 @@ ov add-resource --parent-auto-create "viking://resources/reports/{calendar:ym}" 
 
 ```
 viking://
-├── resources/       # Independent resources
-│   └── {project}/
-│       ├── .abstract.md
-│       ├── .overview.md
-│       └── {files...}
-│
-├── user/{user_id}/
-│   ├── profile.md                # User basic info
-│   └── memories/
-│       ├── preferences/          # By topic
-│       ├── entities/             # Each independent
-│       └── events/               # Each independent
-│
-├── agent/{agent_id}/             # Agent root when isolate_agent_scope_by_user = false
-│   ├── skills/                   # Skill definitions
-│   ├── memories/
-│   │   ├── cases/
-│   │   └── patterns/
-│   ├── workspaces/
-│   └── instructions/
-│
-├── agent/{agent_id}/user/{user_id}/   # Agent root when isolate_agent_scope_by_user = true
-│   ├── skills/
-│   ├── memories/
-│   ├── workspaces/
-│   └── instructions/
-│
-└── session/{user_space}/{session_id}/
-    ├── messages/
-    ├── tools/
-    └── history/
+ resources/       # Independent resources
+    {project}/
+        .abstract.md
+        .overview.md
+        {files...}
+
+ user/{user_id}/
+    profile.md                # User basic info
+    memories/
+        preferences/          # By topic
+        entities/             # Each independent
+        events/               # Each independent
+
+ agent/{agent_id}/             # Agent root when isolate_agent_scope_by_user = false
+    skills/                   # Skill definitions
+    memories/
+       cases/
+       patterns/
+    workspaces/
+    instructions/
+
+ agent/{agent_id}/user/{user_id}/   # Agent root when isolate_agent_scope_by_user = true
+    skills/
+    memories/
+    workspaces/
+    instructions/
+
+ session/{user_space}/{session_id}/
+     messages/
+     tools/
+     history/
 ```
 
 Agent namespace shape is controlled by per-account namespace policy:

@@ -8,9 +8,9 @@
 
 ### OpenViking: The Context Database for AI Agents
 
-English / [中文](README_CN.md) / [日本語](README_JA.md)
+English / [](README_CN.md) / [](README_JA.md)
 
-<a href="https://www.openviking.ai">Website</a> · <a href="https://github.com/volcengine/OpenViking">GitHub</a> · <a href="https://github.com/volcengine/OpenViking/issues">Issues</a> · <a href="./docs">Docs</a>
+<a href="https://www.openviking.ai">Website</a>  <a href="https://github.com/volcengine/OpenViking">GitHub</a>  <a href="https://github.com/volcengine/OpenViking/issues">Issues</a>  <a href="./docs">Docs</a>
 
 [![](https://img.shields.io/github/v/release/volcengine/OpenViking?color=369eff\&labelColor=black\&logo=github\&style=flat-square)](https://github.com/volcengine/OpenViking/releases)
 [![](https://img.shields.io/github/stars/volcengine/OpenViking?labelColor\&style=flat-square\&color=ffcb47)](https://github.com/volcengine/OpenViking)
@@ -19,9 +19,9 @@ English / [中文](README_CN.md) / [日本語](README_JA.md)
 [![](https://img.shields.io/badge/license-AGPLv3-white?labelColor=black\&style=flat-square)](https://github.com/volcengine/OpenViking/blob/main/LICENSE)
 [![](https://img.shields.io/github/last-commit/volcengine/OpenViking?color=c4f042\&labelColor=black\&style=flat-square)](https://github.com/volcengine/OpenViking/commits/main)
 
-👋 Join our Community
+ Join our Community
 
-📱 <a href="./docs/en/about/01-about-us.md#lark-group">Lark Group</a> · <a href="./docs/en/about/01-about-us.md#wechat-group">WeChat</a> · <a href="https://discord.com/invite/eHvx8E9XF3">Discord</a> · <a href="https://x.com/openvikingai">X</a>
+ <a href="./docs/en/about/01-about-us.md#lark-group">Lark Group</a>  <a href="./docs/en/about/01-about-us.md#wechat-group">WeChat</a>  <a href="https://discord.com/invite/eHvx8E9XF3">Discord</a>  <a href="https://x.com/openvikingai">X</a>
 
 <a href="https://trendshift.io/repositories/19668" target="_blank"><img src="https://trendshift.io/api/badge/repositories/19668" alt="volcengine%2FOpenViking | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 
@@ -49,11 +49,11 @@ We aim to define a minimalist context interaction paradigm for Agents, allowing 
 
 With OpenViking, developers can build an Agent's brain just like managing local files:
 
-- **Filesystem Management Paradigm** → **Solves Fragmentation**: Unified context management of memories, resources, and skills based on a filesystem paradigm.
-- **Tiered Context Loading** → **Reduces Token Consumption**: L0/L1/L2 three-tier structure, loaded on demand, significantly saving costs.
-- **Directory Recursive Retrieval** → **Improves Retrieval Effect**: Supports native filesystem retrieval methods, combining directory positioning with semantic search to achieve recursive and precise context acquisition.
-- **Visualized Retrieval Trajectory** → **Observable Context**: Supports visualization of directory retrieval trajectories, allowing users to clearly observe the root cause of issues and guide retrieval logic optimization.
-- **Automatic Session Management** → **Context Self-Iteration**: Automatically compresses content, resource references, tool calls, etc., in conversations, extracting long-term memory, making the Agent smarter with use.
+- **Filesystem Management Paradigm**  **Solves Fragmentation**: Unified context management of memories, resources, and skills based on a filesystem paradigm.
+- **Tiered Context Loading**  **Reduces Token Consumption**: L0/L1/L2 three-tier structure, loaded on demand, significantly saving costs.
+- **Directory Recursive Retrieval**  **Improves Retrieval Effect**: Supports native filesystem retrieval methods, combining directory positioning with semantic search to achieve recursive and precise context acquisition.
+- **Visualized Retrieval Trajectory**  **Observable Context**: Supports visualization of directory retrieval trajectories, allowing users to clearly observe the root cause of issues and guide retrieval logic optimization.
+- **Automatic Session Management**  **Context Self-Iteration**: Automatically compresses content, resource references, tool calls, etc., in conversations, extracting long-term memory, making the Agent smarter with use.
 
 ***
 
@@ -195,7 +195,7 @@ openviking-server doctor
 }
 ```
 
-> 💡 **Tip**:
+>  **Tip**:
 >
 > - `openai-codex` does not require `vlm.api_key` when Codex OAuth is available
 > - OpenViking stores its own Codex auth state at `~/.openviking/codex_auth.json`
@@ -227,7 +227,7 @@ openviking-server doctor
 }
 ```
 
-> 💡 **Tip**:
+>  **Tip**:
 >
 > - `kimi` applies the recommended Kimi Coding defaults automatically, including the default Kimi Coding user agent
 > - `kimi-code` and `kimi-coding` are accepted aliases for the provider name
@@ -259,7 +259,7 @@ openviking-server doctor
 }
 ```
 
-> 💡 **Tip**:
+>  **Tip**:
 >
 > - `glm`, `zhipu`, `zai`, `z-ai`, and `z.ai` all resolve to the same first-class GLM provider
 > - The default endpoint is the Coding Plan endpoint, not the general Z.AI endpoint
@@ -341,7 +341,7 @@ If you prefer manual configuration, create `~/.openviking/ov.conf`, remove the c
 
 #### Server Configuration Examples
 
-👇 Expand to see the configuration example for your model service:
+ Expand to see the configuration example for your model service:
 
 <details>
 <summary><b>Example 1: Using Volcengine (Doubao Models)</b></summary>
@@ -500,13 +500,13 @@ Command Prompt (cmd.exe):
 set "OPENVIKING_CONFIG_FILE=%USERPROFILE%\.openviking\ov.conf"
 ```
 
-> 💡 **Tip**: You can also place the configuration file in other locations, just specify the correct path in the environment variable.
+>  **Tip**: You can also place the configuration file in other locations, just specify the correct path in the environment variable.
 
 #### CLI/Client Configuration Examples
 
 You can initialize the configuration of the CLI/client interactively through the `ov config setup-cli` command. If you have multiple openviking servers, you can also switch to other configurations using the `ov config switch` command.
 
-👇 Expand to see the configuration example for your CLI/Client:
+ Expand to see the configuration example for your CLI/Client:
 <details>
 <summary><b>Example: ovcli.conf for visiting localhost server</b></summary>
 
@@ -541,7 +541,7 @@ set "OPENVIKING_CLI_CONFIG_FILE=%USERPROFILE%\.openviking\ovcli.conf"
 
 ### 4. Run Your First Example
 
-> 📝 **Prerequisite**: Ensure you have completed the configuration (ov.conf and ovcli.conf) in the previous step.
+>  **Prerequisite**: Ensure you have completed the configuration (ov.conf and ovcli.conf) in the previous step.
 
 Now let's run a complete example to experience the core features of OpenViking.
 
@@ -572,7 +572,7 @@ ov find "what is openviking"
 ov grep "openviking" --uri viking://resources/volcengine/OpenViking/docs/zh
 ```
 
-Congratulations! You have successfully run OpenViking 🎉
+Congratulations! You have successfully run OpenViking 
 
 ### VikingBot Quick Start
 
@@ -600,10 +600,10 @@ If you use the official Docker image, `vikingbot` is already bundled in the imag
 
 For production environments, we recommend running OpenViking as a standalone HTTP service to provide persistent, high-performance context support for your AI Agents.
 
-🚀 **Deploy OpenViking on Cloud**:
+ **Deploy OpenViking on Cloud**:
 To ensure optimal storage performance and data security, we recommend deploying on **Volcengine Elastic Compute Service (ECS)** using the **veLinux** operating system. We have prepared a detailed step-by-step guide to get you started quickly.
 
-👉 **[View: Server Deployment & ECS Setup Guide](./docs/en/getting-started/03-quickstart-server.md)**
+ **[View: Server Deployment & ECS Setup Guide](./docs/en/getting-started/03-quickstart-server.md)**
 
 ## OpenClaw Context Plugin Details
 
@@ -626,11 +626,11 @@ To ensure optimal storage performance and data security, we recommend deploying 
 * With native memory enabled: 43% improvement over original OpenClaw with 91% reduction in input token cost; 15% improvement over LanceDB with 96% reduction in input token cost.
 * With native memory disabled: 49% improvement over original OpenClaw with 83% reduction in input token cost; 17% improvement over LanceDB with 92% reduction in input token cost.
 
-👉 **[View: OpenClaw Context Plugin](examples/openclaw-plugin/README.md)**
+ **[View: OpenClaw Context Plugin](examples/openclaw-plugin/README.md)**
 
-👉 **[View: OpenCode Memory Plugin Example](examples/opencode-memory-plugin/README.md)**
+ **[View: OpenCode Memory Plugin Example](examples/opencode-memory-plugin/README.md)**
 
-👉 **[View: Claude Code Memory Plugin Example](examples/claude-code-memory-plugin/README.md)**
+ **[View: Claude Code Memory Plugin Example](examples/claude-code-memory-plugin/README.md)**
 
 \--
 
@@ -638,7 +638,7 @@ To ensure optimal storage performance and data security, we recommend deploying 
 
 After running the first example, let's dive into the design philosophy of OpenViking. These five core concepts correspond one-to-one with the solutions mentioned earlier, together building a complete context management system:
 
-### 1. Filesystem Management Paradigm → Solves Fragmentation
+### 1. Filesystem Management Paradigm  Solves Fragmentation
 
 We no longer view context as flat text slices but unify them into an abstract virtual filesystem. Whether it's memories, resources, or capabilities, they are mapped to virtual directories under the `viking://` protocol, each with a unique URI.
 
@@ -646,29 +646,29 @@ This paradigm gives Agents unprecedented context manipulation capabilities, enab
 
 ```
 viking://
-├── resources/              # Resources: project docs, repos, web pages, etc.
-│   ├── my_project/
-│   │   ├── docs/
-│   │   │   ├── api/
-│   │   │   └── tutorials/
-│   │   └── src/
-│   └── ...
-├── user/                   # User: personal preferences, habits, etc.
-│   └── memories/
-│       ├── preferences/
-│       │   ├── writing_style
-│       │   └── coding_habits
-│       └── ...
-└── agent/                  # Agent: skills, instructions, task memories, etc.
-    ├── skills/
-    │   ├── search_code
-    │   ├── analyze_data
-    │   └── ...
-    ├── memories/
-    └── instructions/
+ resources/              # Resources: project docs, repos, web pages, etc.
+    my_project/
+       docs/
+          api/
+          tutorials/
+       src/
+    ...
+ user/                   # User: personal preferences, habits, etc.
+    memories/
+        preferences/
+           writing_style
+           coding_habits
+        ...
+ agent/                  # Agent: skills, instructions, task memories, etc.
+     skills/
+        search_code
+        analyze_data
+        ...
+     memories/
+     instructions/
 ```
 
-### 2. Tiered Context Loading → Reduces Token Consumption
+### 2. Tiered Context Loading  Reduces Token Consumption
 
 Stuffing massive amounts of context into a prompt all at once is not only expensive but also prone to exceeding model windows and introducing noise. OpenViking automatically processes context into three levels upon writing:
 
@@ -680,22 +680,22 @@ Learn more: [Context Layers](./docs/en/concepts/03-context-layers.md)
 
 ```
 viking://resources/my_project/
-├── .abstract               # L0 Layer: Abstract (~100 tokens) - Quick relevance check
-├── .overview               # L1 Layer: Overview (~2k tokens) - Understand structure and key points
-├── docs/
-│   ├── .abstract          # Each directory has corresponding L0/L1 layers
-│   ├── .overview
-│   ├── api/
-│   │   ├── .abstract
-│   │   ├── .overview
-│   │   ├── auth.md        # L2 Layer: Full content - Load on demand
-│   │   └── endpoints.md
-│   └── ...
-└── src/
-    └── ...
+ .abstract               # L0 Layer: Abstract (~100 tokens) - Quick relevance check
+ .overview               # L1 Layer: Overview (~2k tokens) - Understand structure and key points
+ docs/
+    .abstract          # Each directory has corresponding L0/L1 layers
+    .overview
+    api/
+       .abstract
+       .overview
+       auth.md        # L2 Layer: Full content - Load on demand
+       endpoints.md
+    ...
+ src/
+     ...
 ```
 
-### 3. Directory Recursive Retrieval → Improves Retrieval Effect
+### 3. Directory Recursive Retrieval  Improves Retrieval Effect
 
 Single vector retrieval struggles with complex query intents. OpenViking has designed an innovative **Directory Recursive Retrieval Strategy** that deeply integrates multiple retrieval methods:
 
@@ -707,13 +707,13 @@ Single vector retrieval struggles with complex query intents. OpenViking has des
 
 This "lock high-score directory first, then refine content exploration" strategy not only finds the semantically best-matching fragments but also understands the full context where the information resides, thereby improving the globality and accuracy of retrieval. Learn more: [Retrieval Mechanism](./docs/en/concepts/07-retrieval.md)
 
-### 4. Visualized Retrieval Trajectory → Observable Context
+### 4. Visualized Retrieval Trajectory  Observable Context
 
 OpenViking's organization uses a hierarchical virtual filesystem structure. All context is integrated in a unified format, and each entry corresponds to a unique URI (like a `viking://` path), breaking the traditional flat black-box management mode with a clear hierarchy that is easy to understand.
 
 The retrieval process adopts a directory recursive strategy. The trajectory of directory browsing and file positioning for each retrieval is fully preserved, allowing users to clearly observe the root cause of problems and guide the optimization of retrieval logic. Learn more: [Retrieval Mechanism](./docs/en/concepts/07-retrieval.md)
 
-### 5. Automatic Session Management → Context Self-Iteration
+### 5. Automatic Session Management  Context Self-Iteration
 
 OpenViking has a built-in memory self-iteration loop. At the end of each session, developers can actively trigger the memory extraction mechanism. The system will asynchronously analyze task execution results and user feedback, and automatically update them to the User and Agent memory directories.
 
@@ -741,10 +741,10 @@ OpenViking is still in its early stages, and there are many areas for improvemen
 - Light up a precious **Star** for us to give us the motivation to move forward.
 - Visit our **[Website](https://www.openviking.ai)** to understand the philosophy we convey, and use it in your projects via the **[Documentation](https://www.openviking.ai/docs)**. Feel the change it brings and give us feedback on your truest experience.
 - Join our community to share your insights, help answer others' questions, and jointly create an open and mutually helpful technical atmosphere:
-  - 📱 **Lark Group**: Scan the QR code to join → [View QR Code](./docs/en/about/01-about-us.md#lark-group)
-  - 💬 **WeChat Group**: Scan the QR code to add assistant → [View QR Code](./docs/en/about/01-about-us.md#wechat-group)
-  - 🎮 **Discord**: [Join Discord Server](https://discord.com/invite/eHvx8E9XF3)
-  - 🐦 **X (Twitter)**：[Follow us](https://x.com/openvikingai)
+  -  **Lark Group**: Scan the QR code to join  [View QR Code](./docs/en/about/01-about-us.md#lark-group)
+  -  **WeChat Group**: Scan the QR code to add assistant  [View QR Code](./docs/en/about/01-about-us.md#wechat-group)
+  -  **Discord**: [Join Discord Server](https://discord.com/invite/eHvx8E9XF3)
+  -  **X (Twitter)**[Follow us](https://x.com/openvikingai)
 - Become a **Contributor**, whether submitting a bug fix or contributing a new feature, every line of your code will be an important cornerstone of OpenViking's growth.
 
 Let's work together to define and build the future of AI Agent context management. The journey has begun, looking forward to your participation!

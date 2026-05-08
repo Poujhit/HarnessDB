@@ -19,7 +19,7 @@ from openviking.utils.network_guard import (
 from openviking_cli.exceptions import PermissionDeniedError
 
 
-# ── extract_remote_host ──────────────────────────────────────────────────────
+#  extract_remote_host 
 
 
 class TestExtractRemoteHost:
@@ -62,7 +62,7 @@ class TestExtractRemoteHost:
         assert result == "::1"
 
 
-# ── _normalize_host ──────────────────────────────────────────────────────────
+#  _normalize_host 
 
 
 class TestNormalizeHost:
@@ -78,7 +78,7 @@ class TestNormalizeHost:
         assert _normalize_host("Example.COM.") == "example.com"
 
 
-# ── _is_public_ip ───────────────────────────────────────────────────────────
+#  _is_public_ip 
 
 
 class TestIsPublicIP:
@@ -124,7 +124,7 @@ class TestIsPublicIP:
         assert _is_public_ip("") is False
 
 
-# ── _resolve_host_addresses ──────────────────────────────────────────────────
+#  _resolve_host_addresses 
 
 
 class TestResolveHostAddresses:
@@ -159,7 +159,7 @@ class TestResolveHostAddresses:
         assert result == set()
 
 
-# ── ensure_public_remote_target ──────────────────────────────────────────────
+#  ensure_public_remote_target 
 
 
 class TestEnsurePublicRemoteTarget:
@@ -262,7 +262,7 @@ class TestEnsurePublicRemoteTarget:
         ensure_public_remote_target("http://dns-rr.example.com/path")  # should not raise
 
 
-# ── build_httpx_request_validation_hooks ─────────────────────────────────────
+#  build_httpx_request_validation_hooks 
 
 
 class TestBuildHttpxRequestValidationHooks:

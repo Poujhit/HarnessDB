@@ -23,7 +23,7 @@ from openviking_cli.exceptions import (
 from openviking_cli.session.user_id import UserIdentifier
 
 # Privilege ranking for role-downgrade detection in OAuth bearer auth. Higher
-# rank ⇒ more privilege. Used to compare an OAuth token's embedded role
+# rank  more privilege. Used to compare an OAuth token's embedded role
 # against the user's current role: a token whose role outranks the current
 # role is a stale token from before a `set_role` demotion and must be rejected.
 _ROLE_RANK = {Role.USER: 0, Role.ADMIN: 1, Role.ROOT: 2}
@@ -136,7 +136,7 @@ async def _try_resolve_oauth_token(
     Returns the resolved identity on success. Returns None when the bearer
     doesn't carry the OAuth access-token prefix or when OAuth isn't enabled
     (caller falls back to the API-key path). Raises UnauthenticatedError
-    when the bearer IS prefix-tagged but lookup fails — fail-closed.
+    when the bearer IS prefix-tagged but lookup fails  fail-closed.
     """
     from openviking.server.oauth.provider import ACCESS_TOKEN_PREFIX
 
@@ -153,8 +153,8 @@ async def _try_resolve_oauth_token(
     # Lifecycle binding: every OAuth token carries the SHA-256 fingerprint of
     # the API key that authorized it. We recompute the user's current key fp
     # and demand strict equality. If the user removed (no fp) or rotated
-    # (different fp) the authorizing key, the token must die — this is the
-    # invariant "OAuth lifetime ≤ authorizing key lifetime". Tokens missing a
+    # (different fp) the authorizing key, the token must die  this is the
+    # invariant "OAuth lifetime  authorizing key lifetime". Tokens missing a
     # recorded fp also fail closed: there is no way to validate them safely.
     api_key_manager = getattr(request.app.state, "api_key_manager", None)
     recorded_fp = record.authorizing_key_fp
@@ -175,7 +175,7 @@ async def _try_resolve_oauth_token(
     # Role downgrade protection: fp binds to the key value, but `set_role`
     # changes role without rotating the key. Re-fetch the user's current
     # role and reject the token if its embedded role exceeds it (demotion).
-    # Promotion is harmless — the embedded lower privilege is still valid —
+    # Promotion is harmless  the embedded lower privilege is still valid 
     # so only downgrades trigger rejection.
     if api_key_manager is not None and hasattr(api_key_manager, "get_user_role"):
         try:
@@ -337,7 +337,7 @@ async def resolve_identity(
 
     # OAuth 2.1 fast path: bearer tokens minted by our OAuth provider carry
     # a recognizable prefix; look them up directly and skip the API-key path.
-    # Failure is fail-closed — a forged token claiming the prefix cannot be
+    # Failure is fail-closed  a forged token claiming the prefix cannot be
     # retried as a plain key. When OAuth is disabled or the bearer lacks the
     # prefix, this returns None and the API-key path runs.
     oauth_identity = await _try_resolve_oauth_token(

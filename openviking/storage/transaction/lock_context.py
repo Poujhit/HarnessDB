@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
-"""LockContext — async context manager for acquiring/releasing path locks."""
+"""LockContext  async context manager for acquiring/releasing path locks."""
 
 from typing import Optional
 
@@ -13,7 +13,7 @@ class LockContext:
     """``async with LockContext(manager, paths, mode) as handle: ...``
 
     Acquires locks on entry, releases them on exit. No undo / journal / commit
-    semantics — just a lock scope.
+    semantics  just a lock scope.
     """
 
     def __init__(

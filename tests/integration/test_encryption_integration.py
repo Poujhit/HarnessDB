@@ -576,7 +576,7 @@ This is a test skill for verifying encryption functionality.
                     # This is a file, check directly
                     raw_content = agfs_client.read(agfs_path)
                     assert raw_content.startswith(b"OVE1"), f"File not encrypted: {root_uri}"
-                    print(f"{prefix}✓ [ENCRYPTED] {root_uri}")
+                    print(f"{prefix} [ENCRYPTED] {root_uri}")
                     return
             except Exception:
                 pass  # Not a file or doesn't exist, continue trying as directory
@@ -594,7 +594,7 @@ This is a test skill for verifying encryption functionality.
                     agfs_path = svc.viking_fs._uri_to_path(entry["uri"], ctx=ctx)
                     raw_content = agfs_client.read(agfs_path)
                     assert raw_content.startswith(b"OVE1"), f"File not encrypted: {entry['uri']}"
-                    print(f"{prefix}✓ [ENCRYPTED] {entry['uri']}")
+                    print(f"{prefix} [ENCRYPTED] {entry['uri']}")
         except Exception as e:
             print(f"{prefix}[WARNING] Error checking {root_uri}: {e}")
 
@@ -629,7 +629,7 @@ This is a test skill for verifying encryption functionality.
         assert test_account_id in api_key_manager._accounts, (
             f"Account {test_account_id} not in account list"
         )
-        print(f"  ✓ Account {test_account_id} exists in account list")
+        print(f"   Account {test_account_id} exists in account list")
 
         # 3. Register new user in test account
         test_user_id = f"encrypt-test-user-{random_suffix}"
@@ -643,7 +643,7 @@ This is a test skill for verifying encryption functionality.
         account_info = api_key_manager._accounts.get(test_account_id)
         assert account_info is not None
         assert test_user_id in account_info.users, f"User {test_user_id} not in user list"
-        print(f"  ✓ User {test_user_id} exists in user list")
+        print(f"   User {test_user_id} exists in user list")
 
         # 5. Check all files in account directory are encrypted (recursive check)
         print("[5] Check all files in account directory are encrypted")
@@ -674,14 +674,14 @@ This is a test skill for verifying encryption functionality.
         # Create test file directly using VikingFS
         test_resource_uri = "viking://resources/test_encryption_file.txt"
         await svc.viking_fs.write_file(test_resource_uri, test_resource_content, ctx=ctx)
-        print(f"  ✓ Test file created successfully: {test_resource_uri}")
+        print(f"   Test file created successfully: {test_resource_uri}")
 
         # Create a test directory
         test_dir_uri = "viking://resources/test_encryption_dir"
         await svc.viking_fs.mkdir(test_dir_uri, ctx=ctx)
         test_file_in_dir_uri = f"{test_dir_uri}/nested_file.txt"
         await svc.viking_fs.write_file(test_file_in_dir_uri, "This is nested file content", ctx=ctx)
-        print(f"  ✓ Test directory created successfully: {test_dir_uri}")
+        print(f"   Test directory created successfully: {test_dir_uri}")
 
         # Check all files in resources directory are encrypted
         print("[1.1] Check files in resources directory are encrypted")
@@ -695,38 +695,38 @@ This is a test skill for verifying encryption functionality.
         print("  Executing ls operation...")
         ls_entries = await svc.viking_fs.ls(resources_dir_uri, ctx=ctx)
         assert len(ls_entries) > 0
-        print("  ✓ ls operation successful")
+        print("   ls operation successful")
 
         # tree operation
         print("  Executing tree operation...")
         tree_entries = await svc.viking_fs.tree(resources_dir_uri, ctx=ctx)
         assert len(tree_entries) > 0
-        print("  ✓ tree operation successful")
+        print("   tree operation successful")
 
         # read operation
         print(f"  Executing read operation, using URI: {test_resource_uri}")
         read_content = await svc.viking_fs.read_file(test_resource_uri, ctx=ctx)
         assert test_resource_content in read_content, "read operation returned incorrect content"
-        print("  ✓ read operation returns unencrypted content")
+        print("   read operation returns unencrypted content")
 
         # read nested file
         print(f"  Executing read nested file, using URI: {test_file_in_dir_uri}")
         nested_content = await svc.viking_fs.read_file(test_file_in_dir_uri, ctx=ctx)
         assert "nested file" in nested_content, "read nested file returned incorrect content"
-        print("  ✓ read nested file returns unencrypted content")
+        print("   read nested file returns unencrypted content")
 
         # get operation (using read_file)
         print("  Executing get operation...")
         get_content = await svc.viking_fs.read_file(test_resource_uri, ctx=ctx)
         assert test_resource_content in get_content, "get operation returned incorrect content"
-        print("  ✓ get operation returns unencrypted content")
+        print("   get operation returns unencrypted content")
 
         # grep operation
         print("  Executing grep operation...")
         try:
             grep_result = await svc.viking_fs.grep(resources_dir_uri, "OpenViking", ctx=ctx)
             assert grep_result is not None
-            print("  ✓ grep operation successful")
+            print("   grep operation successful")
         except Exception as e:
             print(f"  [WARNING] grep operation may not be supported: {e}")
 
@@ -736,7 +736,7 @@ This is a test skill for verifying encryption functionality.
             abstract = await svc.viking_fs.abstract(test_resource_uri, ctx=ctx)
             assert abstract is not None
             assert "OVE1" not in abstract, "abstract returns encrypted content"
-            print("  ✓ abstract operation successful, returns unencrypted content")
+            print("   abstract operation successful, returns unencrypted content")
         except Exception as e:
             print(f"  [WARNING] abstract operation may not be supported: {e}")
 
@@ -746,7 +746,7 @@ This is a test skill for verifying encryption functionality.
             overview = await svc.viking_fs.overview(test_resource_uri, ctx=ctx)
             assert overview is not None
             assert "OVE1" not in overview, "overview returns encrypted content"
-            print("  ✓ overview operation successful, returns unencrypted content")
+            print("   overview operation successful, returns unencrypted content")
         except Exception as e:
             print(f"  [WARNING] overview operation may not be supported: {e}")
 
@@ -782,7 +782,7 @@ This is a test skill for verifying encryption functionality.
         test_skill_dir_uri = "viking://agent/test_encryption_skill"
         await svc.viking_fs.mkdir(test_skill_dir_uri, ctx=root_ctx)
         await svc.viking_fs.write_file(test_skill_uri, skill_content, ctx=root_ctx)
-        print(f"  ✓ Test skill created successfully: {test_skill_uri}")
+        print(f"   Test skill created successfully: {test_skill_uri}")
 
         # Check all files in agent directory are encrypted
         print("[2.1] Check files in agent directory are encrypted")
@@ -796,14 +796,14 @@ This is a test skill for verifying encryption functionality.
         print("  Executing ls operation...")
         skill_ls_entries = await svc.viking_fs.ls(agent_dir_uri, ctx=root_ctx)
         assert len(skill_ls_entries) > 0
-        print("  ✓ ls operation successful")
+        print("   ls operation successful")
 
         # tree operation
         print("  Executing tree operation...")
         try:
             skill_tree_entries = await svc.viking_fs.tree(agent_dir_uri, ctx=root_ctx)
             assert len(skill_tree_entries) > 0
-            print("  ✓ tree operation successful")
+            print("   tree operation successful")
         except Exception as e:
             print(f"  [WARNING] tree operation may not be supported: {e}")
 
@@ -811,20 +811,20 @@ This is a test skill for verifying encryption functionality.
         print("  Executing read operation...")
         skill_read_content = await svc.viking_fs.read_file(test_skill_uri, ctx=root_ctx)
         assert "Test Skill" in skill_read_content
-        print("  ✓ read operation returns unencrypted content")
+        print("   read operation returns unencrypted content")
 
         # get operation
         print("  Executing get operation...")
         skill_get_content = await svc.viking_fs.read_file(test_skill_uri, ctx=root_ctx)
         assert "Test Skill" in skill_get_content
-        print("  ✓ get operation returns unencrypted content")
+        print("   get operation returns unencrypted content")
 
         # grep operation
         print("  Executing grep operation...")
         try:
             skill_grep_result = await svc.viking_fs.grep(agent_dir_uri, "Test Skill", ctx=root_ctx)
             assert skill_grep_result is not None
-            print("  ✓ grep operation successful")
+            print("   grep operation successful")
         except Exception as e:
             print(f"  [WARNING] grep operation may not be supported: {e}")
 
@@ -834,7 +834,7 @@ This is a test skill for verifying encryption functionality.
             skill_abstract = await svc.viking_fs.abstract(test_skill_uri, ctx=root_ctx)
             assert skill_abstract is not None
             assert "OVE1" not in skill_abstract, "abstract returns encrypted content"
-            print("  ✓ abstract operation successful, returns unencrypted content")
+            print("   abstract operation successful, returns unencrypted content")
         except Exception as e:
             print(f"  [WARNING] abstract operation may not be supported: {e}")
 
@@ -844,7 +844,7 @@ This is a test skill for verifying encryption functionality.
             skill_overview = await svc.viking_fs.overview(test_skill_uri, ctx=root_ctx)
             assert skill_overview is not None
             assert "OVE1" not in skill_overview, "overview returns encrypted content"
-            print("  ✓ overview operation successful, returns unencrypted content")
+            print("   overview operation successful, returns unencrypted content")
         except Exception as e:
             print(f"  [WARNING] overview operation may not be supported: {e}")
 
@@ -873,7 +873,7 @@ This is a test skill for verifying encryption functionality.
         memory_content = "# Test Preferences\n\nUser prefers dark theme, likes clean code style."
         memory_uri = f"{preferences_dir_uri}/theme.md"
         await svc.viking_fs.write_file(memory_uri, memory_content, ctx=ctx)
-        print(f"  ✓ Memory file added: {memory_uri}")
+        print(f"   Memory file added: {memory_uri}")
 
         # Check all files in user directory are encrypted
         print("[3.1] Check files in user directory are encrypted")
@@ -887,14 +887,14 @@ This is a test skill for verifying encryption functionality.
         print("  Executing ls operation...")
         memory_ls_entries = await svc.viking_fs.ls(user_dir_uri, ctx=ctx)
         assert len(memory_ls_entries) >= 0
-        print("  ✓ ls operation successful")
+        print("   ls operation successful")
 
         # tree operation
         print("  Executing tree operation...")
         try:
             memory_tree_entries = await svc.viking_fs.tree(user_dir_uri, ctx=ctx)
             assert len(memory_tree_entries) >= 0
-            print("  ✓ tree operation successful")
+            print("   tree operation successful")
         except Exception as e:
             print(f"  [WARNING] tree operation may not be supported: {e}")
 
@@ -902,20 +902,20 @@ This is a test skill for verifying encryption functionality.
         print("  Executing read operation...")
         memory_read_content = await svc.viking_fs.read_file(memory_uri, ctx=ctx)
         assert "Test Preferences" in memory_read_content
-        print("  ✓ read operation returns unencrypted content")
+        print("   read operation returns unencrypted content")
 
         # get operation
         print("  Executing get operation...")
         memory_get_content = await svc.viking_fs.read_file(memory_uri, ctx=ctx)
         assert "Test Preferences" in memory_get_content
-        print("  ✓ get operation returns unencrypted content")
+        print("   get operation returns unencrypted content")
 
         # grep operation
         print("  Executing grep operation...")
         try:
             memory_grep_result = await svc.viking_fs.grep(user_dir_uri, "dark theme", ctx=ctx)
             assert memory_grep_result is not None
-            print("  ✓ grep operation successful")
+            print("   grep operation successful")
         except Exception as e:
             print(f"  [WARNING] grep operation may not be supported: {e}")
 
@@ -925,7 +925,7 @@ This is a test skill for verifying encryption functionality.
             memory_abstract = await svc.viking_fs.abstract(memory_uri, ctx=ctx)
             assert memory_abstract is not None
             assert "OVE1" not in memory_abstract, "abstract returns encrypted content"
-            print("  ✓ abstract operation successful, returns unencrypted content")
+            print("   abstract operation successful, returns unencrypted content")
         except Exception as e:
             print(f"  [WARNING] abstract operation may not be supported: {e}")
 
@@ -935,7 +935,7 @@ This is a test skill for verifying encryption functionality.
             memory_overview = await svc.viking_fs.overview(memory_uri, ctx=ctx)
             assert memory_overview is not None
             assert "OVE1" not in memory_overview, "overview returns encrypted content"
-            print("  ✓ overview operation successful, returns unencrypted content")
+            print("   overview operation successful, returns unencrypted content")
         except Exception as e:
             print(f"  [WARNING] overview operation may not be supported: {e}")
 
@@ -947,7 +947,7 @@ This is a test skill for verifying encryption functionality.
         print("[4.1] Create new session")
         session = await svc.sessions.create(ctx)
         session_id = session.session_id
-        print(f"  ✓ Session created: {session_id}")
+        print(f"   Session created: {session_id}")
 
         # Check session directory files are encrypted
         print("[4.1] Check files in session directory are encrypted")
@@ -959,13 +959,13 @@ This is a test skill for verifying encryption functionality.
         try:
             session_entries = await svc.viking_fs.ls(session_dir_uri, ctx=ctx)
             assert len(session_entries) >= 0
-            print("  ✓ ls operation successful")
+            print("   ls operation successful")
 
             # tree operation
             try:
                 session_tree = await svc.viking_fs.tree(session_dir_uri, ctx=ctx)
                 assert len(session_tree) >= 0
-                print("  ✓ tree operation successful")
+                print("   tree operation successful")
             except Exception as e:
                 print(f"  [WARNING] tree operation may not be supported: {e}")
 
@@ -973,13 +973,13 @@ This is a test skill for verifying encryption functionality.
             print("  Executing get operation...")
             reloaded_session = await svc.sessions.get(session_id, ctx)
             assert reloaded_session is not None
-            print("  ✓ get operation returns unencrypted content")
+            print("   get operation returns unencrypted content")
 
             # grep operation
             try:
                 grep_result = await svc.viking_fs.grep(session_dir_uri, "session", ctx=ctx)
                 assert grep_result is not None
-                print("  ✓ grep operation successful")
+                print("   grep operation successful")
             except Exception as e:
                 print(f"  [WARNING] grep operation may not be supported: {e}")
 
@@ -988,7 +988,7 @@ This is a test skill for verifying encryption functionality.
                 abstract = await svc.viking_fs.abstract(session_dir_uri, ctx=ctx)
                 assert abstract is not None
                 assert "OVE1" not in abstract, "abstract returns encrypted content"
-                print("  ✓ abstract operation successful, returns unencrypted content")
+                print("   abstract operation successful, returns unencrypted content")
             except Exception as e:
                 print(f"  [WARNING] abstract operation may not be supported: {e}")
 
@@ -997,7 +997,7 @@ This is a test skill for verifying encryption functionality.
                 overview = await svc.viking_fs.overview(session_dir_uri, ctx=ctx)
                 assert overview is not None
                 assert "OVE1" not in overview, "overview returns encrypted content"
-                print("  ✓ overview operation successful, returns unencrypted content")
+                print("   overview operation successful, returns unencrypted content")
             except Exception as e:
                 print(f"  [WARNING] overview operation may not be supported: {e}")
 
@@ -1012,7 +1012,7 @@ This is a test skill for verifying encryption functionality.
         parts = [TextPart(text=test_message)]
         session.add_message(role="user", parts=parts)
 
-        print("  ✓ Message added (add_message auto-saves)")
+        print("   Message added (add_message auto-saves)")
 
         # Check message.jsonl file encryption
         print("[4.3] Check messages file encryption")
@@ -1023,7 +1023,7 @@ This is a test skill for verifying encryption functionality.
         reloaded_session2 = await svc.sessions.get(session_id, ctx)
         assert len(reloaded_session2.messages) == 1
         assert test_message in reloaded_session2.messages[0].content
-        print("  ✓ read operation returns unencrypted message")
+        print("   read operation returns unencrypted message")
 
         # ========== 5. Relation operations ==========
         print("\n" + "=" * 80)
@@ -1041,7 +1041,7 @@ This is a test skill for verifying encryption functionality.
         resource_a_content = "This is resource A content for testing relation functionality."
         resource_a_file_uri = f"{dir_a_uri}/resource_a.txt"
         await svc.viking_fs.write_file(resource_a_file_uri, resource_a_content, ctx=ctx)
-        print(f"  ✓ Resource A created: {dir_a_uri}")
+        print(f"   Resource A created: {dir_a_uri}")
 
         # Create resource B directory and file
         dir_b_uri = "viking://resources/relation_test/resource_b"
@@ -1049,19 +1049,19 @@ This is a test skill for verifying encryption functionality.
         resource_b_content = "This is resource B content for testing relation functionality."
         resource_b_file_uri = f"{dir_b_uri}/resource_b.txt"
         await svc.viking_fs.write_file(resource_b_file_uri, resource_b_content, ctx=ctx)
-        print(f"  ✓ Resource B created: {dir_b_uri}")
+        print(f"   Resource B created: {dir_b_uri}")
 
         # 5.2 Create relation and check relation.json encryption
         print("[5.2] Create relation A -> B")
         test_reason = "Resource A and resource B are related test resources"
         await svc.relations.link(from_uri=dir_a_uri, uris=dir_b_uri, ctx=ctx, reason=test_reason)
-        print(f"  ✓ Relation created: {dir_a_uri} -> {dir_b_uri}")
+        print(f"   Relation created: {dir_a_uri} -> {dir_b_uri}")
 
         # Verify relation created successfully
         relations = await svc.relations.relations(dir_a_uri, ctx=ctx)
         assert len(relations) == 1
         assert relations[0]["uri"] == dir_b_uri
-        print("  ✓ Relation created successfully")
+        print("   Relation created successfully")
 
         # Check relation file encryption
         print("[5.2] Check relation.json file encryption")
@@ -1072,7 +1072,7 @@ This is a test skill for verifying encryption functionality.
             assert raw_content.startswith(b"OVE1"), (
                 f"relation.json not encrypted: {relation_file_uri}"
             )
-            print(f"  ✓ [ENCRYPTED] {relation_file_uri}")
+            print(f"   [ENCRYPTED] {relation_file_uri}")
         except Exception as e:
             print(f"  [WARNING] Error checking relation.json: {e}")
 
@@ -1086,10 +1086,10 @@ This is a test skill for verifying encryption functionality.
         assert test_account_id not in api_key_manager._accounts, (
             f"Account {test_account_id} not deleted"
         )
-        print(f"  ✓ Test account deleted: {test_account_id}")
+        print(f"   Test account deleted: {test_account_id}")
 
         print("\n" + "=" * 80)
-        print("✅ All tests completed!")
+        print(" All tests completed!")
         print("=" * 80)
 
     async def test_read_file_with_offset_and_limit_encryption(
@@ -1130,7 +1130,6 @@ This is a test skill for verifying encryption functionality.
         partial_content = await svc.viking_fs.read_file(test_uri, offset=1, limit=3, ctx=ctx)
         expected_lines = test_lines[1:4]
         expected_content = "\n".join(expected_lines)
-        # read_file() 会在最后一行后添加换行符，所以需要处理这种情况
         assert partial_content.rstrip("\n") == expected_content, "Partial read failed"
 
         # Test 3: Read with offset=3, limit=-1 (from line 3 to end)
@@ -1145,7 +1144,7 @@ This is a test skill for verifying encryption functionality.
         assert raw_content.startswith(b"OVE1"), "File should be encrypted"
 
         print("\n" + "=" * 80)
-        print("✅ read_file() with offset/limit encryption test completed!")
+        print(" read_file() with offset/limit encryption test completed!")
         print("=" * 80)
 
     async def test_read_with_offset_and_size_encryption(self, openviking_service_with_encryption):
@@ -1171,7 +1170,6 @@ This is a test skill for verifying encryption functionality.
 
         # Test 1: Read with offset=0, size=-1 (full file)
         full_bytes = await svc.viking_fs.read(test_uri, offset=0, size=-1, ctx=ctx)
-        # read() 返回的字节会在末尾多一个换行符，所以使用 rstrip(b"\n")
         assert full_bytes.rstrip(b"\n") == test_content, (
             "Full file read should return correct bytes"
         )
@@ -1193,7 +1191,7 @@ This is a test skill for verifying encryption functionality.
         assert raw_content.startswith(b"OVE1"), "File should be encrypted"
 
         print("\n" + "=" * 80)
-        print("✅ read() with offset/size encryption test completed!")
+        print(" read() with offset/size encryption test completed!")
         print("=" * 80)
 
 
@@ -1326,14 +1324,14 @@ This is a file in subdir1.
 This is a file in subdir2.
 """)
 
-        print(f"  ✓ Test directory created: {test_dir}")
+        print(f"   Test directory created: {test_dir}")
 
         print("[4] Execute add-resource operation, wait for completion")
         result = await svc.resources.add_resource(
             path=str(test_dir), reason="Test abstract generation and decryption", ctx=ctx, wait=True
         )
         root_uri = result["root_uri"]
-        print(f"  ✓ add-resource successful: {root_uri}")
+        print(f"   add-resource successful: {root_uri}")
 
         print("[5] Check all files are encrypted")
 
@@ -1355,7 +1353,7 @@ This is a file in subdir2.
                             assert raw_content.startswith(b"OVE1"), (
                                 f"File not encrypted: {entry_uri}"
                             )
-                            print(f"  ✓ [ENCRYPTED] {entry_uri}")
+                            print(f"   [ENCRYPTED] {entry_uri}")
                         except Exception as e:
                             print(f"  [SKIP] {entry_uri}: {e}")
             except Exception as e:
@@ -1385,7 +1383,7 @@ This is a file in subdir2.
                 found_abstract = True
 
         assert found_abstract, "No directory with abstract found"
-        print("  ✓ ls operation successful, abstract correctly decrypted and displayed")
+        print("   ls operation successful, abstract correctly decrypted and displayed")
 
         print("[7] Execute abstract operation, verify returns unencrypted content")
         for entry in ls_entries:
@@ -1396,14 +1394,14 @@ This is a file in subdir2.
                     assert "OVE1" not in abstract, (
                         f"Abstract returns encrypted content for {entry['uri']}"
                     )
-                    print(f"  ✓ abstract operation successful: {entry['uri']}")
+                    print(f"   abstract operation successful: {entry['uri']}")
                 except Exception as e:
                     print(f"  [WARNING] abstract operation {entry['uri']}: {e}")
 
         print("[8] Execute tree operation")
         tree_entries = await svc.viking_fs.tree(root_uri, output="agent", abs_limit=512, ctx=ctx)
         assert len(tree_entries) > 0
-        print(f"  ✓ tree operation successful, found {len(tree_entries)} nodes")
+        print(f"   tree operation successful, found {len(tree_entries)} nodes")
 
         print("[9] Verify .abstract.md file exists and is encrypted")
         for entry in tree_entries:
@@ -1415,7 +1413,7 @@ This is a file in subdir2.
                     assert raw_content.startswith(b"OVE1"), (
                         f".abstract.md not encrypted: {abstract_md_uri}"
                     )
-                    print(f"  ✓ [ENCRYPTED] {abstract_md_uri}")
+                    print(f"   [ENCRYPTED] {abstract_md_uri}")
                 except Exception as e:
                     print(f"  [SKIP] .abstract.md check for {entry['uri']}: {e}")
 
@@ -1427,10 +1425,10 @@ This is a file in subdir2.
         assert test_account_id not in api_key_manager._accounts, (
             f"Account {test_account_id} not deleted"
         )
-        print(f"  ✓ Test account deleted: {test_account_id}")
+        print(f"   Test account deleted: {test_account_id}")
 
         print("\n" + "=" * 80)
-        print("✅ add-resource + ls abstract decryption test completed!")
+        print(" add-resource + ls abstract decryption test completed!")
         print("=" * 80)
 
 

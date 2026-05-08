@@ -12,9 +12,9 @@ async def test_api_key_manager():
 
         async with lifespan(app):
             print(
-                "✅ api_key_manager exists!"
+                " api_key_manager exists!"
                 if hasattr(app.state, "api_key_manager")
-                else "❌ api_key_manager does NOT exist!"
+                else " api_key_manager does NOT exist!"
             )
 
             print("\n" + "=" * 80)
@@ -32,19 +32,19 @@ async def test_api_key_manager():
 
             try:
                 manager = _get_api_key_manager(mock_request)
-                print(f"✅ _get_api_key_manager returned: {manager}")
+                print(f" _get_api_key_manager returned: {manager}")
 
                 print("\nTesting manager.get_accounts()...")
                 accounts = manager.get_accounts()
                 print(f"  accounts: {accounts}")
             except Exception as e:
-                print(f"❌ _get_api_key_manager error: {e}")
+                print(f" _get_api_key_manager error: {e}")
                 import traceback
 
                 traceback.print_exc()
 
     except Exception as e:
-        print(f"\n❌ Error: {e}")
+        print(f"\n Error: {e}")
         import traceback
 
         traceback.print_exc()

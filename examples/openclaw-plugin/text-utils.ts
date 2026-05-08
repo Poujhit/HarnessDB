@@ -2,18 +2,18 @@ import type { CaptureMode } from "./client.js";
 
 export const MEMORY_TRIGGERS = [
   /remember|preference|prefer|important|decision|decided|always|never/i,
-  /记住|偏好|喜欢|喜爱|崇拜|讨厌|害怕|重要|决定|总是|永远|优先|习惯|爱好|擅长|最爱|不喜欢/i,
+  /||||||||||||||||/i,
   /[\w.-]+@[\w.-]+\.\w+/,
   /\+\d{10,}/,
-  /(?:我|my)\s*(?:是|叫|名字|name|住在|live|来自|from|生日|birthday|电话|phone|邮箱|email)/i,
-  /(?:我|i)\s*(?:喜欢|崇拜|讨厌|害怕|擅长|不会|爱|恨|想要|需要|希望|觉得|认为|相信)/i,
+  /(?:|my)\s*(?:|||name||live||from||birthday||phone||email)/i,
+  /(?:|i)\s*(?:|||||||||||||)/i,
   /(?:favorite|favourite|love|hate|enjoy|dislike|admire|idol|fan of)/i,
 ];
 
 const CJK_CHAR_REGEX = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/;
 const RELEVANT_MEMORIES_BLOCK_RE = /<relevant-memories>[\s\S]*?<\/relevant-memories>/gi;
 const CONVERSATION_METADATA_BLOCK_RE =
-  /(?:^|\n)\s*(?:Conversation info|Conversation metadata|会话信息|对话信息)\s*(?:\([^)]+\))?\s*:\s*```[\s\S]*?```/gi;
+  /(?:^|\n)\s*(?:Conversation info|Conversation metadata||)\s*(?:\([^)]+\))?\s*:\s*```[\s\S]*?```/gi;
 /** Strips "Sender (untrusted metadata): ```json ... ```" so capture sends clean text to OpenViking extract. */
 const SENDER_METADATA_BLOCK_RE = /Sender\s*\([^)]*\)\s*:\s*```[\s\S]*?```/gi;
 const FENCED_JSON_BLOCK_RE = /```json\s*([\s\S]*?)```/gi;
@@ -24,9 +24,9 @@ const COMPACTED_SYSTEM_MSG_RE = /^System:\s*\[.*?\]\s*Compacted\s*(.+)$/i;
 const COMMAND_TEXT_RE = /^\/[a-z0-9_-]{1,64}\b/i;
 const NON_CONTENT_TEXT_RE = /^[\p{P}\p{S}\s]+$/u;
 const SUBAGENT_CONTEXT_RE = /^\s*\[Subagent Context\]/i;
-const MEMORY_INTENT_RE = /记住|记下|remember|save|store|偏好|preference|规则|rule|事实|fact/i;
+const MEMORY_INTENT_RE = /||remember|save|store||preference||rule||fact/i;
 const QUESTION_CUE_RE =
-  /[?？]|\b(?:what|when|where|who|why|how|which|can|could|would|did|does|is|are)\b|^(?:请问|能否|可否|怎么|如何|什么时候|谁|什么|哪|是否)/i;
+  /[?]|\b(?:what|when|where|who|why|how|which|can|could|would|did|does|is|are)\b|^(?:|||||||||)/i;
 export const CAPTURE_LIMIT = 3;
 
 function resolveCaptureMinLength(text: string): number {
@@ -48,12 +48,9 @@ function looksLikeMetadataJsonBlock(content: string): boolean {
 const HEARTBEAT_RE = /\bHEARTBEAT(?:\.md|_OK)\b/;
 
 export function sanitizeUserTextForCapture(text: string): string {
-  // 过滤 HEARTBEAT 健康检查消息
   if (HEARTBEAT_RE.test(text)) {
     return "";
   }
-  // 处理 Compactor 系统消息，提取实际用户输入
-  // 格式: "System: [时间] Compacted ... Context ... [时间] 实际内容"
   if (COMPACTED_SYSTEM_MSG_RE.test(text)) {
     const match = text.match(COMPACTED_SYSTEM_MSG_RE);
     if (match) {
@@ -345,7 +342,6 @@ export function extractSingleMessageText(msg: unknown): string {
 }
 
 /**
- * 提取消息中的一个 part 的文本内容，并清理时间戳等噪音
  */
 function extractPartText(content: unknown): string {
   if (typeof content === "string") {
@@ -365,7 +361,6 @@ function extractPartText(content: unknown): string {
 }
 
 /**
- * 结构化消息类型 - 用于 afterTurn 发送到 OpenViking
  */
 export type ExtractedMessage = {
   role: "user" | "assistant";
@@ -383,11 +378,6 @@ export type ExtractedMessage = {
 };
 
 /**
- * 提取从 startIndex 开始的新消息，返回结构化消息。
- * - 用户输入 → type: "text"
- * - 工具结果 → type: "tool"
- * - 跳过 system 消息
- * - 清理时间戳前缀（如 [Fri 2026-04-10 17:20 GMT+8]）
  */
 export function extractNewTurnMessages(
   messages: unknown[],
@@ -459,15 +449,12 @@ export function extractNewTurnMessages(
     }
 
     // user/assistant -> type: "text"
-    // 统一 role 为 user
     const content = msg.content;
     const text = extractPartText(content);
 
     if (text) {
-      // 使用 sanitizeUserTextForCapture 清理所有噪音（Sender 元数据、时间戳等）
       const cleanedText = sanitizeUserTextForCapture(text);
       if (cleanedText) {
-        // 保持原始 role，assistant 保持 assistant，user 保持 user
         const ovRole: "user" | "assistant" = role === "assistant" ? "assistant" : "user";
         result.push({
           role: ovRole,

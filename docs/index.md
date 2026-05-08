@@ -13,7 +13,7 @@ hero:
       text: Read English Docs
       link: /en/getting-started/01-introduction
     - theme: alt
-      text: 查看中文文档
+      text: 
       link: /zh/getting-started/01-introduction
 
 features:

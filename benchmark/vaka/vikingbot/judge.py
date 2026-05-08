@@ -259,16 +259,16 @@ async def main() -> None:
 
     if not args.token:
         print("Error: API token is required")
-        print("\n请通过以下方式设置 API key:")
-        print("  1. 创建 ~/.openviking_benchmark_env 文件，内容如下:")
-        print("     ARK_API_KEY=你的key")
-        print("  2. 或者通过 --token 参数传入")
-        print("  3. 或者设置环境变量: export ARK_API_KEY=你的key")
+        print("\n API key:")
+        print("  1.  ~/.openviking_benchmark_env :")
+        print("     ARK_API_KEY=key")
+        print("  2. 
+        print("  3. : export ARK_API_KEY=key")
         raise SystemExit(1)
 
     if AsyncOpenAI is None:
         print("Error: openai package is required to run the judge.")
-        print("请使用项目环境运行，例如: uv run python benchmark/vaka/vikingbot/judge.py")
+        print(": uv run python benchmark/vaka/vikingbot/judge.py")
         raise SystemExit(1)
 
     rows, fieldnames = load_answers(args.input)

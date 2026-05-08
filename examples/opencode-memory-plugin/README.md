@@ -209,12 +209,12 @@ If OpenViking is unavailable or the search times out, the message is passed thro
 
 Add an `autoRecall` block to your `openviking-config.json` to customize recall behavior:
 
-- `enabled`: `boolean` (default: `true`) — enable or disable automatic memory recall
-- `limit`: `number` (default: `6`) — maximum number of memories to inject (1–50)
-- `scoreThreshold`: `number` (default: `0.15`) — minimum relevance score for a memory to be included (0–1)
-- `maxContentChars`: `number` (default: `500`) — maximum characters per individual memory content
-- `preferAbstract`: `boolean` (default: `true`) — prefer abstract (L0) content over full (L2) content when available
-- `tokenBudget`: `number` (default: `2000`) — approximate total token budget for injected memories (100–10000, estimated at 4 chars per token)
+- `enabled`: `boolean` (default: `true`)  enable or disable automatic memory recall
+- `limit`: `number` (default: `6`)  maximum number of memories to inject (150)
+- `scoreThreshold`: `number` (default: `0.15`)  minimum relevance score for a memory to be included (01)
+- `maxContentChars`: `number` (default: `500`)  maximum characters per individual memory content
+- `preferAbstract`: `boolean` (default: `true`)  prefer abstract (L0) content over full (L2) content when available
+- `tokenBudget`: `number` (default: `2000`)  approximate total token budget for injected memories (10010000, estimated at 4 chars per token)
 
 ### Example Config with Recall
 

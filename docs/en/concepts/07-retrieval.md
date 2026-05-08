@@ -5,8 +5,8 @@ OpenViking uses two-stage retrieval: intent analysis + hierarchical retrieval + 
 ## Overview
 
 ```
-Query → Intent Analysis → Hierarchical Retrieval → Rerank → Results
-              ↓                    ↓                  ↓
+Query  Intent Analysis  Hierarchical Retrieval  Rerank  Results
+                                                    
          TypedQuery          Directory Recursion   Refined Scoring
 ```
 
@@ -78,13 +78,13 @@ HierarchicalRetriever uses priority queue to recursively search directory struct
 
 ```
 Step 1: Determine root directories by context_type
-        ↓
+        
 Step 2: Global vector search to locate starting directories
-        ↓
+        
 Step 3: Merge starting points + Rerank scoring
-        ↓
+        
 Step 4: Recursive search (priority queue)
-        ↓
+        
 Step 5: Convert to MatchedContext
 ```
 

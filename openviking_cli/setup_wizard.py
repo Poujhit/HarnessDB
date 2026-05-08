@@ -148,7 +148,7 @@ def _masked_input(prompt: str) -> str:
                     sys.stdout.write("\b \b")
                     sys.stdout.flush()
                 continue
-            if ch < " ":  # Other control chars — ignore
+            if ch < " ":  # Other control chars  ignore
                 continue
             chars.append(ch)
             sys.stdout.write("*")
@@ -156,7 +156,7 @@ def _masked_input(prompt: str) -> str:
     finally:
         termios.tcsetattr(fd, termios.TCSADRAIN, old_attrs)
         value = "".join(chars)
-        # Rewrite the line: \r → clear → prompt + masked preview + \n.
+        # Rewrite the line: \r  clear  prompt + masked preview + \n.
         sys.stdout.write("\r\033[2K" + prompt + _mask_secret(value) + "\n")
         sys.stdout.flush()
     return value
@@ -395,13 +395,13 @@ VLM_PRESETS: list[VLMPreset] = [
 # Recommended defaults indexed by RAM tier
 _RAM_TIERS: list[tuple[int, int, int]] = [
     # (max_ram_gb, embedding_preset_index, vlm_preset_index)
-    (8, 0, 0),  # ≤8 GB: qwen3-embedding:0.6b + qwen3.5:2b
+    (8, 0, 0),  # 8 GB: qwen3-embedding:0.6b + qwen3.5:2b
     (16, 0, 1),  # 8-16 GB: qwen3-embedding:0.6b + qwen3.5:4b
     (32, 2, 2),  # 16-32 GB: qwen3-embedding:8b + qwen3.5:9b
     (64, 2, 7),  # 32-64 GB: qwen3-embedding:8b + gemma4:e4b
 ]
-_RAM_DEFAULT_EMBED = 2  # ≥64 GB: qwen3-embedding:8b
-_RAM_DEFAULT_VLM = 3  # ≥64 GB: qwen3.5:27b
+_RAM_DEFAULT_EMBED = 2  # 64 GB: qwen3-embedding:8b
+_RAM_DEFAULT_VLM = 3  # 64 GB: qwen3.5:27b
 
 
 def _get_recommended_indices(ram_gb: int) -> tuple[int, int]:
@@ -429,7 +429,7 @@ class CloudProvider:
 
 CLOUD_PROVIDERS: list[CloudProvider] = [
     CloudProvider(
-        "VolcEngine (火山引擎)",
+        "VolcEngine ()",
         "volcengine",
         "https://ark.cn-beijing.volces.com/api/v3",
         "doubao-embedding-vision-251215",
@@ -463,7 +463,7 @@ def _get_cloud_provider_by_label(label: str) -> CloudProvider:
 
 
 _WIZARD_VLM_OPTIONS: list[tuple[str, str]] = [
-    ("VolcEngine (火山引擎)", "(API)"),
+    ("VolcEngine ()", "(API)"),
     ("BytePlus", "(API)"),
     ("OpenAI", "(API)"),
     ("OpenAI Codex", "(Subscription)"),
@@ -640,7 +640,7 @@ _PIP_LOCAL_EMBED = 'pip install "openviking[local-embed]"'
 
 
 def _config_path() -> Path:
-    """Where init writes ov.conf — honors OPENVIKING_CONFIG_FILE."""
+    """Where init writes ov.conf  honors OPENVIKING_CONFIG_FILE."""
     override = os.environ.get(OPENVIKING_CONFIG_ENV)
     if override:
         return Path(override).expanduser()
@@ -988,7 +988,7 @@ def _wizard_cloud() -> dict[str, Any] | None:
     vlm_mode = _prompt_choice("VLM provider:", _WIZARD_VLM_OPTIONS, default=1)
 
     if vlm_mode == 1:
-        vlm_choice = _get_cloud_provider_by_label("VolcEngine (火山引擎)")
+        vlm_choice = _get_cloud_provider_by_label("VolcEngine ()")
         print(f"\n  {_bold('VolcEngine VLM configuration')}")
         vlm_api_key = _prompt_api_key("API Key")
         if not vlm_api_key:
@@ -1067,7 +1067,7 @@ def _wizard_server() -> dict[str, Any] | None:
     """Prompt for server host binding and root_api_key (when remote)."""
     print(f"\n  {_bold('Server binding')}")
     print(f"  {_dim('Local: only this machine can reach the server.')}")
-    print(f"  {_dim('Remote: bind to 0.0.0.0 — required for Docker / LAN access.')}")
+    print(f"  {_dim('Remote: bind to 0.0.0.0  required for Docker / LAN access.')}")
 
     mode = _prompt_choice(
         "Bind server host to:",

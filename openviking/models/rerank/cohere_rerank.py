@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 
 class CohereRerankClient(RerankBase):
-    """Cohere Rerank API client — same interface as VikingDB RerankClient."""
+    """Cohere Rerank API client  same interface as VikingDB RerankClient."""
 
     def __init__(
         self,

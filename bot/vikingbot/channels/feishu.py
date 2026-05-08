@@ -92,7 +92,6 @@ class FeishuChannel(BaseChannel):
     """
 
     name = "feishu"
-    # 飞书官方支持的处理中表情列表，按顺序发送
     PROCESSING_EMOJIS = [
         "StatusInFlight",
         "OneSecond",
@@ -113,11 +112,11 @@ class FeishuChannel(BaseChannel):
         self._loop: asyncio.AbstractEventLoop | None = None
         self._tenant_access_token: str | None = None
         self._token_expire_time: float = 0
-        self._chat_mode_cache: dict[str, str] = {}  # 缓存群类型：group(普通群)/thread(话题群)
-        self._user_name_cache: OrderedDict[str, str] = OrderedDict()  # LRU缓存用户ID到姓名的映射
-        self._bot_name_cache: dict[str, str] = {}  # 缓存机器人open_id到名称的映射
+        self._chat_mode_cache: dict[str, str] = {}
+        self._user_name_cache: OrderedDict[str, str] = OrderedDict()
+        self._bot_name_cache: dict[str, str] = {}
         self._chat_member_cache: OrderedDict[str, dict[str, Any]] = OrderedDict()  # chat_id -> {members, expires_at, last_error_at}
-        self._MAX_USER_CACHE_SIZE = 1000  # 最大缓存1000个用户
+        self._MAX_USER_CACHE_SIZE = 1000
         self._CHAT_MEMBER_CACHE_TTL_SEC = 300
         self._CHAT_MEMBER_CACHE_MAX_CHATS = 30
         self._CHAT_MEMBER_FETCH_COOLDOWN_SEC = 60
@@ -213,26 +212,24 @@ class FeishuChannel(BaseChannel):
         return temp_path
 
     async def _get_chat_mode(self, chat_id: str) -> str:
-        """获取群类型：group(普通群)/thread(话题群)"""
+        """group()/thread()"""
         if chat_id in self._chat_mode_cache:
             return self._chat_mode_cache[chat_id]
 
         if not self._client:
-            return "group"  # 默认普通群
+            return "group"
 
         try:
             request: GetChatRequest = (
                 GetChatRequest.builder().chat_id(chat_id).user_id_type("open_id").build()
             )
             response = await self._client.im.v1.chat.aget(request)
-            # 处理失败返回
             if not response.success():
                 logger.warning(
                     f"client.im.v1.chat.get failed, code: {response.code}, msg: {response.msg}, log_id: {response.get_log_id()}"
                 )
                 return "group"
 
-            # 处理业务结果
             data = response.data
             mode = "group"
             group_message_type = getattr(data, "group_message_type", "")
@@ -247,7 +244,7 @@ class FeishuChannel(BaseChannel):
         except Exception as e:
             logger.warning(f"Error getting chat mode: {e}")
 
-        return "group"  # 失败默认普通群
+        return "group"
 
     async def start(self) -> None:
         """Start the Feishu bot with WebSocket long connection."""
@@ -536,7 +533,6 @@ class FeishuChannel(BaseChannel):
 
     async def send(self, msg: OutboundMessage) -> None:
         """Send a message through Feishu."""
-        # 先调用基类处理通用动作
         if await super().send(msg):
             return
 
@@ -771,19 +767,15 @@ class FeishuChannel(BaseChannel):
 
         chat_mode = await self._get_chat_mode(chat_id)
 
-        # 普通群和话题群都根据 thread_require_mention 判断
         if self.config.thread_require_mention:
-            # 模式1：所有消息都需要@才处理（普通群和话题群）
             if not is_mentioned:
                 return False
         else:
-            # 模式2：话题群仅首条消息不需要@，后续回复需要@
             if chat_mode == "thread":
                 is_topic_starter = message.root_id == message.message_id or not message.root_id
                 config = load_config()
                 if not is_topic_starter and not is_mentioned and config.mode != BotMode.DEBUG:
                     return False
-            # 普通群不需要@，直接处理
 
         return True
 
@@ -1001,12 +993,10 @@ class FeishuChannel(BaseChannel):
             sender = event.sender
             message_id = message.message_id
 
-            # 1. 消息去重
             if message_id in self._processed_message_ids:
                 return
             self._processed_message_ids[message_id] = None
 
-            # 定期清理去重缓存（每100条清理一次，减少开销）
             if (
                 len(self._processed_message_ids) % 100 == 0
                 and len(self._processed_message_ids) > 1000
@@ -1014,11 +1004,9 @@ class FeishuChannel(BaseChannel):
                 while len(self._processed_message_ids) > 500:
                     self._processed_message_ids.popitem(last=False)
 
-            # 2. 跳过机器人自身消息
             if sender.sender_type == "bot":
                 return
 
-            # 3. 基础信息提取
             sender_id = sender.sender_id.open_id if sender.sender_id else "unknown"
             if sender_id == "unknown":
                 logger.warning(f"Received message from unknown sender: {message_id}")
@@ -1028,12 +1016,10 @@ class FeishuChannel(BaseChannel):
             chat_type = message.chat_type  # "p2p" or "group"
             msg_type = message.message_type
 
-            # 4. 解析消息内容和媒体
             content, media = await self._parse_message_content(message, msg_type, message_id)
             if not content:
                 return
 
-            # 5. 检查是否被@
             is_mentioned = False
             bot_name = self.config.bot_name
             if hasattr(message, "mentions") and message.mentions and bot_name:
@@ -1042,18 +1028,15 @@ class FeishuChannel(BaseChannel):
                         is_mentioned = True
                         break
 
-            # 6. 检查是否需要处理该消息
             should_process = await self._check_should_process(
                 chat_type, chat_id, message, is_mentioned
             )
 
-            # 7. 添加已读表情
             if should_process:
                 config = load_config()
                 if config.mode != BotMode.DEBUG:
                     await self._add_reaction(message_id, "MeMeMe")
 
-            # 8. 处理@占位符：从 message.mentions 中直接获取 name 和 id
             mention_name_map = {}
             if hasattr(message, "mentions") and message.mentions:
                 for idx, mention in enumerate(message.mentions):
@@ -1070,7 +1053,6 @@ class FeishuChannel(BaseChannel):
                             mention_name_map[user_id] = mention_name
                         content = content.replace(placeholder, f"@{user_id}")
 
-            # 8.5 群聊场景：处理用户姓名
             user_name = ""
             if chat_type == "group":
                 user_name = mention_name_map.get(sender_id, "")
@@ -1084,19 +1066,16 @@ class FeishuChannel(BaseChannel):
                         content = content.replace(f"@{user_id}", f"@{name}")
                 content = re.sub(r"\s{2,}", " ", content).strip()
 
-            # 9. 构建会话ID（处理话题群）
             reply_to = chat_id if chat_type == "group" else sender_id
             final_chat_id = chat_id
 
             if chat_type == "group":
                 chat_mode = await self._get_chat_mode(chat_id)
                 if chat_mode == "thread":
-                    # 话题首条消息设置root_id
                     if not message.root_id:
                         message.root_id = message.message_id
                     final_chat_id = f"{reply_to}#{message.root_id}"
 
-            # 10. 转发到消息总线
             logger.info(f"Received message from Feishu: {content}")
             await self._handle_message(
                 sender_id=sender_id,

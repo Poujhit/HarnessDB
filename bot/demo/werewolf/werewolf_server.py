@@ -203,12 +203,12 @@ def is_waiting_like_reply(content: str) -> bool:
     """Check whether god reply is an initialization/paused-state reply."""
     text = str(content or "")
     waiting_markers = [
-        "初始化完成",
-        "初始化已完成",
-        "等待开始",
-        "等待指令",
-        "等待继续",
-        '等待"开始"指令',
+        "",
+        "",
+        "",
+        "",
+        "",
+        '""',
     ]
     return any(marker in text for marker in waiting_markers)
 
@@ -219,9 +219,9 @@ def parse_game_record(game_record_path: Path) -> Dict[str, Any]:
 
     Returns:
         Dict with keys:
-        - game_status: "进行中", "游戏结束", or "等待开始"
-        - game_result: "狼人胜利", "平民胜利", or None
-        - game_time: "白天", "黑夜", or None
+        - game_status: "", "", or ""
+        - game_result: "", "", or None
+        - game_time: "", "", or None
         - players: list of dicts with "id", "role", "status"
     """
     result = {"game_status": None, "game_result": None, "game_time": None, "players": []}
@@ -233,21 +233,21 @@ def parse_game_record(game_record_path: Path) -> Dict[str, Any]:
     try:
         content = game_record_path.read_text(encoding="utf-8")
 
-        status_match = re.search(r"游戏状态[:：]\s*\[?([^\]/\n]+)\]?", content)
+        status_match = re.search(r"[:]\s*\[?([^\]/\n]+)\]?", content)
         if status_match:
             result["game_status"] = status_match.group(1).strip()
 
-        result_match = re.search(r"游戏结果[:：]\s*\[?([^\]/\n]+?)\]?\s*$", content, re.MULTILINE)
+        result_match = re.search(r"[:]\s*\[?([^\]/\n]+?)\]?\s*$", content, re.MULTILINE)
         if result_match:
             result_str = result_match.group(1).strip()
             if result_str and not result_str.startswith("##"):
                 result["game_result"] = result_str
 
-        time_match = re.search(r"游戏时间[:：]\s*\[?([^\]/\n]+)\]?", content)
+        time_match = re.search(r"[:]\s*\[?([^\]/\n]+)\]?", content)
         if time_match:
             result["game_time"] = time_match.group(1).strip()
 
-        table_match = re.search(r"## 玩家列表\n\|.*?\n(?:\|.*?\n)+", content, re.MULTILINE)
+        table_match = re.search(r"
         if table_match:
             table_content = table_match.group(0)
             lines = table_content.strip().split("\n")
@@ -274,11 +274,11 @@ def is_game_ended_from_record(game_record_path: Path) -> tuple[bool, str]:
     Check if game has ended by parsing GAME_RECORD.md.
 
     Returns:
-        (is_ended, result) where result is "狼人胜利", "平民胜利", or None
+        (is_ended, result) where result is "", "", or None
     """
     record = parse_game_record(game_record_path)
 
-    if record["game_status"] == "游戏结束":
+    if record["game_status"] == "":
         return True, record["game_result"]
 
     return False, None
@@ -288,10 +288,10 @@ def normalize_leaderboard_game_result(game_result: Any) -> str:
     result = str(game_result or "").strip()
     if not result:
         return ""
-    if "狼人胜利" in result:
-        return "狼人胜利"
-    if "好人胜利" in result or "平民胜利" in result or ("狼人" in result and "死亡" in result):
-        return "好人胜利"
+    if "" in result:
+        return ""
+    if "" in result or "" in result or ("" in result and "" in result):
+        return ""
     return result
 
 
@@ -302,16 +302,16 @@ def is_wolf_role_for_leaderboard(role: Any) -> bool:
         "WhiteWolfKing",
         "WolfCub",
         "WolfBeauty",
-        "狼人",
-        "白狼王",
-        "狼美人",
-        "狼崽",
+        "",
+        "",
+        "",
+        "",
     }
 
 
 def is_dead_status_for_leaderboard(status: Any) -> bool:
     status_str = str(status or "")
-    return any(token in status_str for token in ("死亡", "出局", "淘汰"))
+    return any(token in status_str for token in ("", "", ""))
 
 
 def build_leaderboard_game_from_record(
@@ -322,8 +322,8 @@ def build_leaderboard_game_from_record(
     for player in parsed_record.get("players", []):
         role = player.get("role", "")
         dead = is_dead_status_for_leaderboard(player.get("status", ""))
-        won = (winner == "狼人胜利" and is_wolf_role_for_leaderboard(role)) or (
-            winner == "好人胜利" and not is_wolf_role_for_leaderboard(role)
+        won = (winner == "" and is_wolf_role_for_leaderboard(role)) or (
+            winner == "" and not is_wolf_role_for_leaderboard(role)
         )
         score = (2 if won else 0) + (1 if not dead else 0)
         players.append(
@@ -383,7 +383,7 @@ def save_game_to_leaderboard_from_record(
 
     god_record_path = storage_path / "bot" / "workspace" / "bot_api__god" / "GAME_RECORD.md"
     parsed_record = parse_game_record(god_record_path)
-    if parsed_record.get("game_status") != "游戏结束":
+    if parsed_record.get("game_status") != "":
         return {"success": False, "error": "game_record_not_finished"}
 
     game_data = build_leaderboard_game_from_record(
@@ -433,7 +433,7 @@ def save_game_to_leaderboard_from_record(
         if player.get("won", False):
             player_stats["games_won"] += 1
         player_stats["total_score"] += player.get("score", 0)
-        role = player.get("role", "未知")
+        role = player.get("role", "")
         if role not in player_stats["roles"]:
             player_stats["roles"][role] = 0
         player_stats["roles"][role] += 1
@@ -459,7 +459,7 @@ def save_conversation_to_file(storage_path: Path, session_id: str, messages: Lis
 
     file_path = bot_workspace / f"CONVERSATION_{session_id}.md"
 
-    lines = [f"# 狼人杀对话记录 - {session_id}\n"]
+    lines = [f"
 
     for msg in messages:
         speaker = msg.channel_id
@@ -494,10 +494,10 @@ def get_players_snapshot(
             break
 
         game_md_path = get_player_game_md_path(storage_path, ch, human_player_channel)
-        role = "未知"
+        role = ""
         if game_md_path.exists():
             content = game_md_path.read_text(encoding="utf-8")
-            role_match = re.search(r"身份[:：]\s*(.+)", content)
+            role_match = re.search(r"[:]\s*(.+)", content)
             if role_match:
                 role = role_match.group(1).strip()
 
@@ -560,14 +560,14 @@ def build_replay_base_info(
     record_player_by_id = {player.get("id"): player for player in parsed_record.get("players", [])}
     for idx, player in enumerate(players):
         status = str(record_player_by_id.get(player.get("id"), {}).get("status", ""))
-        if any(token in status for token in ["死亡", "出局", "淘汰"]):
+        if any(token in status for token in ["", "", ""]):
             dead.append(idx)
 
     game_time = str(parsed_record.get("game_time") or "")
     winner = str(parsed_record.get("game_result") or "")
-    is_night = "黑夜" in game_time
+    is_night = "" in game_time
     phase = "night" if is_night else "day"
-    round_match = re.search(r"第\s*(\d+)\s*[轮天]", game_record_text)
+    round_match = re.search(r"\s*(\d+)\s*[]", game_record_text)
     round_value = int(round_match.group(1)) if round_match else None
     return {
         "dead": dead,
@@ -624,21 +624,21 @@ def build_restart_message(state: GameState) -> str:
             game_md_path = get_player_game_md_path(
                 state.storage_path, ch, state.human_player_channel
             )
-            player_list.append(f"{player_idx}号: {ch}，GAME.md地址：{game_md_path}")
+            player_list.append(f"{player_idx}: {ch}GAME.md{game_md_path}")
             player_idx += 1
 
     bot_workspace = state.storage_path / "bot" / "workspace"
 
-    return f"""重新开始游戏
+    return f"""
 
-游戏配置：
-- 玩家数: {len(player_list)}
-- 玩家列表:
+
+- : {len(player_list)}
+- :
 {chr(10).join(f"  - {p}" for p in player_list)}
-- GAME_RECORD.md 位置：{bot_workspace}/bot_api__god/GAME_RECORD.md
-- 对话记录位置：{bot_workspace}/werewolf/CONVERSATION_{state.session_id}.md
+- GAME_RECORD.md {bot_workspace}/bot_api__god/GAME_RECORD.md
+- {bot_workspace}/werewolf/CONVERSATION_{state.session_id}.md
 
-请初始化游戏文件，然后等待\"开始\"指令。"""
+\"\""""
 
 
 def ensure_human_workspace(storage_path: Path, human_channel: str = "human") -> Path:
@@ -648,7 +648,7 @@ def ensure_human_workspace(storage_path: Path, human_channel: str = "human") -> 
     human_game_md = human_workspace / "GAME.md"
     if not human_game_md.exists():
         human_game_md.write_text(
-            "# 真实玩家游戏文件\n\n请编辑此文件来设置你的角色和状态。\n", encoding="utf-8"
+            "
         )
     return human_game_md
 
@@ -797,14 +797,14 @@ async def start_current_game(state: GameState) -> None:
     """Send the standard start command for the current session."""
     await stop_router_task(state)
     cancel_auto_start_task(state)
-    await begin_game_loop(state, "开始", reset_game_flags=True)
+    await begin_game_loop(state, "", reset_game_flags=True)
 
 
 async def continue_current_game(state: GameState) -> None:
     """Continue the current paused game."""
     await stop_router_task(state)
     cancel_auto_start_task(state)
-    await begin_game_loop(state, "继续本局游戏")
+    await begin_game_loop(state, "")
 
 
 def schedule_next_game(state: GameState, delay_seconds: float = 1.5):
@@ -990,10 +990,10 @@ async def broadcast_to_players(
 
     # Get sender prefix
     if sender_id == "god":
-        sender_prefix = "god："
+        sender_prefix = "god"
     else:
         sender_seat = player_seat_map.get(sender_id, sender_id)
-        sender_prefix = f"{sender_seat}号："
+        sender_prefix = f"{sender_seat}"
 
     # Check if human player is mentioned
     if state.has_human_player and state.human_player_channel in mentioned_players:
@@ -1117,10 +1117,10 @@ async def broadcast_message_to_players(
 
     # Get sender's seat number
     if sender_id == "god":
-        sender_prefix = "god："
+        sender_prefix = "god"
     else:
         sender_seat = player_seat_map.get(sender_id, sender_id)
-        sender_prefix = f"{sender_seat}号："
+        sender_prefix = f"{sender_seat}"
 
     # Collect all player channels except excluded
     tasks = []
@@ -1150,7 +1150,7 @@ async def broadcast_message_to_players(
 def build_message_for_god(player_replies: List[Dict[str, Any]], all_channels: List[str]) -> str:
     """Build a message for god from player replies."""
     if not player_replies:
-        return "没有玩家回复"
+        return ""
 
     # Build seat number map first
     player_seat_map = {}
@@ -1166,10 +1166,10 @@ def build_message_for_god(player_replies: List[Dict[str, Any]], all_channels: Li
         content = reply.get("response", {}).get("message", "")
         channel_id = reply["channel_id"]
         if channel_id == "god":
-            parts.append(f"god：{content}")
+            parts.append(f"god{content}")
         else:
             seat_num = player_seat_map.get(channel_id, channel_id)
-            parts.append(f"{seat_num}号：{content}")
+            parts.append(f"{seat_num}{content}")
 
     return "\n".join(parts)
 
@@ -1182,7 +1182,7 @@ def build_message_for_god(player_replies: List[Dict[str, Any]], all_channels: Li
 async def message_router_loop(
     state: GameState,
     initial_channel: str = "god",
-    initial_message: str = "开始",
+    initial_message: str = "",
     is_admin_initiated: bool = True,
 ):
     """
@@ -1384,7 +1384,7 @@ async def message_router_loop(
 
                 state.god_no_mention_retry_count += 1
                 current_channel = "god"
-                current_message = "你上个回复没有@任何玩家，检查下如果游戏结束，更新GAME_RECORD.md信息后，再回复结束信息；如果游戏没结束，继续@一个玩家进行"
+                current_message = "@GAME_RECORD.md@"
                 current_sender_id = "admin_fallback_no_mention"
                 logger.warning(
                     f"God reply missing valid player mention while game not ended; sending admin fallback retry #{state.god_no_mention_retry_count}"
@@ -1393,11 +1393,10 @@ async def message_router_loop(
                 continue
 
             if not mentions:
-                # 如果没有 @ 提及，可能是游戏初始化完成，等待继续
                 if waiting_like_reply:
                     logger.info("Game initialized, waiting for start command...")
                     state.god_no_mention_retry_count = 0
-                    break  # 退出循环，等待下次调用
+                    break
                 else:
                     logger.info("No mentions in response, waiting for next command")
                     break
@@ -1636,7 +1635,7 @@ def create_fastapi_app(state: GameState) -> FastAPI:
         human_game_md = state.storage_path / "bot" / "workspace" / "human" / "GAME.md"
         if not human_game_md.exists():
             return JSONResponse(
-                content={"content": "# 真实玩家游戏文件\n\n请编辑此文件来设置你的角色和状态。\n"}
+                content={"content": "
             )
 
         return JSONResponse(content={"content": human_game_md.read_text(encoding="utf-8")})
@@ -1983,9 +1982,9 @@ def create_fastapi_app(state: GameState) -> FastAPI:
                     try:
                         data = json.loads(line)
                         if data.get("_type") == "metadata":
-                            formatted_lines.append("# 会话元数据\n")
-                            formatted_lines.append(f"- 创建时间: {data.get('created_at', '')}")
-                            formatted_lines.append(f"- 更新时间: {data.get('updated_at', '')}")
+                            formatted_lines.append("
+                            formatted_lines.append(f"- : {data.get('created_at', '')}")
+                            formatted_lines.append(f"- : {data.get('updated_at', '')}")
                             formatted_lines.append("")
                         else:
                             role = data.get("role", "")
@@ -2008,7 +2007,7 @@ def create_fastapi_app(state: GameState) -> FastAPI:
                             if token_usage:
                                 formatted_lines.append("")
                                 formatted_lines.append(
-                                    f"*Token使用: prompt={token_usage.get('prompt_tokens', 0)}, completion={token_usage.get('completion_tokens', 0)}, total={token_usage.get('total_tokens', 0)}*"
+                                    f"*Token: prompt={token_usage.get('prompt_tokens', 0)}, completion={token_usage.get('completion_tokens', 0)}, total={token_usage.get('total_tokens', 0)}*"
                                 )
 
                             formatted_lines.append("")

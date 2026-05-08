@@ -19,7 +19,7 @@ class OAuthConfig(BaseModel):
     OAuth is layered on top of `AuthMode.API_KEY`: when enabled, the existing
     `Authorization: Bearer <token>` path is augmented with a prefix
     discriminator (``ovat_``) that resolves OAuth-issued tokens via SQLite
-    lookup to the same `ResolvedIdentity` shape. Disabled by default — turning
+    lookup to the same `ResolvedIdentity` shape. Disabled by default  turning
     it on registers `/oauth/*` routes and the well-known metadata endpoints.
     """
 

@@ -1,15 +1,15 @@
 """
-Memory V2 全面端到端测试套件
-覆盖所有记忆文件类型：
-- preferences (偏好设置) - User scope
-- entities (实体信息) - User scope
-- events (事件记录) - User scope
-- profile (用户画像) - User scope, 单文件
-- skills (技能) - Agent scope
-- tools (工具) - Agent scope
+Memory V2 
 
-测试方式：通过 OpenClaw agent 进行对话，然后通过 OV API commit session 触发记忆提取。
-OpenClaw Gateway 会自动分配 OV session ID，需要通过对比 sessions 列表来定位。
+- preferences () - User scope
+- entities () - User scope
+- events () - User scope
+- profile () - User scope, 
+- skills () - Agent scope
+- tools () - Agent scope
+
+ OpenClaw agent  OV API commit session 
+OpenClaw Gateway  OV session ID sessions 
 """
 
 import json
@@ -52,7 +52,7 @@ def _get_api_headers() -> Dict[str, str]:
 
 
 def get_viking_data_dir() -> Path:
-    """动态获取 viking 数据目录路径（user scope memories）"""
+    """ viking user scope memories"""
     if os.environ.get("VIKING_DATA_DIR"):
         return (
             Path(os.environ["VIKING_DATA_DIR"])
@@ -98,7 +98,7 @@ def get_viking_data_dir() -> Path:
 
 
 class OpenVikingAPIClient:
-    """OV API 客户端"""
+    """OV API """
 
     def __init__(self, server_url: str = SERVER_URL, api_key: str = OPENVIKING_API_KEY):
         self.server_url = server_url
@@ -106,7 +106,7 @@ class OpenVikingAPIClient:
         self.headers = _get_api_headers()
 
     def list_session_ids(self) -> Set[str]:
-        """获取当前所有 OV session ID 集合"""
+        """ OV session ID """
         try:
             resp = requests.get(
                 f"{self.server_url}/api/v1/sessions",
@@ -121,7 +121,7 @@ class OpenVikingAPIClient:
             return set()
 
     def find_new_session_id(self, before_ids: Set[str]) -> Optional[str]:
-        """对比前后 session 列表，找到新创建的 session ID"""
+        """ session  session ID"""
         after_ids = self.list_session_ids()
         new_ids = after_ids - before_ids
         if new_ids:
@@ -129,7 +129,7 @@ class OpenVikingAPIClient:
         return None
 
     def find_session_by_id(self, session_id: str) -> Optional[str]:
-        """直接通过 session ID 查找是否存在于 OV 中"""
+        """ session ID  OV """
         try:
             resp = requests.get(
                 f"{self.server_url}/api/v1/sessions/{session_id}",
@@ -145,7 +145,7 @@ class OpenVikingAPIClient:
     def find_session_with_most_messages(
         self, candidate_ids: Optional[Set[str]] = None
     ) -> Optional[str]:
-        """在候选 session 中找到消息数最多的 session"""
+        """ session  session"""
         try:
             resp = requests.get(
                 f"{self.server_url}/api/v1/sessions",
@@ -257,7 +257,7 @@ class OpenVikingAPIClient:
 
 
 class MemoryV2TestSuite:
-    """Memory V2 全面测试套件 - OpenClaw 对话 + OV API commit"""
+    """Memory V2  - OpenClaw  + OV API commit"""
 
     def __init__(self):
         self.test_scenarios = self._create_test_scenarios()
@@ -268,44 +268,44 @@ class MemoryV2TestSuite:
         return [
             {
                 "name": "preferences",
-                "description": "测试偏好设置记忆",
-                "test_message": "我喜欢用Python编程，偏好使用VS Code编辑器，喜欢喝咖啡，特别是美式咖啡",
+                "description": "",
+                "test_message": "PythonVS Code",
                 "memory_type": "preferences",
             },
             {
                 "name": "entities",
-                "description": "测试实体信息记忆",
-                "test_message": "我叫李明，今年28岁，是一名软件工程师，在字节跳动工作，住在北京海淀区",
+                "description": "",
+                "test_message": "28",
                 "memory_type": "entities",
             },
             {
                 "name": "events",
-                "description": "测试事件记录记忆",
-                "test_message": "昨天我参加了公司的技术分享会，主题是微服务架构，会议持续了2小时，有50多人参加",
+                "description": "",
+                "test_message": "250",
                 "memory_type": "events",
             },
             {
                 "name": "profile",
-                "description": "测试用户画像记忆",
-                "test_message": "我是一名技术负责人，有10年开发经验，专注于后端架构设计，喜欢用Python和Go语言",
+                "description": "",
+                "test_message": "10PythonGo",
                 "memory_type": "profile",
             },
             {
                 "name": "skills",
-                "description": "测试技能记忆",
-                "test_message": "我擅长使用Docker进行容器化部署，熟练掌握Kubernetes集群管理，有丰富的CI/CD流水线搭建经验",
+                "description": "",
+                "test_message": "DockerKubernetesCI/CD",
                 "memory_type": "skills",
             },
             {
                 "name": "tools",
-                "description": "测试工具记忆",
-                "test_message": "我经常使用Git进行版本控制，用Jenkins做持续集成，用Prometheus和Grafana监控服务",
+                "description": "",
+                "test_message": "GitJenkinsPrometheusGrafana",
                 "memory_type": "tools",
             },
         ]
 
     def run_openclaw_command(self, message: str, session_id: str) -> Dict[str, Any]:
-        """执行 openclaw agent 命令"""
+        """ openclaw agent """
         _wait_for_session_lock_release(session_id)
 
         cmd = [
@@ -330,7 +330,7 @@ class MemoryV2TestSuite:
             return {"raw_output": result.stdout}
 
     def _snapshot_all_memory_files(self) -> Dict[str, float]:
-        """记录所有记忆目录的文件快照（路径 → mtime）"""
+        """  mtime"""
         files: Dict[str, float] = {}
 
         # user scope: preferences, entities, events, profile
@@ -348,7 +348,7 @@ class MemoryV2TestSuite:
     def check_memory_files(
         self, memory_type: str, before_files: Dict[str, float]
     ) -> Dict[str, Any]:
-        """检查 commit 后是否有新增或修改的记忆文件（全目录扫描）"""
+        """ commit """
         result = {
             "memory_type": memory_type,
             "found": False,
@@ -369,7 +369,7 @@ class MemoryV2TestSuite:
             result["found"] = True
             return result
 
-        print(f"  ⚠ {memory_type} 目录无直接变化，扫描全目录...")
+        print(f"   {memory_type} ...")
         after_files = self._snapshot_all_memory_files()
 
         for file_str, new_mtime in after_files.items():
@@ -377,23 +377,23 @@ class MemoryV2TestSuite:
                 result["found"] = True
                 result["new_files"].append(file_str)
                 rel_path = self._relative_display(file_str)
-                print(f"  ✓ 其他目录新增文件: {rel_path}")
+                print(f"   : {rel_path}")
             else:
                 old_mtime = before_files[file_str]
                 if new_mtime > old_mtime:
                     result["found"] = True
                     result["modified_files"].append(file_str)
                     rel_path = self._relative_display(file_str)
-                    print(f"  ✓ 其他目录文件已更新: {rel_path}")
+                    print(f"   : {rel_path}")
 
         if not result["found"]:
-            print("  ✗ 全目录扫描均无新增或修改的记忆文件")
+            print("   ")
         return result
 
     def _check_memory_files_remote(
         self, memory_type: str, before_files: Dict[str, float]
     ) -> Dict[str, Any]:
-        """远端模式：通过 OV API 验证记忆是否写入成功"""
+        """ OV API """
         result = {
             "memory_type": memory_type,
             "found": False,
@@ -402,7 +402,7 @@ class MemoryV2TestSuite:
             "all_files": [],
         }
 
-        print("  [远端模式] 通过 OV API 验证记忆...")
+        print("  []  OV API ...")
 
         before_uris = set(before_files.get("_remote_uris", []))
         before_count = before_files.get("_remote_category_count", 0)
@@ -416,22 +416,22 @@ class MemoryV2TestSuite:
         after_count = by_category.get(memory_type, 0)
         count_diff = after_count - before_count
         print(
-            f"  /api/v1/stats/memories → {memory_type}: {before_count} → {after_count} (增量: {count_diff})"
+            f"  /api/v1/stats/memories  {memory_type}: {before_count}  {after_count} (: {count_diff})"
         )
         print(
-            f"  /api/v1/fs/ls → {memory_type}: 文件 {len(before_uris)} → {len(after_uris)} (新增: {len(new_uris)})"
+            f"  /api/v1/fs/ls  {memory_type}:  {len(before_uris)}  {len(after_uris)} (: {len(new_uris)})"
         )
 
         if new_uris:
             result["found"] = True
             result["new_files"] = list(new_uris)
-            print(f"  ✓ {memory_type} 目录新增 {len(new_uris)} 个文件")
+            print(f"   {memory_type}  {len(new_uris)} ")
             for uri in list(new_uris)[:3]:
                 print(f"    + {uri}")
 
         if count_diff > 0:
             result["found"] = True
-            print(f"  ✓ {memory_type} 类别计数增加 {count_diff} 条")
+            print(f"   {memory_type}  {count_diff} ")
 
         if not result["found"]:
             scenario = next(
@@ -443,7 +443,7 @@ class MemoryV2TestSuite:
                 if memories:
                     result["found"] = True
                     result["new_files"] = [m.get("uri", "") for m in memories]
-                    print(f"  ✓ 通过 search/find 找到 {len(memories)} 条相关记忆")
+                    print(f"    search/find  {len(memories)} ")
                     for m in memories[:3]:
                         uri = m.get("uri", "")
                         score = m.get("score", 0)
@@ -451,11 +451,11 @@ class MemoryV2TestSuite:
                         print(f"    - {uri} (score={score:.3f}) {abstract}...")
 
         if not result["found"]:
-            print(f"  ✗ 远端验证失败：{memory_type} 无新增记忆 (计数无变化且无新文件)")
+            print(f"   {memory_type}  ()")
         return result
 
     def _relative_display(self, file_str: str) -> str:
-        """生成相对路径用于显示"""
+        """"""
         try:
             base = self.viking_data_dir.parent.parent.parent
             return str(Path(file_str).relative_to(base))
@@ -465,7 +465,7 @@ class MemoryV2TestSuite:
     def _check_target_type(
         self, memory_type: str, before_files: Dict[str, float]
     ) -> Dict[str, Any]:
-        """检查目标 memory_type 目录的文件变化"""
+        """ memory_type """
         result: Dict[str, Any] = {
             "found": False,
             "new_files": [],
@@ -481,24 +481,24 @@ class MemoryV2TestSuite:
                 if file_str not in before_files:
                     result["found"] = True
                     result["new_files"].append(file_str)
-                    print(f"  ✓ 新增 profile 文件: {profile_file}")
+                    print(f"    profile : {profile_file}")
                 else:
                     old_mtime = before_files[file_str]
                     new_mtime = profile_file.stat().st_mtime
                     if new_mtime > old_mtime:
                         result["found"] = True
                         result["modified_files"].append(file_str)
-                        print("  ✓ profile 文件已更新 (mtime 变化)")
+                        print("   profile  (mtime )")
                     else:
-                        print(f"  ⚠ profile 文件未变化: {profile_file}")
+                        print(f"   profile : {profile_file}")
             else:
-                print(f"  ✗ profile 文件不存在: {profile_file}")
+                print(f"   profile : {profile_file}")
             return result
 
         if memory_type in ["skills", "tools"]:
             agent_base_dir = self.viking_data_dir.parent.parent.parent / "agent"
             if not agent_base_dir.exists():
-                print(f"  ✗ agent 目录不存在: {agent_base_dir}")
+                print(f"   agent : {agent_base_dir}")
                 return result
 
             search_types = [memory_type]
@@ -519,7 +519,7 @@ class MemoryV2TestSuite:
                         if file_str not in before_files:
                             result["found"] = True
                             result["new_files"].append(file_str)
-                            print(f"  ✓ 新增记忆文件: {md_file.name} (在 {search_type}/ 目录下)")
+                            print(f"   : {md_file.name} ( {search_type}/ )")
                         else:
                             old_mtime = before_files[file_str]
                             new_mtime = md_file.stat().st_mtime
@@ -527,20 +527,20 @@ class MemoryV2TestSuite:
                                 result["found"] = True
                                 result["modified_files"].append(file_str)
                                 print(
-                                    f"  ✓ 记忆文件已更新: {md_file.name} (在 {search_type}/ 目录下)"
+                                    f"   : {md_file.name} ( {search_type}/ )"
                                 )
 
             if not result["found"]:
                 if result["all_files"]:
-                    print(f"  ⚠ {memory_type} 目录有文件但均无变化")
+                    print(f"   {memory_type} ")
                 else:
-                    print(f"  ✗ 未找到 {memory_type} 相关记忆文件")
+                    print(f"    {memory_type} ")
             return result
 
         # user scope: preferences, entities, events
         memory_dir = self.viking_data_dir / memory_type
         if not memory_dir.exists():
-            print(f"  ✗ 记忆目录不存在: {memory_dir}")
+            print(f"   : {memory_dir}")
             return result
 
         for md_file in sorted(memory_dir.rglob("*.md")):
@@ -550,7 +550,7 @@ class MemoryV2TestSuite:
                 result["found"] = True
                 result["new_files"].append(file_str)
                 rel = md_file.relative_to(memory_dir)
-                print(f"  ✓ 新增记忆文件: {rel}")
+                print(f"   : {rel}")
             else:
                 old_mtime = before_files[file_str]
                 new_mtime = md_file.stat().st_mtime
@@ -558,19 +558,19 @@ class MemoryV2TestSuite:
                     result["found"] = True
                     result["modified_files"].append(file_str)
                     rel = md_file.relative_to(memory_dir)
-                    print(f"  ✓ 记忆文件已更新: {rel}")
+                    print(f"   : {rel}")
 
         if not result["found"]:
             if result["all_files"]:
-                print(f"  ⚠ {memory_type} 目录有文件但均无变化")
+                print(f"   {memory_type} ")
             else:
-                print(f"  ✗ 未找到 {memory_type} 记忆文件")
+                print(f"    {memory_type} ")
         return result
 
     def test_single_scenario(self, scenario: Dict[str, Any]) -> Tuple[bool, Dict[str, Any]]:
-        """测试单个场景：OpenClaw 对话 → OV API commit → 轮询任务 → 检查记忆文件"""
+        """OpenClaw   OV API commit    """
         print(f"\n{'=' * 60}")
-        print(f"测试场景: {scenario['name']} - {scenario['description']}")
+        print(f": {scenario['name']} - {scenario['description']}")
         print(f"{'=' * 60}")
 
         result = {
@@ -581,13 +581,11 @@ class MemoryV2TestSuite:
         }
 
         try:
-            # 每个场景使用独立的 session ID，确保 OpenClaw 创建新的 OV session
             scenario_session_id = SessionIdManager.generate_session_id(
                 prefix=f"memv2_{scenario['name']}"
             )
 
-            # 步骤 1: 记录当前 OV sessions 快照和全目录记忆文件快照
-            print("\n[步骤 1/5] 记录快照")
+            print("\n[ 1/5] ")
             before_session_ids = self.api.list_session_ids()
             if _is_remote_mode():
                 before_stats = self.api.get_memory_stats()
@@ -597,36 +595,34 @@ class MemoryV2TestSuite:
                     "_remote_uris": before_uris,
                     "_remote_category_count": before_count,
                 }
-                print(f"  当前 session 数量: {len(before_session_ids)}")
-                print(f"  [远端模式] 记忆统计: {before_stats.get('by_category', {})}")
+                print(f"   session : {len(before_session_ids)}")
+                print(f"  [] : {before_stats.get('by_category', {})}")
                 print(
-                    f"  [远端模式] {scenario['memory_type']} 文件数: {len(before_uris)}, 计数: {before_count}"
+                    f"  [] {scenario['memory_type']} : {len(before_uris)}, : {before_count}"
                 )
             else:
                 before_memory_files = self._snapshot_all_memory_files()
-                print(f"  当前 session 数量: {len(before_session_ids)}")
-                print(f"  当前全目录记忆文件数量: {len(before_memory_files)}")
-            print(f"  场景 session ID: {scenario_session_id}")
+                print(f"   session : {len(before_session_ids)}")
+                print(f"  : {len(before_memory_files)}")
+            print(f"   session ID: {scenario_session_id}")
             result["steps"]["snapshot"] = "success"
 
-            # 步骤 2: 通过 OpenClaw 发送消息
-            print("\n[步骤 2/5] 通过 OpenClaw 发送消息")
-            print(f"  消息: {scenario['test_message'][:50]}...")
+            print("\n[ 2/5]  OpenClaw ")
+            print(f"  : {scenario['test_message'][:50]}...")
             self.run_openclaw_command(scenario["test_message"], scenario_session_id)
-            print("✓ OpenClaw 对话完成")
+            print(" OpenClaw ")
             result["steps"]["openclaw_chat"] = "success"
             time.sleep(8)
 
-            # 步骤 3: 找到 OV session 并 commit
-            print("\n[步骤 3/5] 查找 OV session 并 commit")
+            print("\n[ 3/5]  OV session  commit")
             ov_session_id = self.api.find_new_session_id(before_session_ids)
             if not ov_session_id:
-                print("  ⚠ 未找到新 session，等待 OV auto-capture 创建 session...")
+                print("    session OV auto-capture  session...")
                 for retry in range(3):
                     time.sleep(5)
                     ov_session_id = self.api.find_new_session_id(before_session_ids)
                     if ov_session_id:
-                        print(f"  ✓ 第 {retry + 1} 次重试找到新 session")
+                        print(f"    {retry + 1}  session")
                         break
                 all_session_ids = self.api.list_session_ids()
                 committed_any = False
@@ -637,18 +633,18 @@ class MemoryV2TestSuite:
                         commit_result = commit_data.get("result") or {}
                         task_id = commit_result.get("task_id")
                         if task_id:
-                            print(f"  ✓ Commit session {sid[:8]}... 成功 (task_id: {task_id})")
+                            print(f"   Commit session {sid[:8]}...  (task_id: {task_id})")
                             ov_session_id = sid
                             committed_any = True
                             break
                     except Exception:
                         continue
                 if not committed_any:
-                    print("  ⚠ 所有 session commit 均无 task_id，跳过 commit，直接检查记忆文件")
+                    print("    session commit  task_id commit")
                     result["steps"]["commit"] = "skipped"
                     result["ov_session_id"] = None
-                    print("\n[步骤 4/5] 跳过 (无有效 commit)")
-                    print("\n[步骤 5/5] 验证记忆文件变化")
+                    print("\n[ 4/5]  ( commit)")
+                    print("\n[ 5/5] ")
                     memory_files_result = self.check_memory_files(
                         scenario["memory_type"], before_memory_files
                     )
@@ -660,7 +656,7 @@ class MemoryV2TestSuite:
                     else:
                         result["steps"]["memory_files"] = "failed"
                         result["status"] = "failed"
-                        result["error"] = f"{scenario['memory_type']}: 无有效 commit 且无新增记忆"
+                        result["error"] = f"{scenario['memory_type']}:  commit "
                         return False, result
 
             print(f"  OV session ID: {ov_session_id}")
@@ -670,11 +666,11 @@ class MemoryV2TestSuite:
             task_id = commit_result.get("task_id")
 
             if commit_resp.get("status_code") == 404:
-                print("  ⚠ OV session 不存在 (404)，跳过 commit，直接检查记忆文件")
+                print("   OV session  (404) commit")
                 result["steps"]["commit"] = "skipped_404"
                 result["ov_session_id"] = None
-                print("\n[步骤 4/5] 跳过 (session 不存在)")
-                print("\n[步骤 5/5] 验证记忆文件变化")
+                print("\n[ 4/5]  (session )")
+                print("\n[ 5/5] ")
                 memory_files_result = self.check_memory_files(
                     scenario["memory_type"], before_memory_files
                 )
@@ -686,14 +682,14 @@ class MemoryV2TestSuite:
                 else:
                     result["steps"]["memory_files"] = "failed"
                     result["status"] = "failed"
-                    result["error"] = f"{scenario['memory_type']}: OV session 404 且无新增记忆"
+                    result["error"] = f"{scenario['memory_type']}: OV session 404 "
                     return False, result
 
             if not task_id and commit_result.get("status") == "accepted":
-                print("  ⚠ Commit 返回 accepted 但无 task_id，补充对话后重试...")
+                print("   Commit  accepted  task_id...")
                 follow_ups = [
-                    "请详细总结一下我刚才告诉你的所有信息，逐条列出。",
-                    "你能复述一下我的个人情况吗？越详细越好。",
+                    "",
+                    "",
                 ]
                 for follow_up in follow_ups:
                     try:
@@ -707,17 +703,17 @@ class MemoryV2TestSuite:
                 task_id = commit_result.get("task_id")
 
             if commit_resp.get("status_code") == 200 and task_id:
-                print(f"✓ Commit 成功 (task_id: {task_id})")
+                print(f" Commit  (task_id: {task_id})")
                 result["steps"]["commit"] = "success"
                 result["ov_session_id"] = ov_session_id
                 result["task_id"] = task_id
             elif commit_resp.get("status_code") == 200 and not task_id:
-                print("  ⚠ Commit 返回 task_id=None，跳过记忆提取步骤")
+                print("   Commit  task_id=None")
                 result["steps"]["commit"] = "accepted_no_task"
                 result["ov_session_id"] = ov_session_id
                 result["steps"]["memory_extraction"] = "skipped"
-                print("\n[步骤 4/5] 跳过 (无 task_id)")
-                print("\n[步骤 5/5] 验证记忆文件变化")
+                print("\n[ 4/5]  ( task_id)")
+                print("\n[ 5/5] ")
                 memory_files_result = self.check_memory_files(
                     scenario["memory_type"], before_memory_files
                 )
@@ -729,27 +725,26 @@ class MemoryV2TestSuite:
                 else:
                     result["steps"]["memory_files"] = "failed"
                     result["status"] = "failed"
-                    result["error"] = f"{scenario['memory_type']}: Commit 无 task_id 且无新增记忆"
+                    result["error"] = f"{scenario['memory_type']}: Commit  task_id "
                     return False, result
             else:
-                print(f"✗ Commit 失败: {commit_resp}")
+                print(f" Commit : {commit_resp}")
                 result["steps"]["commit"] = "failed"
                 result["status"] = "failed"
-                result["error"] = f"Commit 失败: {commit_resp}"
+                result["error"] = f"Commit : {commit_resp}"
                 return False, result
 
-            # 步骤 4: 轮询任务直到完成
-            print(f"\n[步骤 4/5] 等待记忆提取完成 (轮询 task_id: {task_id})")
+            print(f"\n[ 4/5]  ( task_id: {task_id})")
             task_result = self.api.poll_task_until_done(task_id)
             task_status = task_result.get("status", "unknown")
             memories_extracted = task_result.get("result", {}).get("memories_extracted", {})
             token_usage = task_result.get("result", {}).get("token_usage", {})
 
-            print(f"  任务状态: {task_status}")
-            print(f"  提取的记忆: {memories_extracted}")
+            print(f"  : {task_status}")
+            print(f"  : {memories_extracted}")
             if token_usage:
                 llm_tokens = token_usage.get("llm", {}).get("total_tokens", 0)
-                print(f"  LLM token 用量: {llm_tokens}")
+                print(f"  LLM token : {llm_tokens}")
 
             if task_status == "completed":
                 total_extracted = (
@@ -758,23 +753,22 @@ class MemoryV2TestSuite:
                     else 0
                 )
                 if total_extracted > 0:
-                    print(f"✓ 记忆提取成功，共提取 {total_extracted} 条记忆")
+                    print(f"  {total_extracted} ")
                     result["steps"]["memory_extraction"] = "success"
                 else:
-                    print("⚠ 记忆提取完成但结果为空 (VLM 可能返回了无效 JSON)")
+                    print("  (VLM  JSON)")
                     result["steps"]["memory_extraction"] = "empty"
             elif task_status == "failed":
                 error_msg = task_result.get("error", "unknown error")
-                print(f"✗ 记忆提取失败: {error_msg}")
+                print(f" : {error_msg}")
                 result["steps"]["memory_extraction"] = "failed"
             else:
-                print("✗ 记忆提取超时")
+                print(" ")
                 result["steps"]["memory_extraction"] = "timeout"
 
             result["task_result"] = task_result
 
-            # 步骤 5: 验证记忆文件变化（硬性断言）
-            print("\n[步骤 5/5] 验证记忆文件变化")
+            print("\n[ 5/5] ")
             memory_files_result = self.check_memory_files(
                 scenario["memory_type"], before_memory_files
             )
@@ -783,13 +777,12 @@ class MemoryV2TestSuite:
             if memory_files_result["found"]:
                 new_count = len(memory_files_result["new_files"])
                 mod_count = len(memory_files_result["modified_files"])
-                print(f"✓ 记忆文件有变化，新增 {new_count} 个，更新 {mod_count} 个")
+                print(f"  {new_count}  {mod_count} ")
                 result["steps"]["memory_files"] = "success"
             else:
-                print("✗ 记忆文件验证失败（全目录无新增或修改的文件）")
+                print(" ")
                 result["steps"]["memory_files"] = "failed"
 
-            # 综合判断：记忆提取成功 + 文件有变化 = 通过
             extraction_ok = result["steps"].get("memory_extraction") == "success"
             files_ok = result["steps"].get("memory_files") == "success"
 
@@ -799,29 +792,29 @@ class MemoryV2TestSuite:
             else:
                 reasons = []
                 if not extraction_ok:
-                    reasons.append("记忆提取失败或为空")
+                    reasons.append("")
                 if not files_ok:
-                    reasons.append("无新增或修改的记忆文件")
+                    reasons.append("")
                 result["status"] = "failed"
                 result["error"] = f"{scenario['memory_type']}: {', '.join(reasons)}"
                 return False, result
 
         except Exception as e:
-            print(f"\n✗ 场景测试执行失败: {e}")
+            print(f"\n : {e}")
             result["status"] = "error"
             result["error"] = str(e)
             return False, result
 
     def run_full_test_suite(self) -> Dict[str, Any]:
-        """运行完整的测试套件"""
+        """"""
         print("\n" + "=" * 60)
-        print("Memory V2 全面端到端测试套件")
-        print("  对话方式: OpenClaw agent")
-        print("  Commit 方式: OV API")
+        print("Memory V2 ")
+        print("  : OpenClaw agent")
+        print("  Commit : OV API")
         print("=" * 60)
-        print(f"\n测试场景数量: {len(self.test_scenarios)}")
-        print(f"记忆类型覆盖: {', '.join([s['memory_type'] for s in self.test_scenarios])}")
-        print(f"数据目录: {self.viking_data_dir}")
+        print(f"\n: {len(self.test_scenarios)}")
+        print(f": {', '.join([s['memory_type'] for s in self.test_scenarios])}")
+        print(f": {self.viking_data_dir}")
         print(f"OV Server: {SERVER_URL}")
 
         results = {
@@ -842,20 +835,20 @@ class MemoryV2TestSuite:
                 results["summary"]["error"] += 1
 
         print("\n" + "=" * 60)
-        print("测试总结")
+        print("")
         print("=" * 60)
-        print(f"总场景数: {results['total_scenarios']}")
-        print(f"通过: {results['summary']['passed']}")
-        print(f"失败: {results['summary']['failed']}")
-        print(f"错误: {results['summary']['error']}")
+        print(f": {results['total_scenarios']}")
+        print(f": {results['summary']['passed']}")
+        print(f": {results['summary']['failed']}")
+        print(f": {results['summary']['error']}")
 
         pass_rate = results["summary"]["passed"] / results["total_scenarios"]
-        print(f"\n通过率: {pass_rate * 100:.1f}%")
+        print(f"\n: {pass_rate * 100:.1f}%")
 
         if pass_rate >= 0.7:
-            print("\n✓ Memory V2 测试套件通过！")
+            print("\n Memory V2 ")
         else:
-            print("\n✗ Memory V2 测试套件未通过")
+            print("\n Memory V2 ")
 
         return results
 
@@ -863,38 +856,38 @@ class MemoryV2TestSuite:
 SCENARIO_MAP = {
     "preferences": {
         "name": "preferences",
-        "description": "测试偏好设置记忆",
-        "test_message": "我喜欢用Python编程，偏好使用VS Code编辑器，喜欢喝咖啡，特别是美式咖啡",
+        "description": "",
+        "test_message": "PythonVS Code",
         "memory_type": "preferences",
     },
     "entities": {
         "name": "entities",
-        "description": "测试实体信息记忆",
-        "test_message": "我叫李明，今年28岁，是一名软件工程师，在字节跳动工作，住在北京海淀区",
+        "description": "",
+        "test_message": "28",
         "memory_type": "entities",
     },
     "events": {
         "name": "events",
-        "description": "测试事件记录记忆",
-        "test_message": "昨天我参加了公司的技术分享会，主题是微服务架构，会议持续了2小时，有50多人参加",
+        "description": "",
+        "test_message": "250",
         "memory_type": "events",
     },
     "profile": {
         "name": "profile",
-        "description": "测试用户画像记忆",
-        "test_message": "我是一名技术负责人，有10年开发经验，专注于后端架构设计，喜欢用Python和Go语言",
+        "description": "",
+        "test_message": "10PythonGo",
         "memory_type": "profile",
     },
     "skills": {
         "name": "skills",
-        "description": "测试技能记忆",
-        "test_message": "我擅长使用Docker进行容器化部署，熟练掌握Kubernetes集群管理，有丰富的CI/CD流水线搭建经验",
+        "description": "",
+        "test_message": "DockerKubernetesCI/CD",
         "memory_type": "skills",
     },
     "tools": {
         "name": "tools",
-        "description": "测试工具记忆",
-        "test_message": "我经常使用Git进行版本控制，用Jenkins做持续集成，用Prometheus和Grafana监控服务",
+        "description": "",
+        "test_message": "GitJenkinsPrometheusGrafana",
         "memory_type": "tools",
     },
 }
@@ -904,7 +897,7 @@ def _run_single_memory_test(scenario_key: str):
     tester = MemoryV2TestSuite()
     scenario = SCENARIO_MAP[scenario_key]
     passed, result = tester.test_single_scenario(scenario)
-    assert passed, f"{scenario['name']} 测试失败: {result.get('error', '未知错误')}"
+    assert passed, f"{scenario['name']} : {result.get('error', '')}"
 
 
 def test_memory_v2_preferences():
@@ -932,24 +925,24 @@ def test_memory_v2_tools():
 
 
 if __name__ == "__main__":
-    """直接运行测试"""
+    """"""
     tester = MemoryV2TestSuite()
     results = tester.run_full_test_suite()
 
     print("\n" + "=" * 60)
-    print("详细测试报告")
+    print("")
     print("=" * 60)
 
     for scenario in results["scenarios"]:
-        status_icon = "✓" if scenario["status"] == "passed" else "✗"
+        status_icon = "" if scenario["status"] == "passed" else ""
         print(f"\n{status_icon} {scenario['scenario']}: {scenario['status']}")
         steps = scenario.get("steps", {})
         for step_name, step_status in steps.items():
             step_icon = (
-                "✓" if step_status in ("success",) else "⚠" if step_status == "empty" else "✗"
+                "" if step_status in ("success",) else "" if step_status == "empty" else ""
             )
             print(f"  {step_icon} {step_name}: {step_status}")
         if scenario.get("error"):
-            print(f"  错误: {scenario['error']}")
+            print(f"  : {scenario['error']}")
 
     exit(0 if results["summary"]["passed"] >= results["total_scenarios"] * 0.7 else 1)

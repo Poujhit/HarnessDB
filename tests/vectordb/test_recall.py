@@ -92,7 +92,7 @@ class TestRecall(unittest.TestCase):
         self.assertEqual(
             result.data[0].id, target_idx, "The top result should be the query vector itself"
         )
-        print("✓ Exact match verified")
+        print(" Exact match verified")
 
     def test_l2_recall_topk(self):
         """Test Top-K recall for L2 distance"""
@@ -163,7 +163,7 @@ class TestRecall(unittest.TestCase):
         self.assertEqual(
             result_ids, ground_truth_ids, "Result order should match ground truth for Flat index"
         )
-        print("✓ L2 Recall verified")
+        print(" L2 Recall verified")
 
     def test_ip_recall_topk(self):
         """Test Top-K recall for Inner Product (IP) distance"""
@@ -234,7 +234,7 @@ class TestRecall(unittest.TestCase):
         self.assertEqual(
             result_ids, ground_truth_ids, "Result order should match ground truth for Flat index"
         )
-        print("✓ IP Recall verified")
+        print(" IP Recall verified")
 
     def test_search_limit_zero(self):
         """Test search with limit=0 returns empty result without error"""
@@ -267,7 +267,7 @@ class TestRecall(unittest.TestCase):
         result = collection.search_by_vector("idx_limit_zero", dense_vector=[0.1] * dim, limit=0)
 
         self.assertEqual(len(result.data), 0, "limit=0 should return empty results")
-        print("✓ limit=0 returns empty results")
+        print(" limit=0 returns empty results")
 
     def test_sparse_vector_recall(self):
         """Test sparse vector recall in hybrid index"""
@@ -316,7 +316,7 @@ class TestRecall(unittest.TestCase):
         result_ids = [item.id for item in result.data]
 
         self.assertEqual(result_ids, [0, 1, 2], "Sparse ranking should match dot product order")
-        print("✓ Sparse vector recall verified", result)
+        print(" Sparse vector recall verified", result)
 
     def test_sparse_vector_recall_l2(self):
         """Test sparse vector recall with L2 distance in hybrid index"""
@@ -365,7 +365,7 @@ class TestRecall(unittest.TestCase):
         result_ids = [item.id for item in result.data]
 
         self.assertEqual(result_ids, [0, 1, 2], "Sparse L2 ranking should favor closest match")
-        print("✓ Sparse vector recall (L2) verified", result)
+        print(" Sparse vector recall (L2) verified", result)
 
     def test_hybrid_dense_sparse_mix(self):
         """Test hybrid scoring combines dense and sparse signals"""
@@ -417,7 +417,7 @@ class TestRecall(unittest.TestCase):
             [1, 0, 2],
             "Hybrid ranking should reflect combined dense and sparse scores",
         )
-        print("✓ Hybrid dense+sparse mix verified")
+        print(" Hybrid dense+sparse mix verified")
 
     def test_complex_schema_missing_fields(self):
         """Test adding data with missing optional fields using complex schema"""
@@ -515,7 +515,7 @@ class TestRecall(unittest.TestCase):
         self.assertEqual(res_part.items[0].id, "3")
         print(f"Partial Record Fetch: {res_part.items[0]}")
 
-        print("✓ Missing fields handled correctly")
+        print(" Missing fields handled correctly")
 
     def test_persistence_crud(self):
         """Test CRUD operations persist after collection close and reopen"""
@@ -590,7 +590,7 @@ class TestRecall(unittest.TestCase):
         self.assertEqual(len(search_res.data), 1)
         self.assertEqual(search_res.data[0].id, "1")
 
-        print("✓ Persistence verified")
+        print(" Persistence verified")
 
 
 if __name__ == "__main__":

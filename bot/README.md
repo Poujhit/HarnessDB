@@ -2,7 +2,7 @@
 
 **Vikingbot**, built on the [Nanobot](https://github.com/HKUDS/nanobot) project, is designed to deliver an OpenClaw-like bot integrated with OpenViking.
 
-## ✨ Core Features of OpenViking
+##  Core Features of OpenViking
 
 Vikingbot is deeply integrated with OpenViking, providing powerful knowledge management and memory retrieval capabilities:
 
@@ -12,7 +12,7 @@ Vikingbot is deeply integrated with OpenViking, providing powerful knowledge man
 - **Automatic session memory submission**: Conversation history is automatically saved to OpenViking
 - **Model configuration**: Read from OpenViking configuration (`vlm` section), no need to set provider separately in bot configuration
 
-## 📦 Install
+##  Install
 
 **Option 1: Install from PyPI (Simplest)**
 ```bash
@@ -80,11 +80,11 @@ Multiple features can be combined:
 uv pip install -e ".[bot,bot-langfuse,bot-telegram]"
 ```
 
-## 🚀 Quick Start
+##  Quick Start
 
 > [!TIP]
 > Configure vikingbot through the configuration file `~/.openviking/ov.conf`!
-> Get API keys: [OpenRouter](https://openrouter.ai/keys) (Global) · [Brave Search](https://brave.com/search/api/) (optional, for web search)
+> Get API keys: [OpenRouter](https://openrouter.ai/keys) (Global)  [Brave Search](https://brave.com/search/api/) (optional, for web search)
 
 **1. Initialize configuration**
 
@@ -116,13 +116,13 @@ ov chat --no-format
 
 That's it! You have a working AI assistant in 2 minutes.
 
-Talk to your vikingbot through Telegram, Discord, WhatsApp, Feishu, Mochat, DingTalk, Slack, Email, or QQ — anytime, anywhere.
+Talk to your vikingbot through Telegram, Discord, WhatsApp, Feishu, Mochat, DingTalk, Slack, Email, or QQ  anytime, anywhere.
 
 For detailed configuration, please refer to [CHANNEL.md](bot/docs/CHANNEL.md).
 
-## 🌐 Agent Social Network
+##  Agent Social Network
 
-🐈 vikingbot is capable of linking to the agent social network (agent community). **Just send one message and your vikingbot joins automatically!**
+ vikingbot is capable of linking to the agent social network (agent community). **Just send one message and your vikingbot joins automatically!**
 
 | Platform | How to Join (send this message to your bot) |
 |----------|-------------|
@@ -131,7 +131,7 @@ For detailed configuration, please refer to [CHANNEL.md](bot/docs/CHANNEL.md).
 
 Simply send the command above to your vikingbot (via CLI or any chat channel), and it will handle the rest.
 
-## ⚙️ Configuration
+##  Configuration
 
 Config file: `~/.openviking/ov.conf` (custom path can be set via environment variable `OPENVIKING_CONFIG_FILE`)
 
@@ -315,13 +315,13 @@ Provider configuration is read from OpenViking config (`vlm` section in `ov.conf
 | `dashscope` | LLM (Qwen) | [dashscope.console.aliyun.com](https://dashscope.console.aliyun.com) |
 | `moonshot` | LLM (Moonshot/Kimi) | [platform.moonshot.cn](https://platform.moonshot.cn) |
 | `zhipu` | LLM (Zhipu GLM) | [open.bigmodel.cn](https://open.bigmodel.cn) |
-| `vllm` | LLM (local, any OpenAI-compatible server) | — |
+| `vllm` | LLM (local, any OpenAI-compatible server) |  |
 
 <details>
 <summary><b>Adding a New Provider (Developer Guide)</b></summary>
 
 vikingbot uses a **Provider Registry** (`vikingbot/providers/registry.py`) as the single source of truth.
-Adding a new provider only takes **2 steps** — no if-elif chains to touch.
+Adding a new provider only takes **2 steps**  no if-elif chains to touch.
 
 **Step 1.** Add a `ProviderSpec` entry to `PROVIDERS` in `vikingbot/providers/registry.py`:
 
@@ -331,7 +331,7 @@ ProviderSpec(
     keywords=("myprovider", "mymodel"),  # model-name keywords for auto-matching
     env_key="MYPROVIDER_API_KEY",        # env var for LiteLLM
     display_name="My Provider",          # shown in `vikingbot status`
-    litellm_prefix="myprovider",         # auto-prefix: model → myprovider/model
+    litellm_prefix="myprovider",         # auto-prefix: model  myprovider/model
     skip_prefixes=("myprovider/",),      # don't double-prefix
 )
 ```
@@ -350,7 +350,7 @@ That's it! Environment variables, model prefixing, config matching, and `vikingb
 
 | Field | Description | Example |
 |-------|-------------|---------|
-| `litellm_prefix` | Auto-prefix model names for LiteLLM | `"dashscope"` → `dashscope/qwen-max` |
+| `litellm_prefix` | Auto-prefix model names for LiteLLM | `"dashscope"`  `dashscope/qwen-max` |
 | `skip_prefixes` | Don't prefix if model already starts with these | `("dashscope/", "openrouter/")` |
 | `env_extras` | Additional env vars to set | `(("ZHIPUAI_API_KEY", "{api_key}"),)` |
 | `model_overrides` | Per-model parameter overrides | `(("kimi-k2.5", {"temperature": 1.0}),)` |

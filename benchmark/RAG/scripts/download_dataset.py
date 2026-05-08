@@ -18,7 +18,6 @@ from tqdm import tqdm
 sys.path.append(str(Path(__file__).parent.parent))
 
 DATASET_SOURCES = {
-    # 示例配置：取消注释并根据需要修改
     #
     "Locomo": {
         "source_type": "url",
@@ -187,7 +186,7 @@ def verify_dataset(dataset_name: str, dataset_dir: Path) -> bool:
         print(f"Missing files for {dataset_name}: {missing_files}")
         return False
 
-    print(f"✓ {dataset_name} verified successfully")
+    print(f" {dataset_name} verified successfully")
     return True
 
 
@@ -239,7 +238,7 @@ def download_from_url(
                 downloaded_path.unlink()
                 success = False
                 continue
-            print(f"✓ Checksum verified for {dataset_name}")
+            print(f" Checksum verified for {dataset_name}")
 
         if is_archive_file(downloaded_path):
             extract_subdir = source.get("extract_subdir")
@@ -252,13 +251,13 @@ def download_from_url(
             dataset_dir.mkdir(parents=True, exist_ok=True)
             dest_path = dataset_dir / file_name
             shutil.move(str(downloaded_path), str(dest_path))
-            print(f"✓ Saved single file to {dest_path}")
+            print(f" Saved single file to {dest_path}")
 
     if verify and not verify_dataset(dataset_name, dataset_dir):
         return False
 
     if success:
-        print(f"✓ {dataset_name} downloaded successfully to {dataset_dir}")
+        print(f" {dataset_name} downloaded successfully to {dataset_dir}")
     return success
 
 

@@ -1,55 +1,42 @@
-# 服务端部署
 
-OpenViking 可以作为独立的 HTTP 服务器运行，允许多个客户端通过网络连接。
+OpenViking  HTTP 
 
-## 快速开始
 
 ```bash
-# 使用初始化向导创建或刷新 ~/.openviking/ov.conf
 openviking-server init
 
-# 如果你在向导中选择 OpenAI Codex，init 会帮你处理 Codex 登录/导入
 
-# 启动前校验本地配置、模型访问和鉴权状态
 openviking-server doctor
 
-# 配置文件在默认路径 ~/.openviking/ov.conf 时，直接启动
 openviking-server
 
-# 配置文件在其他位置时，通过 --config 指定
 openviking-server --config /path/to/ov.conf
 
-# 验证服务器是否运行
 curl http://localhost:1933/health
 # {"status": "ok"}
 ```
 
-## 命令行选项
 
-| 选项 | 描述 | 默认值 |
+|  |  |  |
 |------|------|--------|
-| `--config` | 配置文件路径 | `~/.openviking/ov.conf` |
-| `--host` | 绑定的主机地址 | `127.0.0.1` |
-| `--port` | 绑定的端口 | `1933` |
+| `--config` |  | `~/.openviking/ov.conf` |
+| `--host` |  | `127.0.0.1` |
+| `--port` |  | `1933` |
 
-**示例**
+****
 
 ```bash
-# 使用默认配置
 openviking-server
 
-# 使用自定义端口
 openviking-server --port 8000
 
-# 指定配置文件、主机地址和端口
 openviking-server --config /path/to/ov.conf --host 127.0.0.1 --port 8000
 ```
 
-## 配置
 
-服务端从 `ov.conf` 读取所有配置。配置文件各段详情见 [配置指南](01-configuration.md)。
+ `ov.conf`  [](01-configuration.md)
 
-`ov.conf` 中的 `server` 段控制服务端行为：
+`ov.conf`  `server` 
 
 ```json
 {
@@ -67,11 +54,9 @@ openviking-server --config /path/to/ov.conf --host 127.0.0.1 --port 8000
 }
 ```
 
-## 部署模式
 
-### 独立模式（嵌入存储）
 
-服务器管理本地 RAGFS 和 VectorDB。在 `ov.conf` 中配置本地存储路径：
+ RAGFS  VectorDB `ov.conf` 
 
 ```json
 {
@@ -87,13 +72,11 @@ openviking-server --config /path/to/ov.conf --host 127.0.0.1 --port 8000
 openviking-server
 ```
 
-## 使用 Systemd 部署服务（推荐）
 
-对于 Linux 系统，可以使用 Systemd 服务来管理 OpenViking，实现自动重启、开机自启等功能。首先，你应该已经成功安装并配置了 OpenViking 服务器，确保它可以正常运行，再进行服务化部署。
+ Linux  Systemd  OpenViking OpenViking 
 
-### 创建 Systemd 服务文件
 
-创建 `/etc/systemd/system/openviking.service` 文件：
+ `/etc/systemd/system/openviking.service` 
 
 ```ini
 [Unit]
@@ -102,45 +85,33 @@ After=network.target
 
 [Service]
 Type=simple
-# 替换为运行 OpenViking 的用户
 User=your-username
-# 替换为用户组
 Group=your-group
-# 替换为工作目录
 WorkingDirectory=/var/lib/openviking
-# 以下两种启动方式二选一
 ExecStart=/path/to/your/python/bin/openviking-server
 Restart=always
 RestartSec=5
-# 配置文件路径
 Environment="OPENVIKING_CONFIG_FILE=/etc/openviking/ov.conf"
 
 [Install]
 WantedBy=multi-user.target
 ```
 
-### 管理服务
 
-创建好服务文件后，使用以下命令管理 OpenViking 服务：
+ OpenViking 
 
 ```bash
-# 重载 systemd 配置
 sudo systemctl daemon-reload
 
-# 启动服务
 sudo systemctl start openviking.service
 
-# 设置开机自启
 sudo systemctl enable openviking.service
 
-# 查看服务状态
 sudo systemctl status openviking.service
 
-# 查看服务日志
 sudo journalctl -u openviking.service -f
 ```
 
-## 连接客户端
 
 ### Python SDK
 
@@ -156,7 +127,7 @@ client.close()
 
 ### CLI
 
-CLI 从 `ovcli.conf` 读取连接配置。在 `~/.openviking/ovcli.conf` 中配置：
+CLI  `ovcli.conf`  `~/.openviking/ovcli.conf` 
 
 ```json
 {
@@ -165,7 +136,7 @@ CLI 从 `ovcli.conf` 读取连接配置。在 `~/.openviking/ovcli.conf` 中配�
 }
 ```
 
-也可通过 `OPENVIKING_CLI_CONFIG_FILE` 环境变量指定配置文件路径：
+ `OPENVIKING_CLI_CONFIG_FILE` 
 
 ```bash
 export OPENVIKING_CLI_CONFIG_FILE=/path/to/ovcli.conf
@@ -178,11 +149,10 @@ curl http://localhost:1933/api/v1/fs/ls?uri=viking:// \
   -H "X-API-Key: your-key"
 ```
 
-## 云原生部署
 
 ### Docker
 
-OpenViking 提供预构建的 Docker 镜像，发布在 GitHub Container Registry。容器内所有持久化状态（`ov.conf`、`ovcli.conf` 以及工作区数据）都放在 `/app/.openviking` 下，挂载一个目录即可：
+OpenViking  Docker  GitHub Container Registry`ov.conf``ovcli.conf`  `/app/.openviking` 
 
 ```bash
 docker run -d \
@@ -194,12 +164,12 @@ docker run -d \
   ghcr.io/volcengine/openviking:latest
 ```
 
-Docker 镜像默认会同时启动：
-- OpenViking HTTP 服务，端口 `1933`（绑定 `0.0.0.0`）
-- OpenViking Console，端口 `8020`
+Docker 
+- OpenViking HTTP  `1933` `0.0.0.0`
+- OpenViking Console `8020`
 - `vikingbot` gateway
 
-由于容器内服务绑定 `0.0.0.0`（Docker 端口映射所必需），你**必须**在 `ov.conf` 中设置 `root_api_key`：
+ `0.0.0.0`Docker **** `ov.conf`  `root_api_key`
 
 ```json
 {
@@ -209,17 +179,16 @@ Docker 镜像默认会同时启动：
 }
 ```
 
-未设置时服务将拒绝启动。如需自定义绑定地址，可通过环境变量 `OPENVIKING_SERVER_HOST` 覆盖。
+ `OPENVIKING_SERVER_HOST` 
 
-升级容器的方式
+
 ```bash
 docker stop openviking
 docker pull ghcr.io/volcengine/openviking:latest
 docker rm -f openviking
-# 然后重新 docker run ...
 ```
 
-如果你希望本次容器启动时关闭 `vikingbot`，可以使用下面任一方式：
+ `vikingbot`
 
 ```bash
 docker run -d \
@@ -243,11 +212,10 @@ docker run -d \
   ghcr.io/volcengine/openviking:latest
 ```
 
-#### 无法使用 `docker -v` 时
 
-部分托管平台（如 Railway、Fly.io、Heroku 这类 PaaS）不支持把宿主机目录绑定挂载进容器。这种环境下，如果容器启动时找不到 `ov.conf`，entrypoint 不会崩溃 —— 它会打印一段修复指引并阻塞等待文件出现。你可以选用以下两种方式之一：
+ RailwayFly.ioHeroku  PaaS `ov.conf`entrypoint   
 
-**方案 A：通过 `OPENVIKING_CONF_CONTENT` 注入完整配置内容。** entrypoint 会在启动 server 前把这个环境变量的值写入到 `OPENVIKING_CONFIG_FILE`（默认 `/app/.openviking/ov.conf`）：
+** A `OPENVIKING_CONF_CONTENT` ** entrypoint  server  `OPENVIKING_CONFIG_FILE` `/app/.openviking/ov.conf`
 
 ```bash
 docker run -d \
@@ -259,33 +227,33 @@ docker run -d \
   ghcr.io/volcengine/openviking:latest
 ```
 
-**方案 B：容器起来之后再 `docker exec` 进去用向导配置。** 容器在等待 `ov.conf` 期间是存活的，`exec` 进去运行 setup wizard，它会按 `OPENVIKING_CONFIG_FILE` 写到 server 正在监听的位置：
+** B `docker exec` **  `ov.conf` `exec`  setup wizard `OPENVIKING_CONFIG_FILE`  server 
 
 ```bash
 docker exec -it openviking openviking-server init
 ```
 
-`ov.conf` 出现后，entrypoint 会自动恢复并启动 server 与 console。
+`ov.conf` entrypoint  server  console
 
-也可以使用 Docker Compose，项目根目录提供了 `docker-compose.yml`：
+ Docker Compose `docker-compose.yml`
 
 ```bash
 docker compose up -d
 ```
 
-启动后可以访问：
-- 聚合入口：`http://localhost:1934`（Caddy 合并 API + Console）
-- API 服务（直连）：`http://localhost:1933`
-- Console 界面（直连）：`http://localhost:8020`
 
-如需公网 HTTPS 访问，请参考 [公网访问指南](12-public-access.md)。
+- `http:
+- API `http://localhost:1933`
+- Console `http://localhost:8020`
 
-如需自行构建镜像，请显式传入 OpenViking 版本：
+ HTTPS  [](12-public-access.md)
+
+ OpenViking 
 `docker build --build-arg OPENVIKING_VERSION=0.3.12 -t openviking:latest .`
 
 ### Kubernetes + Helm
 
-项目提供了 Helm chart，位于 `examples/k8s-helm/`：
+ Helm chart `examples/k8s-helm/`
 
 ```bash
 helm install openviking ./examples/k8s-helm \
@@ -293,30 +261,26 @@ helm install openviking ./examples/k8s-helm \
   --set openviking.config.vlm.api_key="YOUR_API_KEY"
 ```
 
-详细的云上部署指南（包括火山引擎 TOS + VikingDB + 方舟配置）请参考 [云上部署指南](../../../examples/cloud/GUIDE.md)。
+ TOS + VikingDB +  [](../../../examples/cloud/GUIDE.md)
 
-## 健康检查
 
-| 端点 | 认证 | 用途 |
+|  |  |  |
 |------|------|------|
-| `GET /health` | 否 | 存活探针 — 立即返回 `{"status": "ok"}` |
-| `GET /ready` | 否 | 就绪探针 — 检查 AGFS、VectorDB、APIKeyManager |
+| `GET /health` |  |    `{"status": "ok"}` |
+| `GET /ready` |  |    AGFSVectorDBAPIKeyManager |
 
 ```bash
-# 存活探针
 curl http://localhost:1933/health
 
-# 就绪探针
 curl http://localhost:1933/ready
 # {"status": "ready", "checks": {"agfs": "ok", "vectordb": "ok", "api_key_manager": "ok"}}
 ```
 
-在 Kubernetes 中，使用 `/health` 作为存活探针，`/ready` 作为就绪探针。
+ Kubernetes  `/health` `/ready` 
 
-## 相关文档
 
-- [公网访问与反向代理](12-public-access.md) - HTTPS、Caddy、nginx
-- [认证](04-authentication.md) - API Key 设置
-- [OAuth 接入指南](11-oauth.md) - 面向 MCP 客户端的 OAuth 2.1
-- [可观测性与排障](05-observability.md) - 健康检查、追踪与排障
-- [API 概览](../api/01-overview.md) - 完整 API 参考
+- [](12-public-access.md) - HTTPSCaddynginx
+- [](04-authentication.md) - API Key 
+- [OAuth ](11-oauth.md) -  MCP  OAuth 2.1
+- [](05-observability.md) - 
+- [API ](../api/01-overview.md) -  API 

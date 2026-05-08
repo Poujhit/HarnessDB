@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
-"""LockManager — global singleton managing lock lifecycle and redo recovery."""
+"""LockManager  global singleton managing lock lifecycle and redo recovery."""
 
 import asyncio
 import json
@@ -111,29 +111,28 @@ class LockManager:
         timeout: Optional[float] = None,
     ) -> bool:
         """
-        一次性对多个路径进行子树加锁，使用有序加锁法防止死锁
+        
 
-        核心思想：
-        1. 对路径按照固定的顺序进行排序，确保所有进程获取锁的顺序一致
-        2. 防止循环等待条件，从而避免死锁
+        
+        1. 
+        2. 
 
-        排序规则：
-        1. 路径长度升序
-        2. 长度相同的路径按照字典序升序
+        
+        1. 
+        2. 
 
         Args:
-            handle: 锁句柄
-            paths: 需要加锁的路径列表
-            timeout: 超时时间，None表示无限等待
+            handle: 
+            paths: 
+            timeout: None
 
         Returns:
-            是否成功获取所有锁
+            
         """
         if not paths:
             self._mark_handle_active(handle)
             return True
 
-        # 对路径进行排序，确保加锁顺序一致
         sorted_paths = sorted(paths, key=lambda x: (len(x), x))
         acquired = []
 
@@ -145,7 +144,6 @@ class LockManager:
                     timeout=timeout,
                 )
                 if not success:
-                    # 释放已获得的锁
                     for p in acquired:
                         await self._path_lock.release_subtree(p, handle)
                     return False

@@ -10,7 +10,7 @@ from openviking.core.namespace import context_type_for_uri
 
 
 class TestSummarizerContextType:
-    """Verify URI → context_type mapping used by Summarizer."""
+    """Verify URI  context_type mapping used by Summarizer."""
 
     def test_user_memory_uri(self):
         """User memory URIs should classify as 'memory'."""

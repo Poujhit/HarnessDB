@@ -29,13 +29,13 @@ async def test_lifespan():
             print(f"app.state attributes: {dir(app.state)}")
 
             if hasattr(app.state, "api_key_manager"):
-                print("\n✅ api_key_manager exists!")
+                print("\n api_key_manager exists!")
                 print(f"  api_key_manager: {app.state.api_key_manager}")
             else:
-                print("\n❌ api_key_manager does NOT exist!")
+                print("\n api_key_manager does NOT exist!")
 
     except Exception as e:
-        print(f"\n❌ Error: {e}")
+        print(f"\n Error: {e}")
         import traceback
 
         traceback.print_exc()

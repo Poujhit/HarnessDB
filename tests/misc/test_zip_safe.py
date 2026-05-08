@@ -20,7 +20,7 @@ from openviking.utils.zip_safe import (
 )
 
 
-# ── Helpers ──────────────────────────────────────────────────────────────────
+#  Helpers 
 
 
 def _make_zip_bytes(entries: dict[str, str]) -> bytes:
@@ -52,14 +52,14 @@ def _assert_no_escape(tmp_path: Path, dest_dir: Path) -> None:
         raise AssertionError(f"File escaped dest_dir: {resolved}")
 
 
-# ── _contains_cjk ───────────────────────────────────────────────────────────
+#  _contains_cjk 
 
 
 class TestContainsCJK:
     """Verify CJK character detection."""
 
     def test_detects_cjk_unified_ideographs(self) -> None:
-        assert _contains_cjk("文件.txt") is True
+        assert _contains_cjk(".txt") is True
 
     def test_detects_cjk_extension_a(self) -> None:
         assert _contains_cjk("\u3400test") is True
@@ -77,17 +77,17 @@ class TestContainsCJK:
         assert _contains_cjk("") is False
 
     def test_rejects_latin_extended(self) -> None:
-        assert _contains_cjk("café.txt") is False
+        assert _contains_cjk("caf.txt") is False
 
 
-# ── _contains_common_mojibake ────────────────────────────────────────────────
+#  _contains_common_mojibake 
 
 
 class TestContainsCommonMojibake:
     """Verify mojibake pattern detection."""
 
     def test_detects_greek_chars(self) -> None:
-        assert _contains_common_mojibake("Î±Î²") is True  # Greek alpha, beta
+        assert _contains_common_mojibake("") is True  # Greek alpha, beta
 
     def test_detects_math_operators(self) -> None:
         assert _contains_common_mojibake("\u2200x") is True  # for-all
@@ -99,13 +99,13 @@ class TestContainsCommonMojibake:
         assert _contains_common_mojibake("normal.txt") is False
 
     def test_rejects_cjk_chars(self) -> None:
-        assert _contains_common_mojibake("文件.txt") is False
+        assert _contains_common_mojibake(".txt") is False
 
     def test_rejects_empty_string(self) -> None:
         assert _contains_common_mojibake("") is False
 
 
-# ── normalize_zip_filenames ──────────────────────────────────────────────────
+#  normalize_zip_filenames 
 
 
 class TestNormalizeZipFilenames:
@@ -137,7 +137,7 @@ class TestNormalizeZipFilenames:
         """
         # Create a zip with raw bytes: write CJK UTF-8 bytes as the filename
         # but do NOT set the UTF-8 flag, so Python's zipfile reads it as cp437.
-        cjk_name = "测试文件.txt"
+        cjk_name = ".txt"
         utf8_bytes = cjk_name.encode("utf-8")
 
         buf = io.BytesIO()
@@ -175,7 +175,7 @@ class TestNormalizeZipFilenames:
             )
 
 
-# ── safe_extract_zip ─────────────────────────────────────────────────────────
+#  safe_extract_zip 
 
 
 class TestSafeExtractZipNormal:

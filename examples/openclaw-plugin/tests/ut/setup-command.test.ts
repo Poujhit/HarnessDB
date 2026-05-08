@@ -10,7 +10,7 @@ describe("openviking setup agent prefix validation", () => {
     },
   );
 
-  it.each(["foo.bar", "foo/bar", "foo bar", "中文", "foo:bar"])(
+  it.each(["foo.bar", "foo/bar", "foo bar", "", "foo:bar"])(
     "rejects invalid agent prefix %j",
     (value) => {
       expect(__test__.isValidAgentPrefixInput(value)).toBe(false);

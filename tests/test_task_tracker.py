@@ -46,7 +46,7 @@ def _make_ctx(account_id: str = "acme", user_id: str = "alice") -> RequestContex
     )
 
 
-# ── Basic CRUD ──
+#  Basic CRUD 
 
 
 def test_create_task(tracker: TaskTracker):
@@ -89,7 +89,7 @@ def test_get_nonexistent_returns_none(tracker: TaskTracker):
     assert tracker.get("does-not-exist") is None
 
 
-# ── List / Filter ──
+#  List / Filter 
 
 
 def test_list_all(tracker: TaskTracker):
@@ -180,7 +180,7 @@ def test_list_order_most_recent_first(tracker: TaskTracker):
     assert tasks[1].resource_id == "first"
 
 
-# ── Duplicate detection ──
+#  Duplicate detection 
 
 
 def test_has_running_detects_pending(tracker: TaskTracker):
@@ -227,7 +227,7 @@ def test_create_if_no_running_isolated_by_owner(tracker: TaskTracker):
     assert alice_task.task_id != bob_task.task_id
 
 
-# ── Serialization ──
+#  Serialization 
 
 
 def test_to_dict(tracker: TaskTracker):
@@ -250,7 +250,7 @@ def test_to_dict(tracker: TaskTracker):
     assert "owner_user_id" not in d
 
 
-# ── Sanitization ──
+#  Sanitization 
 
 
 def test_sanitize_removes_sk_key():
@@ -277,7 +277,7 @@ def test_sanitize_preserves_safe_error():
     assert _sanitize_error(safe) == safe
 
 
-# ── TTL / Eviction ──
+#  TTL / Eviction 
 
 
 def test_evict_expired_completed(tracker: TaskTracker):
@@ -312,7 +312,7 @@ def test_evict_fifo_when_over_limit(tracker: TaskTracker):
     assert tracker.get(tasks[6].task_id) is not None
 
 
-# ── Singleton ──
+#  Singleton 
 
 
 def test_singleton():

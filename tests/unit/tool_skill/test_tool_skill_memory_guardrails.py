@@ -113,7 +113,7 @@ async def test_merge_tool_memory_monotonic_violation_skips_write(monkeypatch):
     extractor = MemoryExtractor()
     fs = SimpleNamespace(
         read_file=AsyncMock(
-            return_value="总调用次数: 10\n成功率: 100.0%\n平均耗时: 1ms\n平均Token: 1\n"
+            return_value=": 10\n: 100.0%\n: 1ms\nToken: 1\n"
         ),
         write_file=AsyncMock(),
     )
@@ -168,7 +168,7 @@ async def test_merge_skill_memory_not_found_allows_create(monkeypatch):
 async def test_merge_skill_memory_monotonic_violation_skips_write(monkeypatch):
     extractor = MemoryExtractor()
     fs = SimpleNamespace(
-        read_file=AsyncMock(return_value="总执行次数: 10\n成功率: 100.0%\n"),
+        read_file=AsyncMock(return_value=": 10\n: 100.0%\n"),
         write_file=AsyncMock(),
     )
     monkeypatch.setattr("openviking.session.memory_extractor.get_viking_fs", lambda: fs)
@@ -193,14 +193,14 @@ async def test_merge_tool_memory_old_format_upgrades_to_reme(monkeypatch):
     monkeypatch.setattr(extractor, "_merge_memory_bundle", AsyncMock(return_value=None))
 
     existing = (
-        "## 工具信息\n"
-        "- **名称**: tool_x\n\n"
-        "## 调用统计\n"
-        "- **总调用次数**: 10\n"
-        "- **成功率**: 50.0%（5 成功，5 失败）\n"
-        "- **平均耗时**: 1ms\n"
-        "- **平均Token**: 2\n\n"
-        "## 使用指南\n"
+        "
+        "- ****: tool_x\n\n"
+        "
+        "- ****: 10\n"
+        "- ****: 50.0%5 5 \n"
+        "- ****: 1ms\n"
+        "- **Token**: 2\n\n"
+        "
         "old guide\n"
     )
     fs = SimpleNamespace(
@@ -264,12 +264,12 @@ async def test_merge_skill_memory_old_format_upgrades_to_aligned(monkeypatch):
     monkeypatch.setattr(extractor, "_merge_memory_bundle", AsyncMock(return_value=None))
 
     existing = (
-        "## 技能信息\n"
-        "- **名称**: skill_x\n\n"
-        "## 执行统计\n"
-        "- **总执行次数**: 10\n"
-        "- **成功率**: 80.0%（8 成功，2 失败）\n\n"
-        "## 使用指南\n"
+        "
+        "- ****: skill_x\n\n"
+        "
+        "- ****: 10\n"
+        "- ****: 80.0%8 2 \n\n"
+        "
         "old guide\n"
     )
     fs = SimpleNamespace(

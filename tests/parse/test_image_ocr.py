@@ -91,9 +91,9 @@ async def test_ocr_extract_passes_language_parameter():
         import sys
 
         mock_pytesseract = sys.modules["pytesseract"]
-        mock_pytesseract.image_to_string.return_value = "你好世界"
+        mock_pytesseract.image_to_string.return_value = ""
 
         result = await parser._ocr_extract(image_bytes, lang="chi_sim")
-        assert result == "你好世界"
+        assert result == ""
         call_args = mock_pytesseract.image_to_string.call_args
         assert call_args[1]["lang"] == "chi_sim"

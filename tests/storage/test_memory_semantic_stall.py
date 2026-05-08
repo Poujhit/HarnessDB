@@ -86,7 +86,7 @@ async def test_memory_empty_dir_still_reports_success():
 async def test_memory_ls_error_reports_error():
     """When viking_fs.ls raises a filesystem error, report_error() must be called.
 
-    Uses a real classify_api_error (no mock) — FileNotFoundError is classified
+    Uses a real classify_api_error (no mock)  FileNotFoundError is classified
     as permanent by the real classifier, so the processor calls report_error().
     """
     processor = SemanticProcessor()
@@ -137,7 +137,7 @@ async def test_memory_ls_transient_error_requeues():
     A 500-class error wrapped by the processor's `raise RuntimeError(...) from e`
     is classified as `transient`. The outer on_dequeue() path must call
     _reenqueue_semantic_msg(), bump requeue_count, and fire both report_requeue()
-    and report_success() — not report_error().
+    and report_success()  not report_error().
     """
     processor = SemanticProcessor()
 
@@ -190,7 +190,7 @@ async def test_memory_ls_transient_error_requeues():
 async def test_memory_write_error_reports_error():
     """When abstract/overview write raises PermissionError, report_error() is called.
 
-    Exercises the write failure path with real classify_api_error — PermissionError
+    Exercises the write failure path with real classify_api_error  PermissionError
     is classified as permanent, so the processor calls report_error().
     """
     processor = SemanticProcessor()

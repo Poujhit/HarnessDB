@@ -1,6 +1,6 @@
 # OpenViking Memory Plugin for Claude Code
 
-Long-term semantic memory for Claude Code, powered by [OpenViking](https://github.com/volcengine/OpenViking). Recall happens automatically before every prompt, capture happens automatically after every turn — no MCP tool calls required from the model.
+Long-term semantic memory for Claude Code, powered by [OpenViking](https://github.com/volcengine/OpenViking). Recall happens automatically before every prompt, capture happens automatically after every turn  no MCP tool calls required from the model.
 
 > A public Claude Code plugin marketplace listing is planned but not yet published. For now, install from local source (see below).
 
@@ -30,7 +30,7 @@ curl http://localhost:1933/health   # or your remote URL
 
 #### 2. Tell the plugin where the server is
 
-Easiest path — write `~/.openviking/ovcli.conf` (the same file `ov` CLI uses):
+Easiest path  write `~/.openviking/ovcli.conf` (the same file `ov` CLI uses):
 
 ```json
 {
@@ -42,9 +42,9 @@ Easiest path — write `~/.openviking/ovcli.conf` (the same file `ov` CLI uses):
 }
 ```
 
-For purely local mode (`http://127.0.0.1:1933` with no auth) you can skip this step entirely — the plugin will silently use the local default.
+For purely local mode (`http://127.0.0.1:1933` with no auth) you can skip this step entirely  the plugin will silently use the local default.
 
-If `ov.conf` is what you already maintain, the plugin reads it too — see [Configuration](#configuration) for the full priority chain and per-field overrides.
+If `ov.conf` is what you already maintain, the plugin reads it too  see [Configuration](#configuration) for the full priority chain and per-field overrides.
 
 #### 3. Install the plugin
 
@@ -55,9 +55,9 @@ claude plugin marketplace add "$(pwd)/examples"
 claude plugin install claude-code-memory-plugin@openviking-plugins-local
 ```
 
-> Both commands install at user scope by default — the plugin is active from any directory. We don't pass `--scope user` explicitly because older Claude Code 2.0.x builds (e.g. 2.0.76) reject the flag. On newer builds that do accept `--scope`, you can lift a local-scoped install to user scope with `claude plugin enable claude-code-memory-plugin@openviking-plugins-local --scope user`.
+> Both commands install at user scope by default  the plugin is active from any directory. We don't pass `--scope user` explicitly because older Claude Code 2.0.x builds (e.g. 2.0.76) reject the flag. On newer builds that do accept `--scope`, you can lift a local-scoped install to user scope with `claude plugin enable claude-code-memory-plugin@openviking-plugins-local --scope user`.
 >
-> The marketplace entry points Claude Code at the source directory. Edits to `scripts/`, `hooks/`, and config files take effect on the next hook invocation — no reinstall. But moving / renaming / deleting the source dir, or `git checkout`-ing to a branch without these files, breaks the plugin. A public marketplace listing for one-click install will follow.
+> The marketplace entry points Claude Code at the source directory. Edits to `scripts/`, `hooks/`, and config files take effect on the next hook invocation  no reinstall. But moving / renaming / deleting the source dir, or `git checkout`-ing to a branch without these files, breaks the plugin. A public marketplace listing for one-click install will follow.
 
 ##### Legacy mode (Claude Code < 2.0)
 
@@ -84,7 +84,7 @@ jq -e . /tmp/ov-settings.json >/dev/null && mv /tmp/ov-settings.json ~/.claude/s
 rm -f /tmp/ov-hooks.json
 ```
 
-The single-quoted `${VAR}` literals in `claude mcp add` are intentional — Claude Code expands them at MCP launch time using whatever the shell wrapper injects. Don't switch to double quotes; your shell would expand them to empty strings before the command runs. The one-line installer does all of this for you and prompts before touching `~/.claude/settings.json`.
+The single-quoted `${VAR}` literals in `claude mcp add` are intentional  Claude Code expands them at MCP launch time using whatever the shell wrapper injects. Don't switch to double quotes; your shell would expand them to empty strings before the command runs. The one-line installer does all of this for you and prompts before touching `~/.claude/settings.json`.
 
 #### 4. Start Claude Code
 
@@ -96,19 +96,19 @@ If it doesn't seem to fire, set `OPENVIKING_DEBUG=1` and check `~/.openviking/lo
 
 ## Configuring MCP
 
-The plugin's hooks read `ovcli.conf` / `ov.conf` automatically. The bundled **MCP server entry does not** — Claude Code parses `.mcp.json` itself and supports **only `${VAR}` substitution**, so the plugin can't transparently feed config-file values into the MCP server URL or auth headers.
+The plugin's hooks read `ovcli.conf` / `ov.conf` automatically. The bundled **MCP server entry does not**  Claude Code parses `.mcp.json` itself and supports **only `${VAR}` substitution**, so the plugin can't transparently feed config-file values into the MCP server URL or auth headers.
 
-**Decision tree — do you need to do anything?**
+**Decision tree  do you need to do anything?**
 
 ```
 Where is your OpenViking server?
-├─ Local (127.0.0.1, no auth)
-│    └─ ✅ Nothing to do — the bundled .mcp.json already works.
-└─ Remote
-     └─ ✅ Add the function-wrapper below to your shell rc.
+ Local (127.0.0.1, no auth)
+      Nothing to do  the bundled .mcp.json already works.
+ Remote
+       Add the function-wrapper below to your shell rc.
 ```
 
-**Recommended path — wrap `claude` to inject env from `ovcli.conf` on each invocation:**
+**Recommended path  wrap `claude` to inject env from `ovcli.conf` on each invocation:**
 
 ```bash
 # ~/.zshrc or ~/.bashrc
@@ -127,31 +127,31 @@ claude() {
 }
 ```
 
-Re-source your rc (`source ~/.zshrc`, or `source ~/.bashrc` on bash) and restart `claude` — `/mcp` should then show your remote URL with valid auth.
+Re-source your rc (`source ~/.zshrc`, or `source ~/.bashrc` on bash) and restart `claude`  `/mcp` should then show your remote URL with valid auth.
 
-> **Why a function instead of `export`?** A globally exported API key leaks into every child process spawned from your shell — npm scripts, build tools, crash dumps, `/proc/<pid>/environ`. The function wrapper limits the secret to the `claude` process tree only.
+> **Why a function instead of `export`?** A globally exported API key leaks into every child process spawned from your shell  npm scripts, build tools, crash dumps, `/proc/<pid>/environ`. The function wrapper limits the secret to the `claude` process tree only.
 >
-> Don't have `ovcli.conf` yet? See the [Deployment Guide → CLI](../../docs/en/guides/03-deployment.md#cli) to set one up.
+> Don't have `ovcli.conf` yet? See the [Deployment Guide  CLI](../../docs/en/guides/03-deployment.md#cli) to set one up.
 
 **Other options if the function wrapper isn't viable:**
 
 - **Edit the plugin's `.mcp.json` directly** with hardcoded values. Future plugin updates may overwrite it.
 - **Add a separate MCP entry** to your project `.mcp.json` or `~/.claude.json`. See the [MCP integration guide](../../docs/en/guides/06-mcp-integration.md).
 
-**Symptom of misconfiguration**: hooks (auto-recall, auto-capture) work fine because they read config files via Node, but the on-demand MCP tools (`search`, `read`, `store`, …) silently connect to `http://127.0.0.1:1933` with empty auth headers, and `/mcp` shows the wrong URL.
+**Symptom of misconfiguration**: hooks (auto-recall, auto-capture) work fine because they read config files via Node, but the on-demand MCP tools (`search`, `read`, `store`, ) silently connect to `http://127.0.0.1:1933` with empty auth headers, and `/mcp` shows the wrong URL.
 
 ## Configuration
 
 ### Resolution priority
 
-Every plugin field follows this chain (highest → lowest):
+Every plugin field follows this chain (highest  lowest):
 
-1. **Environment variables** (`OPENVIKING_*` — see tables below)
-2. **`ovcli.conf`** — CLI client config (`~/.openviking/ovcli.conf` or `OPENVIKING_CLI_CONFIG_FILE`); only carries connection fields (`url`, `api_key`, `account`, `user`, `agent_id`)
-3. **`ov.conf`** — server config (`~/.openviking/ov.conf` or `OPENVIKING_CONFIG_FILE`); the plugin reads `server.url`, `server.root_api_key`, and a legacy `claude_code` block if present (see [Legacy `claude_code` block](#legacy-claude_code-block-in-ovconf))
+1. **Environment variables** (`OPENVIKING_*`  see tables below)
+2. **`ovcli.conf`**  CLI client config (`~/.openviking/ovcli.conf` or `OPENVIKING_CLI_CONFIG_FILE`); only carries connection fields (`url`, `api_key`, `account`, `user`, `agent_id`)
+3. **`ov.conf`**  server config (`~/.openviking/ov.conf` or `OPENVIKING_CONFIG_FILE`); the plugin reads `server.url`, `server.root_api_key`, and a legacy `claude_code` block if present (see [Legacy `claude_code` block](#legacy-claude_code-block-in-ovconf))
 4. **Built-in defaults** (`http://127.0.0.1:1933`, no auth)
 
-> ⚠️ **Hooks only.** This chain is implemented in `scripts/config.mjs` and consumed by hook scripts. It does **not** apply to MCP server registration — see [Configuring MCP](#configuring-mcp).
+>  **Hooks only.** This chain is implemented in `scripts/config.mjs` and consumed by hook scripts. It does **not** apply to MCP server registration  see [Configuring MCP](#configuring-mcp).
 
 ### Environment variables
 
@@ -176,7 +176,7 @@ All plugin behavior can be set via env vars. Connection / identity vars affect b
 | `OPENVIKING_RECALL_TOKEN_BUDGET`       | `2000`       | Token budget for inline content; over-budget items degrade to URI hints  |
 | `OPENVIKING_RECALL_MAX_CONTENT_CHARS`  | `500`        | Per-item content cap                                                     |
 | `OPENVIKING_RECALL_PREFER_ABSTRACT`    | `true`       | Prefer abstract over full body when available                            |
-| `OPENVIKING_SCORE_THRESHOLD`           | `0.35`       | Min relevance score (0–1)                                                |
+| `OPENVIKING_SCORE_THRESHOLD`           | `0.35`       | Min relevance score (01)                                                |
 | `OPENVIKING_MIN_QUERY_LENGTH`          | `3`          | Skip recall for very short queries                                       |
 | `OPENVIKING_LOG_RANKING_DETAILS`       | `false`      | Per-candidate scoring logs (verbose)                                     |
 
@@ -220,9 +220,9 @@ claude
 
 ### Enable / disable
 
-1. **`OPENVIKING_MEMORY_ENABLED` env var** — `0`/`false`/`no` forces off; `1`/`true`/`yes` forces on (when forced on without config files, connection info must come from env vars)
-2. **`claude_code.enabled` in `ov.conf`** — `false` disables
-3. **Config file existence** — enabled if `ov.conf` or `ovcli.conf` exists; otherwise silently disabled (no error, hooks pass through)
+1. **`OPENVIKING_MEMORY_ENABLED` env var**  `0`/`false`/`no` forces off; `1`/`true`/`yes` forces on (when forced on without config files, connection info must come from env vars)
+2. **`claude_code.enabled` in `ov.conf`**  `false` disables
+3. **Config file existence**  enabled if `ov.conf` or `ovcli.conf` exists; otherwise silently disabled (no error, hooks pass through)
 
 ### Bypass a session
 
@@ -240,7 +240,7 @@ When bypass is active, every hook approves immediately without contacting OpenVi
 
 ### Legacy `claude_code` block in `ov.conf`
 
-Earlier plugin versions configured tuning fields under a `claude_code` block in `~/.openviking/ov.conf`. That still works for backward compatibility — every env var above has a camelCase counterpart (`OPENVIKING_RECALL_LIMIT` → `claude_code.recallLimit`, `OPENVIKING_BYPASS_SESSION_PATTERNS` → `claude_code.bypassSessionPatterns` as a JSON array, etc.). Env vars take priority. New deployments should prefer env vars and shell rc — server config files shouldn't carry per-developer-machine tuning.
+Earlier plugin versions configured tuning fields under a `claude_code` block in `~/.openviking/ov.conf`. That still works for backward compatibility  every env var above has a camelCase counterpart (`OPENVIKING_RECALL_LIMIT`  `claude_code.recallLimit`, `OPENVIKING_BYPASS_SESSION_PATTERNS`  `claude_code.bypassSessionPatterns` as a JSON array, etc.). Env vars take priority. New deployments should prefer env vars and shell rc  server config files shouldn't carry per-developer-machine tuning.
 
 ## Hook timeouts
 
@@ -265,12 +265,12 @@ The plugin renders a one-line status of OpenViking under your Claude Code input 
 Examples:
 
 ```text
-OV ✓ │ ↩ 6 mem (0.92) · 50ms              last turn injected 6 memories, top score 0.92
-OV ⚠ slow                                  probe missed the 1 s budget (server may be lagging)
-OV ✗ offline                               server unreachable
-OV ⚡ bypass                                OPENVIKING_BYPASS_SESSION* matched
-OV ✓ │ ✎ 573/20k · 2 arch                  pending capture, two archives produced this session
-OV ✓ │ 🔗 resumed │ +3 today               session re-hydrated; 3 archives committed today
+OV    6 mem (0.92)  50ms              last turn injected 6 memories, top score 0.92
+OV  slow                                  probe missed the 1 s budget (server may be lagging)
+OV  offline                               server unreachable
+OV  bypass                                OPENVIKING_BYPASS_SESSION* matched
+OV    573/20k  2 arch                  pending capture, two archives produced this session
+OV    resumed  +3 today               session re-hydrated; 3 archives committed today
 ```
 
 For the full segment glossary and personalization recipes (hide segments, recolor, compose with another statusline, add a custom segment), see [`STATUSLINE.md`](./STATUSLINE.md).
@@ -283,8 +283,8 @@ Data flow:
 
 Disable / customize:
 
-- `OPENVIKING_STATUSLINE=off` — silence without removing the registration.
-- `NO_COLOR=1` (or non-TTY) — strip ANSI colors automatically.
+- `OPENVIKING_STATUSLINE=off`  silence without removing the registration.
+- `NO_COLOR=1` (or non-TTY)  strip ANSI colors automatically.
 - Remove entirely: `jq 'del(.statusLine)' ~/.claude/settings.json > t && mv t ~/.claude/settings.json`.
 - Already had a custom statusline? The installer prompts replace / skip / manual-compose.
 
@@ -303,10 +303,10 @@ Set `claude_code.debug: true` in `ov.conf` or `OPENVIKING_DEBUG=1` to write hook
 | Plugin not activating                      | No `ov.conf` / `ovcli.conf` found                            | Create one, or set `OPENVIKING_MEMORY_ENABLED=1` plus the URL/API_KEY env vars                     |
 | Hooks fire but recall is empty             | OpenViking server not running, or wrong URL                  | `curl http://localhost:1933/health` (or your remote URL)                                           |
 | Auto-capture extracts 0 memories           | Wrong embedding/extraction model in `ov.conf`                | Check `embedding` / `vlm` config; review server logs                                               |
-| MCP tools hit `127.0.0.1` instead of remote| `.mcp.json` only resolves `${VAR}`, no ovcli.conf integration | See [Configuring MCP](#configuring-mcp) — export env vars or edit `.mcp.json` |
+| MCP tools hit `127.0.0.1` instead of remote| `.mcp.json` only resolves `${VAR}`, no ovcli.conf integration | See [Configuring MCP](#configuring-mcp)  export env vars or edit `.mcp.json` |
 | Remote auth 401 / 403                      | API key / account / user header mismatch                     | Verify `OPENVIKING_API_KEY`, `OPENVIKING_ACCOUNT`, `OPENVIKING_USER` (or their `ov.conf` counterparts) |
 | `Stop` hook times out                      | Server slow + sync write path                                | Leave `writePathAsync: true` (default), or raise the `Stop` timeout in `hooks/hooks.json`          |
-| Old context keeps re-appearing in OV       | Pre-fix versions captured the recall block back into OV      | Update to current version — `auto-capture` now strips `<openviking-context>` before pushing        |
+| Old context keeps re-appearing in OV       | Pre-fix versions captured the recall block back into OV      | Update to current version  `auto-capture` now strips `<openviking-context>` before pushing        |
 | Logs are noisy                             | `logRankingDetails: true` left on                            | Set `false`; use `debug-recall.mjs` / `debug-capture.mjs` for one-off inspection                   |
 
 ## Compared to Claude Code's built-in memory
@@ -327,25 +327,25 @@ Claude Code has a built-in `MEMORY.md` file system. This plugin **complements** 
 ## Architecture
 
 ```
-┌────────────────────────────────────────────────────────────┐
-│                      Claude Code                           │
-│                                                            │
-│  SessionStart   UserPromptSubmit   Stop   PreCompact       │
-│  SessionEnd     SubagentStart      SubagentStop            │
-└────┬───────────────┬───────────────┬───────────┬───────────┘
-     │               │               │           │
-     │   ┌───────────▼───────────┐   │           │
-     │   │  hook scripts (.mjs)  │   │           │     ┌──────────────┐
-     │   │  read transcript +    │───┼───────────┼────►│              │
-     │   │  call OV HTTP API     │   │           │     │  OpenViking  │
-     │   └───────────────────────┘   │           │     │  Server      │
-     │                               │           │     │  (Python)    │
-     │                  ┌────────────▼───────────▼───►│              │
-     │                  │  MCP tools (HTTP /mcp)      │              │
-     │                  │  search / read / store / …  │              │
-     └─────────────────►│                             │              │
-        OV session      └─────────────────────────────►              │
-        context inject                                └──────────────┘
+
+                      Claude Code                           
+                                                            
+  SessionStart   UserPromptSubmit   Stop   PreCompact       
+  SessionEnd     SubagentStart      SubagentStop            
+
+                                              
+                      
+          hook scripts (.mjs)                     
+          read transcript +                  
+          call OV HTTP API                          OpenViking  
+                             Server      
+                                                      (Python)    
+                                     
+                         MCP tools (HTTP /mcp)                    
+                         search / read / store /                 
+                                                
+        OV session                    
+        context inject                                
 ```
 
 There is no bundled MCP server, no TypeScript build step, and no runtime npm bootstrap. Hooks are plain `.mjs` files that talk to OpenViking over HTTP; MCP comes from the OpenViking server's `/mcp` endpoint.
@@ -356,13 +356,13 @@ A persistent OpenViking session is created on first contact and reused for the e
 
 | Hook                  | Trigger                                  | Action                                                                                            |
 |-----------------------|------------------------------------------|---------------------------------------------------------------------------------------------------|
-| `UserPromptSubmit`    | Each user turn                           | Search OV → rank → inject `<openviking-context>` block within a token budget                      |
-| `Stop`                | Claude finishes a response               | Parse transcript → push new user turns to OV session → commit when pending tokens cross threshold |
+| `UserPromptSubmit`    | Each user turn                           | Search OV  rank  inject `<openviking-context>` block within a token budget                      |
+| `Stop`                | Claude finishes a response               | Parse transcript  push new user turns to OV session  commit when pending tokens cross threshold |
 | `SessionStart`        | New / resumed / post-compact session     | On `resume`/`compact`, fetch the latest archive overview and inject it as additional context      |
 | `PreCompact`          | Before Claude Code rewrites the transcript | Commit pending messages so they become an archive before CC mutates the transcript                |
 | `SessionEnd`          | Claude Code session closes               | Final commit so the last window is archived                                                       |
 | `SubagentStart`       | Parent spawns a subagent via Task tool   | Derive an isolated OV session ID for the subagent, persist start state                            |
-| `SubagentStop`        | Subagent finishes                        | Read subagent transcript → push to isolated session with subagent-typed agent header → commit     |
+| `SubagentStop`        | Subagent finishes                        | Read subagent transcript  push to isolated session with subagent-typed agent header  commit     |
 
 ### Async write path
 
@@ -396,30 +396,30 @@ See the [MCP integration guide](../../docs/en/guides/06-mcp-integration.md) for 
 
 ```
 claude-code-memory-plugin/
-├── .claude-plugin/
-│   └── plugin.json          # plugin manifest
-├── hooks/
-│   └── hooks.json           # 7 hook registrations
-├── scripts/
-│   ├── config.mjs           # shared config loader (env > ovcli.conf > ov.conf)
-│   ├── debug-log.mjs        # log helper for ~/.openviking/logs/cc-hooks.log
-│   ├── auto-recall.mjs      # UserPromptSubmit
-│   ├── auto-capture.mjs     # Stop
-│   ├── session-start.mjs    # SessionStart
-│   ├── session-end.mjs      # SessionEnd
-│   ├── pre-compact.mjs      # PreCompact
-│   ├── subagent-start.mjs   # SubagentStart
-│   ├── subagent-stop.mjs    # SubagentStop
-│   ├── debug-recall.mjs     # standalone diagnostic for recall
-│   ├── debug-capture.mjs    # standalone diagnostic for capture
-│   └── lib/
-│       ├── ov-session.mjs   # OV HTTP client + session helpers + bypass check
-│       └── async-writer.mjs # detached-worker helper for write-path hooks
-├── .mcp.json                # MCP server config (HTTP /mcp on OpenViking)
-├── package.json             # type:module marker only — no runtime deps
-└── README.md
+ .claude-plugin/
+    plugin.json          # plugin manifest
+ hooks/
+    hooks.json           # 7 hook registrations
+ scripts/
+    config.mjs           # shared config loader (env > ovcli.conf > ov.conf)
+    debug-log.mjs        # log helper for ~/.openviking/logs/cc-hooks.log
+    auto-recall.mjs      # UserPromptSubmit
+    auto-capture.mjs     # Stop
+    session-start.mjs    # SessionStart
+    session-end.mjs      # SessionEnd
+    pre-compact.mjs      # PreCompact
+    subagent-start.mjs   # SubagentStart
+    subagent-stop.mjs    # SubagentStop
+    debug-recall.mjs     # standalone diagnostic for recall
+    debug-capture.mjs    # standalone diagnostic for capture
+    lib/
+        ov-session.mjs   # OV HTTP client + session helpers + bypass check
+        async-writer.mjs # detached-worker helper for write-path hooks
+ .mcp.json                # MCP server config (HTTP /mcp on OpenViking)
+ package.json             # type:module marker only  no runtime deps
+ README.md
 ```
 
 ## License
 
-Apache-2.0 — same as [OpenViking](https://github.com/volcengine/OpenViking).
+Apache-2.0  same as [OpenViking](https://github.com/volcengine/OpenViking).

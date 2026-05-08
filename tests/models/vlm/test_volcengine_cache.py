@@ -36,7 +36,6 @@ class TestGetOrCreateFromSegments:
         """Test: Single segment, cache exists."""
         vlm = self._create_vlm_with_mock_cache()
 
-        # 只有一个 segment [msg0, msg1(cache_control)]
         segments = [
             [make_message("system", "You are a helpful assistant"), make_message("user", "Hello", cache_control=True)]
         ]

@@ -49,7 +49,7 @@ def get_dashscope_model_default_dimension(model_name: str) -> int:
 
 
 class DashScopeDenseEmbedder(DenseEmbedderBase):
-    """DashScope Dense Embedder — dual-mode (text / multimodal).
+    """DashScope Dense Embedder  dual-mode (text / multimodal).
 
     Text mode uses the OpenAI-compatible endpoint; multimodal mode uses the
     native DashScope REST API.
@@ -112,7 +112,7 @@ class DashScopeDenseEmbedder(DenseEmbedderBase):
         # OpenAI SDK response object
         if hasattr(response, "usage"):
             usage = response.usage
-        # httpx response — parse JSON body
+        # httpx response  parse JSON body
         elif hasattr(response, "json"):
             try:
                 body: Dict[str, Any] = response.json() if callable(response.json) else response.json
@@ -246,7 +246,7 @@ class DashScopeDenseEmbedder(DenseEmbedderBase):
             raise RuntimeError(f"DashScope embedding failed: {e}") from e
 
     # ------------------------------------------------------------------
-    # embed_batch — text mode chunks by 10 (DashScope text API limit)
+    # embed_batch  text mode chunks by 10 (DashScope text API limit)
     # ------------------------------------------------------------------
 
     def embed_batch(self, texts: List[str], is_query: bool = False) -> List[EmbedResult]:
@@ -342,14 +342,14 @@ class DashScopeDenseEmbedder(DenseEmbedderBase):
             raise RuntimeError(f"DashScope batch embedding failed: {e}") from e
 
     # ------------------------------------------------------------------
-    # embed_content — multimodal content (text + image URLs)
+    # embed_content  multimodal content (text + image URLs)
     # ------------------------------------------------------------------
 
     def embed_content(self, contents: List[Dict[str, str]]) -> EmbedResult:
         """Embed multimodal content (text + image URLs) via native DashScope API.
 
         Args:
-            contents: List of content dicts, e.g. [{"text": "描述"}, {"image": "https://..."}]
+            contents: List of content dicts, e.g. [{"text": ""}, {"image": "https://..."}]
 
         Returns:
             EmbedResult with dense_vector

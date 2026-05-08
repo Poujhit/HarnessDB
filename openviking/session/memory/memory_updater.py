@@ -45,21 +45,21 @@ class ExtractContext:
         self.messages = messages
 
     def get_first_message_time_from_ranges(self, ranges_str: str) -> str | None:
-        """根据 ranges 字符串获取第一条消息的时间（YAML 日期格式）"""
+        """ ranges YAML """
         if not ranges_str:
             return None
         msg_range = self.read_message_ranges(ranges_str)
         return msg_range._first_message_time()
 
     def get_first_message_time_with_weekday_from_ranges(self, ranges_str: str) -> str | None:
-        """根据 ranges 字符串获取第一条消息的时间，带周几"""
+        """ ranges """
         if not ranges_str:
             return None
         msg_range = self.read_message_ranges(ranges_str)
         return msg_range._first_message_time_with_weekday()
 
     def get_year(self, ranges_str: str) -> str | None:
-        """根据 ranges 字符串获取第一条消息的年份"""
+        """ ranges """
         if not ranges_str:
             return None
         msg_range = self.read_message_ranges(ranges_str)
@@ -67,7 +67,7 @@ class ExtractContext:
         return first_time.split("-")[0] if first_time else None
 
     def get_month(self, ranges_str: str) -> str | None:
-        """根据 ranges 字符串获取第一条消息的月份"""
+        """ ranges """
         if not ranges_str:
             return None
         msg_range = self.read_message_ranges(ranges_str)
@@ -75,7 +75,7 @@ class ExtractContext:
         return first_time.split("-")[1] if first_time else None
 
     def get_day(self, ranges_str: str) -> str | None:
-        """根据 ranges 字符串获取第一条消息的日期"""
+        """ ranges """
         if not ranges_str:
             return None
         msg_range = self.read_message_ranges(ranges_str)
@@ -83,9 +83,9 @@ class ExtractContext:
         return first_time.split("-")[2] if first_time else None
 
     def get_timestamp_from_ranges(self, ranges_str: str) -> str:
-        """根据 ranges 获取第一条消息的紧凑时间戳（YYYYMMDDHHMMSS），用于文件名去重。
+        """ ranges YYYYMMDDHHMMSS
 
-        Fallback 到 datetime.now() 以保证总是返回非空字符串。
+        Fallback  datetime.now() 
         """
         from datetime import datetime
 
@@ -103,7 +103,7 @@ class ExtractContext:
         return datetime.now().strftime("%Y%m%d%H%M%S")
 
     def get_event_content(self, ranges_str: str, summary: str, ratio_threshold: float = 0.2) -> str:
-        """根据原始消息与 summary 的字符数比例，决定返回原始消息还是摘要。"""
+        """ summary """
         if not ranges_str or not summary:
             return summary or ""
         msg_range = self.read_message_ranges(ranges_str)
@@ -126,7 +126,6 @@ class ExtractContext:
         if not ranges_str:
             return MessageRange([])
 
-        # 解析所有范围/索引
         ranges = []
         for part in ranges_str.split(","):
             part = part.strip()
@@ -136,17 +135,14 @@ class ExtractContext:
                 start, end = part.split("-")
                 ranges.append((int(start), int(end)))
             else:
-                # 单个索引转为相同起止范围
                 idx = int(part)
                 ranges.append((idx, idx))
 
         if not ranges:
             return MessageRange([])
 
-        # 按 start 排序
         ranges.sort(key=lambda x: x[0])
 
-        # 合并连续/重叠的范围
         merged = [ranges[0]]
         for start, end in ranges[1:]:
             prev_start, prev_end = merged[-1]
@@ -155,10 +151,8 @@ class ExtractContext:
             else:
                 merged.append((start, end))
 
-        # elements 是 List[List[Message]] - 每段连续消息是一个列表
         elements: List[List[Message]] = []
         for start, end in merged:
-            # 兼容 LLM 提取的 range 越界情况
             if start < 0:
                 start = 0
             if end >= len(self.messages):
@@ -190,7 +184,7 @@ class MessageRange:
         return "\n".join(result)
 
     def _first_message_time(self) -> str | None:
-        """获取第一条消息的时间（内部方法）"""
+        """"""
         for msg_group in self.elements:
             for msg in msg_group:
                 if hasattr(msg, "created_at") and msg.created_at:
@@ -199,7 +193,7 @@ class MessageRange:
         return None
 
     def _first_message_time_with_weekday(self) -> str | None:
-        """获取第一条消息的时间，带周几"""
+        """"""
         weekday_en = [
             "Monday",
             "Tuesday",
@@ -306,7 +300,6 @@ class MemoryUpdater:
                 result.add_error("unknown", ValueError(error))
             return result
 
-        # 为每个upsert operation填充需要更新的uri列表
         supplement_operation_uris(
             operations,
             self._registry,

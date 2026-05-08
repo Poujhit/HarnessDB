@@ -17,7 +17,7 @@ OpenViking provides multiple retrieval methods, including simple vector similari
 The core retrieval pipeline is as follows:
 
 ```
-Query → Intent Analysis (search only) → Vector Search (L0) → Rerank (L1) → Results
+Query  Intent Analysis (search only)  Vector Search (L0)  Rerank (L1)  Results
 ```
 
 1. **Intent Analysis** (search only): Understand query intent, expand queries

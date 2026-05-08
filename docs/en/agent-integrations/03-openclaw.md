@@ -2,7 +2,7 @@
 
 Use OpenViking as the long-term memory backend for [OpenClaw](https://github.com/openclaw/openclaw). After installation, OpenClaw will automatically remember important facts from conversations and recall relevant context before replying.
 
-This plugin is registered as the `openviking` context engine — it owns long-term memory retrieval, session archiving, archive summaries, and memory extraction across the OpenClaw lifecycle.
+This plugin is registered as the `openviking` context engine  it owns long-term memory retrieval, session archiving, archive summaries, and memory extraction across the OpenClaw lifecycle.
 
 Source: [examples/openclaw-plugin](https://github.com/volcengine/OpenViking/tree/main/examples/openclaw-plugin)
 
@@ -13,7 +13,7 @@ Source: [examples/openclaw-plugin](https://github.com/volcengine/OpenViking/tree
 | Node.js | >= 22 |
 | OpenClaw | >= 2026.3.7 |
 
-The plugin connects to an existing OpenViking server. Make sure you have one reachable over HTTP — see the [Deployment Guide](../guides/03-deployment.md). Quick check:
+The plugin connects to an existing OpenViking server. Make sure you have one reachable over HTTP  see the [Deployment Guide](../guides/03-deployment.md). Quick check:
 
 ```bash
 node -v
@@ -77,16 +77,16 @@ npm install -g openclaw-openviking-setup-helper@latest && ov-install -y
 | Parameter                  | Meaning                                                            |
 | -------------------------- | ------------------------------------------------------------------ |
 | `--workdir PATH`           | Target OpenClaw data directory                                     |
-| `--version VER`            | Set plugin version (e.g. `0.2.9` → plugin `v0.2.9`)                |
+| `--version VER`            | Set plugin version (e.g. `0.2.9`  plugin `v0.2.9`)                |
 | `--current-version`        | Print the currently installed plugin version                       |
-| `--plugin-version REF`     | Set plugin version only — supports tag, branch, or commit          |
+| `--plugin-version REF`     | Set plugin version only  supports tag, branch, or commit          |
 | `--github-repo owner/repo` | Use a different GitHub repo for plugin files (default `volcengine/OpenViking`) |
 | `--update`                 | Upgrade only the plugin                                            |
 | `-y`                       | Non-interactive mode, use default values                           |
 
 ## Plugin configuration
 
-The plugin configuration lives under `plugins.entries.openviking.config`. Setup usually writes this for you — manual edits are only needed if you change servers later.
+The plugin configuration lives under `plugins.entries.openviking.config`. Setup usually writes this for you  manual edits are only needed if you change servers later.
 
 ```bash
 openclaw config get plugins.entries.openviking.config
@@ -137,7 +137,7 @@ ov-install --current-version
 
 ### Pipeline health check (optional)
 
-For an end-to-end sanity check (Gateway → OpenViking pipeline), run:
+For an end-to-end sanity check (Gateway  OpenViking pipeline), run:
 
 ```bash
 python examples/openclaw-plugin/health_check_tools/ov-healthcheck.py
@@ -156,6 +156,6 @@ For a non-default OpenClaw state directory, append `--workdir ~/.openclaw-second
 
 ## See also
 
-- [Full install guide](https://github.com/volcengine/OpenViking/blob/main/examples/openclaw-plugin/INSTALL.md) — every install path, parameter, and verification step
-- [Plugin design notes](https://github.com/volcengine/OpenViking/blob/main/examples/openclaw-plugin/README.md) — architecture, identity & routing, hook lifecycle
-- [Agent operator guide](https://github.com/volcengine/OpenViking/blob/main/examples/openclaw-plugin/INSTALL-AGENT.md) — for agents driving installation on behalf of a user
+- [Full install guide](https://github.com/volcengine/OpenViking/blob/main/examples/openclaw-plugin/INSTALL.md)  every install path, parameter, and verification step
+- [Plugin design notes](https://github.com/volcengine/OpenViking/blob/main/examples/openclaw-plugin/README.md)  architecture, identity & routing, hook lifecycle
+- [Agent operator guide](https://github.com/volcengine/OpenViking/blob/main/examples/openclaw-plugin/INSTALL-AGENT.md)  for agents driving installation on behalf of a user

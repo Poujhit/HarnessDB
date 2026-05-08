@@ -313,7 +313,6 @@ async def add_message(
     else:
         parts = [TextPart(text=request.content or "")]
 
-    # created_at 直接传递给 session (ISO string)
     session.add_message(
         request.role,
         parts,

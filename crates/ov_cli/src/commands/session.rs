@@ -125,9 +125,9 @@ pub async fn commit_session(
 /// Add memory in one shot: creates a session, adds messages, and commits.
 ///
 /// Input can be:
-/// - A plain string → treated as a single "user" message
-/// - A JSON object with "role" and "content" → single message with specified role
-/// - A JSON array of {role, content} objects → multiple messages
+/// - A plain string  treated as a single "user" message
+/// - A JSON object with "role" and "content"  single message with specified role
+/// - A JSON array of {role, content} objects  multiple messages
 pub async fn add_memory(
     client: &HttpClient,
     input: &str,
@@ -176,7 +176,7 @@ pub async fn add_memory(
         let _: serde_json::Value = client.post(&path, &body).await?;
     }
 
-    // 3. Commit (async — don't read response)
+    // 3. Commit (async  don't read response)
     let commit_path = format!("/api/v1/sessions/{}/commit", url_encode(session_id));
     let _: serde_json::Value = client.post(&commit_path, &json!({})).await?;
 

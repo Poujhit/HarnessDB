@@ -2,7 +2,7 @@
 Ingest LoCoMo conversations into mem0.
 
 Each sample gets an isolated mem0 namespace keyed by sample_id (e.g. "conv-26").
-speaker_a → "user" role, speaker_b → "assistant" role (following memorybench convention).
+speaker_a  "user" role, speaker_b  "assistant" role (following memorybench convention).
 
 Usage:
     # Ingest all samples

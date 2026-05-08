@@ -143,13 +143,13 @@ class TestMemoryDeduplicatorPayload:
     def test_cross_facet_delete_actions_are_kept(self):
         dedup = MemoryDeduplicator(vikingdb=_DummyVikingDB())
         food = _make_existing("food.md")
-        food.abstract = "饮食偏好: 喜欢吃苹果和草莓"
+        food.abstract = ": "
         routine = _make_existing("routine.md")
-        routine.abstract = "作息习惯: 每天早上7点起床"
+        routine.abstract = ": 7"
         existing = [food, routine]
         candidate = _make_candidate()
-        candidate.abstract = "饮食偏好: 不再喜欢吃水果"
-        candidate.content = "用户不再喜欢吃水果，需要作废过去的水果偏好。"
+        candidate.abstract = ": "
+        candidate.content = ""
 
         decision, _, actions = dedup._parse_decision_payload(
             {

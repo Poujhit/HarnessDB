@@ -387,8 +387,8 @@ OpenViking also expects dense float vectors throughout storage and retrieval, so
 ```
 
 Available Gemini embedding models:
-- `gemini-embedding-2-preview`: 8192 token input limit, 1–3072 output dimension (MRL)
-- `gemini-embedding-001`: 2048 token input limit, 1–3072 output dimension (MRL)
+- `gemini-embedding-2-preview`: 8192 token input limit, 13072 output dimension (MRL)
+- `gemini-embedding-001`: 2048 token input limit, 13072 output dimension (MRL)
 - `text-embedding-004`: 2048 token input limit, 768 output dimension (fixed)
 
 Recommended dimensions: `768`, `1536`, or `3072` (default: `3072`).
@@ -430,7 +430,7 @@ Get your API key at https://aistudio.google.com/apikey
 | `res_level` | int | `2` | Image resolution level (1=high, 2=medium, 3=low) |
 | `max_video_frames` | int | `16` | Maximum video frames to embed |
 
-**Endpoint selection** — DashScope provides `api_base` defaults for China (`cn`) and international (`intl`) regions:
+**Endpoint selection**  DashScope provides `api_base` defaults for China (`cn`) and international (`intl`) regions:
 
 | Region | `api_base` | Notes |
 |--------|-----------|-------|
@@ -666,7 +666,7 @@ Set `code_summary_mode` to one of:
 
 | Value | Description | Default |
 |-------|-------------|---------|
-| `"ast"` | Extract AST skeleton (class names, method signatures, first-line docstrings, imports) for files ≥100 lines, skip LLM calls. **Recommended for large-scale code indexing** | ✓ |
+| `"ast"` | Extract AST skeleton (class names, method signatures, first-line docstrings, imports) for files 100 lines, skip LLM calls. **Recommended for large-scale code indexing** |  |
 | `"llm"` | Always use LLM for summarization (higher cost) | |
 | `"ast_llm"` | Extract AST skeleton (with full docstrings) first, then pass it as context to LLM (highest quality, moderate cost) | |
 
@@ -931,7 +931,7 @@ OpenViking uses two config files:
 | `ov.conf` | SDK embedded mode + server config | `~/.openviking/ov.conf` |
 | `ovcli.conf` | HTTP client and CLI connection to remote server | `~/.openviking/ovcli.conf` |
 
-When config files are at the default path, OpenViking loads them automatically — no additional setup needed.
+When config files are at the default path, OpenViking loads them automatically  no additional setup needed.
 
 If config files are at a different location, there are two ways to specify:
 

@@ -1,7 +1,7 @@
 ---
 name: opencode
 description: Monitor and manage your OpenCode tasks using helper scripts.
-metadata: {"vikingbot":{"emoji":"💻","requires":{"bins":["python3"]}}}
+metadata: {"vikingbot":{"emoji":"","requires":{"bins":["python3"]}}}
 ---
 
 # OpenCode Skill
@@ -34,7 +34,7 @@ uv run python skills/opencode/list_sessions.py {session_id}
 
 ## Session Status Types
 
-- **🟢 WAITING**: Last message was from user - agent is waiting for input
-- **🔴 WORKING**: Last message was from assistant - agent recently finished or may be working
-- **🟡 UNKNOWN**: Cannot determine status
+- ** WAITING**: Last message was from user - agent is waiting for input
+- ** WORKING**: Last message was from assistant - agent recently finished or may be working
+- ** UNKNOWN**: Cannot determine status
 

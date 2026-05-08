@@ -192,7 +192,7 @@ describe("context-engine afterTurn()", () => {
       prePromptMessageCount: 1,
     });
 
-    // user + assistant + toolResult(→user) = 3 calls (toolResult merges with no adjacent user)
+    // user + assistant + toolResult(user) = 3 calls (toolResult merges with no adjacent user)
     expect(client.addSessionMessage).toHaveBeenCalled();
     const lastCallIdx = client.addSessionMessage.mock.calls.length - 1;
     const createdAt = client.addSessionMessage.mock.calls[lastCallIdx][4] as string;
@@ -462,7 +462,7 @@ describe("context-engine afterTurn()", () => {
     });
 
     expect(client.addSessionMessage).toHaveBeenCalledTimes(3);
-    // assistant → user(toolResult) → assistant
+    // assistant  user(toolResult)  assistant
     expect(client.addSessionMessage.mock.calls[0][1]).toBe("assistant");
     expect(client.addSessionMessage.mock.calls[1][1]).toBe("user");
     expect(client.addSessionMessage.mock.calls[1][2][0].tool_output).toContain("file1.txt");
@@ -586,7 +586,7 @@ describe("context-engine afterTurn()", () => {
   it("skips store when all new messages are system only", async () => {
     const { engine, client } = makeEngine();
 
-    // Only system messages after prePromptMessageCount → no user/assistant texts extracted
+    // Only system messages after prePromptMessageCount  no user/assistant texts extracted
     const messages = [
       { role: "user", content: "previous message" },
       { role: "system", content: "system prompt injection" },

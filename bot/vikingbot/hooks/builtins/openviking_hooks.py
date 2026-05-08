@@ -50,20 +50,16 @@ class OpenVikingCompactHook(Hook):
         try:
             client = await self._get_client(context.workspace_id)
 
-            # 1. 提交全部的 message 到 admin
             admin_result = await client.commit(session_id, vikingbot_session.messages, admin_user_id)
 
-            # 2. 根据 message 里的 sender_id 进行分组
             messages_by_sender = defaultdict(list)
             for msg in vikingbot_session.messages:
                 sender_id = msg.get("sender_id")
                 if sender_id and sender_id != admin_user_id:
                     messages_by_sender[sender_id].append(msg)
 
-            # 3. 带并发限制地提交到各个 user
             user_results = []
             if messages_by_sender:
-                # 限制最大并发数为 5
                 semaphore = asyncio.Semaphore(5)
 
                 async def commit_with_semaphore(user_id: str, user_messages: list):
@@ -75,7 +71,6 @@ class OpenVikingCompactHook(Hook):
                     task = commit_with_semaphore(user_id, user_messages)
                     user_tasks.append(task)
 
-                # 等待所有用户任务完成
                 user_results = await asyncio.gather(*user_tasks, return_exceptions=True)
 
             return {

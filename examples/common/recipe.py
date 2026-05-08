@@ -66,7 +66,7 @@ class Recipe:
         Returns:
             List of search results with content and scores
         """
-        # print(f"🔍 Searching for: '{query}'")
+        # print(f" Searching for: '{query}'")
 
         # Search all resources or specific target
         # `find` has better performance, but not so smart
@@ -136,7 +136,7 @@ class Recipe:
             "max_tokens": max_tokens,
         }
 
-        print(f"🤖 Calling LLM: {self.model}")
+        print(f" Calling LLM: {self.model}")
         response = requests.post(url, json=payload, headers=headers)
         response.raise_for_status()
 
@@ -156,7 +156,7 @@ class Recipe:
         chat_history: Optional[List[Dict[str, str]]] = None,
     ) -> Dict[str, Any]:
         """
-        Full RAG pipeline: search → retrieve → generate
+        Full RAG pipeline: search  retrieve  generate
 
         Args:
             user_query: User's question

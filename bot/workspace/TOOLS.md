@@ -25,7 +25,7 @@ openviking_list(uri: str, recursive: bool = False) -> str
 List all resources at a specified path.
 
 
-### ⚠️ CRITICAL: Commit Memories and Events
+###  CRITICAL: Commit Memories and Events
 ```
 openviking_memory_commit(session_id: str, messages: list) -> str
 ```
@@ -129,7 +129,7 @@ Use the `cron` tool to create scheduled reminders:
 cron(
     action="add",
     name="morning",
-    message="Good morning! ☀️",
+    message="Good morning! ",
     cron_expr="0 9 * * *"
 )
 
@@ -137,7 +137,7 @@ cron(
 cron(
     action="add",
     name="water",
-    message="Drink water! 💧",
+    message="Drink water! ",
     every_seconds=7200
 )
 ```

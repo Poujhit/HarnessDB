@@ -254,7 +254,7 @@ describe("ensureInstallRecord", () => {
 // Slot protection: non-interactive default behavior
 // (activateContextEngineSlot with force=false should NOT overwrite)
 // ---------------------------------------------------------------------------
-describe("activateContextEngineSlot — non-interactive default (force=false)", () => {
+describe("activateContextEngineSlot  non-interactive default (force=false)", () => {
   it("activates slot on empty config (no conflict)", () => {
     const p = writeTmpConfig({});
     const result = activateContextEngineSlot(p, false);
@@ -292,7 +292,7 @@ describe("activateContextEngineSlot — non-interactive default (force=false)", 
 // ---------------------------------------------------------------------------
 // checkVersionCompatibility edge cases
 // ---------------------------------------------------------------------------
-describe("checkVersionCompatibility — edge cases", () => {
+describe("checkVersionCompatibility  edge cases", () => {
   it("pre-release suffix is stripped before comparison", () => {
     expect(checkVersionCompatibility("0.5.0-beta.1")).toBe("compatible");
   });

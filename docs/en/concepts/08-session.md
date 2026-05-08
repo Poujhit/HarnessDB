@@ -4,7 +4,7 @@ Session manages conversation messages, tracks context usage, and extracts long-t
 
 ## Overview
 
-**Lifecycle**: Create → Interact → Commit
+**Lifecycle**: Create  Interact  Commit
 
 Getting a session by ID does not auto-create it by default. Use `client.get_session(..., auto_create=True)` when you want missing sessions to be created automatically.
 
@@ -106,7 +106,7 @@ commit() executes in two phases:
 4. Return `task_id`
 
 **Phase 2 (asynchronous background)**:
-5. Generate structured summary (LLM) → write `.abstract.md` and `.overview.md`
+5. Generate structured summary (LLM)  write `.abstract.md` and `.overview.md`
 6. Extract long-term memories
 7. Write `memory_diff.json` (memory change audit log) to archive directory
 8. Update active_count
@@ -138,25 +138,25 @@ Unfinished tasks
 
 | Category | Belongs to | Description | Mergeable |
 |----------|------------|-------------|-----------|
-| **profile** | user | User identity/attributes | ✅ |
-| **preferences** | user | User preferences | ✅ |
-| **entities** | user | Entities (people/projects) | ✅ |
-| **events** | user | Events/decisions | ❌ |
-| **cases** | agent | Problem + solution | ❌ |
-| **patterns** | agent | Reusable patterns | ✅ |
-| **tools** | agent | Tool usage knowledge and best practices | ✅ |
-| **skills** | agent | Skill execution knowledge and workflow strategies | ✅ |
+| **profile** | user | User identity/attributes |  |
+| **preferences** | user | User preferences |  |
+| **entities** | user | Entities (people/projects) |  |
+| **events** | user | Events/decisions |  |
+| **cases** | agent | Problem + solution |  |
+| **patterns** | agent | Reusable patterns |  |
+| **tools** | agent | Tool usage knowledge and best practices |  |
+| **skills** | agent | Skill execution knowledge and workflow strategies |  |
 
 ### Extraction Flow
 
 ```
-Messages → LLM Extract → Candidate Memories
-              ↓
-Vector Pre-filter → Find Similar Memories
-              ↓
-LLM Dedup Decision → candidate(skip/create/none) + item(merge/delete)
-              ↓
-Write to AGFS → Vectorize
+Messages  LLM Extract  Candidate Memories
+              
+Vector Pre-filter  Find Similar Memories
+              
+LLM Dedup Decision  candidate(skip/create/none) + item(merge/delete)
+              
+Write to AGFS  Vectorize
 ```
 
 ### Dedup Decisions
@@ -224,31 +224,31 @@ An empty `memory_diff.json` (all counts zero) is written even when no memory ope
 
 ```
 viking://session/{session_id}/
-├── messages.jsonl            # Current messages
-├── .abstract.md              # Current abstract
-├── .overview.md              # Current overview
-├── history/
-│   ├── archive_001/
-│   │   ├── messages.jsonl    # Written in Phase 1
-│   │   ├── .abstract.md      # Written in Phase 2 (background)
-│   │   ├── .overview.md      # Written in Phase 2 (background)
-│   │   ├── memory_diff.json  # Written in Phase 2 (background, memory change audit)
-│   │   └── .done             # Phase 2 completion marker
-│   └── archive_NNN/
-└── tools/
-    └── {tool_id}/tool.json
+ messages.jsonl            # Current messages
+ .abstract.md              # Current abstract
+ .overview.md              # Current overview
+ history/
+    archive_001/
+       messages.jsonl    # Written in Phase 1
+       .abstract.md      # Written in Phase 2 (background)
+       .overview.md      # Written in Phase 2 (background)
+       memory_diff.json  # Written in Phase 2 (background, memory change audit)
+       .done             # Phase 2 completion marker
+    archive_NNN/
+ tools/
+     {tool_id}/tool.json
 
 viking://user/memories/
-├── profile.md                # Append-only user profile
-├── preferences/
-├── entities/
-└── events/
+ profile.md                # Append-only user profile
+ preferences/
+ entities/
+ events/
 
 viking://agent/memories/
-├── cases/
-├── patterns/
-├── tools/
-└── skills/
+ cases/
+ patterns/
+ tools/
+ skills/
 ```
 
 ## Related Documents

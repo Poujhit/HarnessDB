@@ -46,24 +46,24 @@ The current metrics stack in OpenViking has four layers:
 
 ```text
 Business logic / HTTP requests / background tasks
-          │
-          ▼
+          
+          
       DataSource
    (event emission / state reads)
-          │
-          ▼
+          
+          
       Collector
  (semantic routing + labels)
-          │
-          ▼
+          
+          
     MetricRegistry
    (in-process metric store)
-          │
-          ▼
+          
+          
       Exporter
  (Prometheus text rendering)
-          │
-          ▼
+          
+          
        /metrics
 ```
 

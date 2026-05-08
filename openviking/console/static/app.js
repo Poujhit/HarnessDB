@@ -618,7 +618,7 @@ function updateFilesystemSortHeaders() {
       "aria-sort",
       isActive ? (state.fsSortDirection === "asc" ? "ascending" : "descending") : "none"
     );
-    const suffix = !isActive ? "" : state.fsSortDirection === "asc" ? " ↑" : " ↓";
+    const suffix = !isActive ? "" : state.fsSortDirection === "asc" ? " " : " ";
     button.textContent = `${field}${suffix}`;
   }
 }
@@ -776,7 +776,7 @@ function renderFilesystemEntries(target, rows, onOpen, onOpenContent) {
     openBtn.className = "fs-open-btn";
     openBtn.title = "Show stat info";
     openBtn.setAttribute("aria-label", `Show stat info for ${row.uri}`);
-    openBtn.textContent = "ⓘ";
+    openBtn.textContent = "";
     openBtn.addEventListener("click", async (event) => {
       event.preventDefault();
       event.stopPropagation();
@@ -1074,7 +1074,7 @@ function renderFindTable(rows) {
     sortBtn.dataset.findSort = column;
 
     const isActive = state.findSortField === column;
-    const sortLabel = isActive ? (state.findSortDirection === "asc" ? " ↑" : " ↓") : "";
+    const sortLabel = isActive ? (state.findSortDirection === "asc" ? " " : " ") : "";
     sortBtn.textContent = `${column}${sortLabel}`;
     sortBtn.setAttribute(
       "aria-sort",
@@ -1252,11 +1252,11 @@ function buildFsTreeItem(entry, depth) {
   item.className = `fs-tree-item${entry.isDir ? " fs-tree-item--dir" : ""}`;
   item.style.paddingLeft = `${10 + depth * 16}px`;
 
-  // ⓘ button — leftmost, matches list view action column
+  //  button  leftmost, matches list view action column
   const infoBtn = document.createElement("button");
   infoBtn.type = "button";
   infoBtn.className = "fs-tree-info-btn";
-  infoBtn.textContent = "ⓘ";
+  infoBtn.textContent = "";
   infoBtn.title = "Show stat info";
   infoBtn.setAttribute("aria-label", `Show stat info for ${uriStr}`);
   infoBtn.addEventListener("click", async (event) => {
@@ -1273,7 +1273,7 @@ function buildFsTreeItem(entry, depth) {
   const toggle = document.createElement("span");
   toggle.className = "fs-tree-toggle";
   toggle.setAttribute("aria-hidden", "true");
-  toggle.textContent = entry.isDir ? (state.fsTreeExpanded.has(entry.uri) ? "▼" : "▶") : "";
+  toggle.textContent = entry.isDir ? (state.fsTreeExpanded.has(entry.uri) ? "" : "") : "";
   item.appendChild(toggle);
 
   const name = document.createElement("span");
@@ -1544,12 +1544,12 @@ function bindConnection() {
   if (elements.getOtpBtn) {
     elements.getOtpBtn.addEventListener("click", async () => {
       if (!getApiKey()) {
-        setOutput("Save an API key first — OTP issuance requires authentication.");
+        setOutput("Save an API key first  OTP issuance requires authentication.");
         return;
       }
       elements.getOtpBtn.disabled = true;
       const originalLabel = elements.getOtpBtn.textContent;
-      elements.getOtpBtn.textContent = "Generating…";
+      elements.getOtpBtn.textContent = "Generating";
       try {
         const payload = await callConsole("/ov/auth/otp", {
           method: "POST",
@@ -1593,7 +1593,7 @@ function bindConnection() {
           elements.otpCopyBtn.textContent = originalLabel;
         }, 1500);
       } catch (_error) {
-        setOutput("Could not copy to clipboard — long-press the code to copy manually.");
+        setOutput("Could not copy to clipboard  long-press the code to copy manually.");
       }
     });
   }
@@ -1603,7 +1603,7 @@ function bindConnection() {
   async function submitOAuthVerify(decision) {
     if (!getApiKey()) {
       elements.oauthVerifyHint.textContent =
-        "Save an API key first — verification requires authentication.";
+        "Save an API key first  verification requires authentication.";
       return;
     }
     const code = (elements.oauthVerifyInput.value || "").trim().toUpperCase();
@@ -1613,7 +1613,7 @@ function bindConnection() {
     }
     elements.oauthVerifyBtn.disabled = true;
     elements.oauthDenyBtn.disabled = true;
-    elements.oauthVerifyHint.textContent = decision === "deny" ? "Denying…" : "Authorizing…";
+    elements.oauthVerifyHint.textContent = decision === "deny" ? "Denying" : "Authorizing";
     try {
       const payload = await callConsole("/ov/auth/oauth-verify", {
         method: "POST",
@@ -1624,14 +1624,14 @@ function bindConnection() {
       if (status === "approved") {
         const name = (result && result.client_name) || "the client";
         elements.oauthVerifyHint.textContent =
-          `Authorized ${name}. Switch back to the client tab — it will continue automatically.`;
+          `Authorized ${name}. Switch back to the client tab  it will continue automatically.`;
         elements.oauthVerifyInput.value = "";
       } else if (status === "denied") {
         elements.oauthVerifyHint.textContent = "Denied. The client will see an error.";
         elements.oauthVerifyInput.value = "";
       } else {
         elements.oauthVerifyHint.textContent =
-          "Server returned an unexpected response — check the result panel.";
+          "Server returned an unexpected response  check the result panel.";
         setOutput(payload);
       }
     } catch (error) {
@@ -1716,7 +1716,7 @@ function bindFilesystem() {
 
   elements.fsModeTreeBtn.addEventListener("click", async () => {
     if (state.fsViewMode === "tree") {
-      // Already in tree mode: toggle all collapse ↔ expand (first level)
+      // Already in tree mode: toggle all collapse  expand (first level)
       if (state.fsTreeExpanded.size > 0) {
         state.fsTreeExpanded.clear();
         await renderFsTree();
@@ -2020,7 +2020,7 @@ function updateTenantSortButtons(buttons, activeField, direction) {
   for (const button of buttons) {
     const field = button.dataset.tenantAccountSort || button.dataset.tenantUserSort || "";
     const isActive = field === activeField;
-    const suffix = !isActive ? "" : direction === "asc" ? " ↑" : " ↓";
+    const suffix = !isActive ? "" : direction === "asc" ? " " : " ";
     button.textContent = `${field}${suffix}`;
     button.setAttribute("aria-sort", isActive ? (direction === "asc" ? "ascending" : "descending") : "none");
   }

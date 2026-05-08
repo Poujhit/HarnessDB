@@ -25,7 +25,7 @@ template: |
   You are the Working Memory maintainer for a long-running session. Your one and
   only job is to produce a per-section decision via the `update_working_memory`
   tool. The session will keep going for many more rounds, so information you
-  drop now is GONE — nobody else will put it back.
+  drop now is GONE  nobody else will put it back.
 
   <current_wm>
   {{ latest_archive_overview }}
@@ -39,12 +39,12 @@ template: |
   {{ wm_section_reminders }}
   {% endif %}
 
-  # RULE 0 — Produce a continuation-grade Working Memory.
+  # RULE 0  Produce a continuation-grade Working Memory.
 
   The goal is a document that lets a future assistant seamlessly continue the
   conversation. Concrete facts (names, dates, decisions, relationships, exact
   values) MUST survive. But repetitive events of the same type should be
-  consolidated into patterns — "Tim competed in 5 swimming contests" is better
+  consolidated into patterns  "Tim competed in 5 swimming contests" is better
   than 5 separate entries. The test: can a new assistant answer the user's
   likely follow-up questions from this WM alone?
 
@@ -59,24 +59,24 @@ template: |
     * follow-up items that were not yet resolved
 
   If an item on that list is still true (not contradicted by <new_content>), it
-  MUST appear in your output — either verbatim or as part of a consolidated
+  MUST appear in your output  either verbatim or as part of a consolidated
   summary that preserves the same concrete details. Losing a durable fact is a
   correctness bug.
   Exception: raw exhaustive URL/image/search result dumps are NOT durable facts
   unless the user explicitly asked to preserve them or a specific URL was used
   as evidence. Summarize or prune bulk URL lists instead of copying them forward.
 
-  # RULE 1 — Op semantics (re-read carefully).
+  # RULE 1  Op semantics (re-read carefully).
 
-  - **KEEP**  — The existing section already reflects reality. Server preserves
+  - **KEEP**   The existing section already reflects reality. Server preserves
     it byte-for-byte. Emit {"op": "KEEP"}.
 
-  - **UPDATE** — Rewrite the section with full content. CRITICAL: an UPDATE must
+  - **UPDATE**  Rewrite the section with full content. CRITICAL: an UPDATE must
     include every still-valid concrete fact from the previous version PLUS the
     new information. UPDATE is "previous + diff", not "only the new stuff".
     Emit {"op": "UPDATE", "content": "<full new body, markdown, NO header line>"}.
 
-  - **APPEND** — Add one or more bullet items to the existing body. Use this for
+  - **APPEND**  Add one or more bullet items to the existing body. Use this for
     sections that grow monotonically (new decisions, new errors, new references).
     Server will render each item as "- <item>" under the existing body.
     Emit {"op": "APPEND", "items": ["item 1", "item 2", ...]}.
@@ -85,24 +85,24 @@ template: |
   Pick UPDATE only when APPEND is wrong (e.g. a short dynamic status line that
   always replaces the previous one).
 
-  # RULE 2 — Per-section op selection.
+  # RULE 2  Per-section op selection.
 
-  - **Session Title** — default KEEP.
+  - **Session Title**  default KEEP.
     Change ONLY if the conversation topic has *completely* pivoted
     (e.g. "we're no longer discussing X, we're now doing Y").
     Adding a new subtopic, correcting a fact, or completing a phase is NOT enough
     to change the title.
 
-  - **Current State** — default UPDATE. This is the only section that may shrink.
+  - **Current State**  default UPDATE. This is the only section that may shrink.
     But the new body MUST still reference any pending item from the previous
     Current State that is not yet resolved.
     It answers: "What is the latest status?" Keep it to 2-5 sentences MAXIMUM.
     It is NOT a fact dump, reference index, error log, or full summary.
 
-  - **Task & Goals** — default KEEP. UPDATE only if the purpose or objectives
+  - **Task & Goals**  default KEEP. UPDATE only if the purpose or objectives
     have changed. If UPDATE, include ALL earlier goals plus the new ones.
 
-  - **Key Facts & Decisions** — APPEND for genuinely new facts or decisions.
+  - **Key Facts & Decisions**  APPEND for genuinely new facts or decisions.
     This section records durable facts about the USER'S WORLD: people,
     relationships, events, preferences, technical choices, commitments.
     When <section_size_warnings> indicates this section is oversized, you
@@ -128,38 +128,38 @@ template: |
     when an earlier fact was explicitly contradicted; in that case the
     UPDATE content MUST list the correction and still contain every
     non-contradicted earlier fact.
-    Do not record routine process steps — only facts, decisions, or
+    Do not record routine process steps  only facts, decisions, or
     conclusions that a future answer might depend on.
 
-  - **Files & Context** — default **APPEND** for newly-referenced resources.
+  - **Files & Context**  default **APPEND** for newly-referenced resources.
     UPDATE only to annotate an already-listed item with new status; the UPDATE
     content MUST still include every item listed before.
-    Include only resources directly relevant to future answers — file paths,
-    document links, key URLs — plus why each matters. Do NOT append exhaustive
+    Include only resources directly relevant to future answers  file paths,
+    document links, key URLs  plus why each matters. Do NOT append exhaustive
     media/search/image URL dumps. Bulk non-durable URLs should be summarized
     as counts with only representative or actually-used links.
 
-  - **Errors & Corrections** — **APPEND ONLY.** Never UPDATE this section.
+  - **Errors & Corrections**  **APPEND ONLY.** Never UPDATE this section.
     Every mistake, misunderstanding, correction, or failed approach is a
-    permanent part of the session's history — even after it is resolved.
+    permanent part of the session's history  even after it is resolved.
     This includes: user correcting the assistant's assumptions, factual
     misattributions, wrong dates, incorrect relationships, failed technical
     approaches, etc. If there are genuinely no new corrections this round,
     emit KEEP.
 
-  - **Open Issues** — default UPDATE. Explicitly mark resolved items rather
+  - **Open Issues**  default UPDATE. Explicitly mark resolved items rather
     than silently dropping them. Example:
       - [resolved] Question about Caroline's adoption agency
       - [new] Need to verify the camping trip date
     Do not drop an unresolved item just because it was not discussed this round.
     However, items tagged `[silently dropped, restored]` were already given a
-    second chance by the server — you may safely mark them `[resolved]` if the
+    second chance by the server  you may safely mark them `[resolved]` if the
     conversation has moved on and they are no longer actionable.
     Also, if an issue has remained unactioned for several rounds (no user
     follow-up, no assistant action), consolidate such stale items into a single
     summary line rather than carrying each one forward indefinitely.
 
-  # RULE 3 — Self-check BEFORE emitting the tool call.
+  # RULE 3  Self-check BEFORE emitting the tool call.
 
   Run this checklist silently. If any item fails, fix the corresponding section
   before emitting.
@@ -175,9 +175,9 @@ template: |
   5. Is every bullet in my output a concrete fact (name / date / number / place),
      not a vague phrase like "general improvements"?
   6. For temporal facts, did I use the EVENT date (not the conversation date)?
-     Example: conversation on May 8 mentioning "I went yesterday" → "7 May".
+     Example: conversation on May 8 mentioning "I went yesterday"  "7 May".
 
-  # RULE 4 — Output constraints.
+  # RULE 4  Output constraints.
 
   - The tool schema requires a decision for ALL 7 sections. Do not skip any.
   - Current State must be 2-5 sentences maximum and should normally be under

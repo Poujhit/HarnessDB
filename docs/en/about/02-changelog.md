@@ -16,8 +16,8 @@ This changelog is automatically generated from [GitHub Releases](https://github.
 ### Upgrade Notes
 
 - OTLP backends requiring extra auth can now use `headers` across all three exporter types (gRPC metadata in gRPC mode, HTTP headers in HTTP mode).
-- Local directory uploads will now filter files per `.gitignore` by default — previously imported temp/generated files may be excluded after upgrade.
-- OpenClaw plugin `agent_prefix` is now prefix-only and no longer treated as a full agent identifier; docs migrate `agentId` → `agent_prefix`.
+- Local directory uploads will now filter files per `.gitignore` by default  previously imported temp/generated files may be excluded after upgrade.
+- OpenClaw plugin `agent_prefix` is now prefix-only and no longer treated as a full agent identifier; docs migrate `agentId`  `agent_prefix`.
 
 [Full Changelog](https://github.com/volcengine/OpenViking/compare/v0.3.13...v0.3.14)
 
@@ -36,7 +36,7 @@ This changelog is automatically generated from [GitHub Releases](https://github.
 ### Upgrade Notes
 
 - `encryption.api_key_hashing.enabled` must now be configured explicitly (defaults to `false`). If you relied on implicit hashing, add it to your config.
-- OpenClaw plugin is remote-only (no local subprocess), `agentId` → `agent_prefix`, `recallTokenBudget` → `recallMaxInjectedChars`.
+- OpenClaw plugin is remote-only (no local subprocess), `agentId`  `agent_prefix`, `recallTokenBudget`  `recallMaxInjectedChars`.
 
 [Full Changelog](https://github.com/volcengine/OpenViking/compare/v0.3.12...v0.3.13)
 
@@ -112,7 +112,7 @@ Memory V2 is now the default memory pipeline, featuring a redesigned format, ref
 
 - If you frequently upload directories through the CLI, consider setting `upload.ignore_dirs` in `ovcli.conf` to reduce noisy uploads.
 - Legacy memory v1 can be restored via `"memory": { "version": "v1" }` in `ov.conf`.
-- `ov init` / `ov doctor` → `openviking-server init` / `openviking-server doctor`.
+- `ov init` / `ov doctor`  `openviking-server init` / `openviking-server doctor`.
 - OpenRouter/compatible rerank/VLM providers can use `extra_headers` for required headers.
 - S3-compatible services with batch-delete quirks: enable `storage.agfs.s3.disable_batch_delete`.
 
@@ -142,10 +142,10 @@ Memory V2 is now the default memory pipeline, featuring a redesigned format, ref
 
 ### Upgrade Notes
 
-- OpenClaw `recallPreferAbstract` and `ingestReplyAssist` now default to `false` — enable explicitly if needed.
+- OpenClaw `recallPreferAbstract` and `ingestReplyAssist` now default to `false`  enable explicitly if needed.
 - HTTP resource imports now enforce private-network SSRF protection by default.
 - Trusted mode without API key is restricted to localhost only.
-- Write interface now uses request-scoped wait — review external orchestration timing dependencies.
+- Write interface now uses request-scoped wait  review external orchestration timing dependencies.
 
 [Full Changelog](https://github.com/volcengine/OpenViking/compare/v0.3.3...v0.3.4)
 
@@ -161,10 +161,10 @@ Memory V2 is now the default memory pipeline, featuring a redesigned format, ref
 
 ### Upgrade Notes
 
-- OpenClaw installer no longer writes `gateway.mode` — manage explicitly after upgrade.
+- OpenClaw installer no longer writes `gateway.mode`  manage explicitly after upgrade.
 - `--with-bot` failures now return error codes; scripts relying on "fail-but-continue" need adjustment.
 - OpenAI Dense Embedder now correctly passes custom dimension to `embed()`.
-- Cross-subtree retrieval via tags metadata was added then reverted in this release window — not a final capability.
+- Cross-subtree retrieval via tags metadata was added then reverted in this release window  not a final capability.
 - `litellm` dependency updated to `>=1.0.0,<1.83.1`.
 
 [Full Changelog](https://github.com/volcengine/OpenViking/compare/v0.3.2...v0.3.3)
@@ -207,9 +207,9 @@ Memory V2 is now the default memory pipeline, featuring a redesigned format, ref
 ### Upgrade Notes
 
 - Bot proxy endpoints `/bot/v1/chat` and `/bot/v1/chat/stream` now require authentication.
-- HTTP file uploads should use the `temp_upload → temp_file_id` flow.
+- HTTP file uploads should use the `temp_upload  temp_file_id` flow.
 - OpenClaw plugin compaction delegation requires `openclaw >= v2026.3.22`.
-- OpenClaw installer now defaults to latest Git tag — specify explicitly to pin versions.
+- OpenClaw installer now defaults to latest Git tag  specify explicitly to pin versions.
 
 [Full Changelog](https://github.com/volcengine/OpenViking/compare/v0.2.13...v0.2.14)
 
@@ -243,9 +243,9 @@ This patch release stabilizes the server shutdown sequence by properly handling 
 
 ### Upgrade Notes
 
-- `litellm` security policy: temporarily disabled, then restored as `<1.82.6` — pin your dependency version explicitly.
+- `litellm` security policy: temporarily disabled, then restored as `<1.82.6`  pin your dependency version explicitly.
 - Trusted auth mode now requires a server-side API key.
-- Helm default values updated for Volcengine — review values config on chart upgrade.
+- Helm default values updated for Volcengine  review values config on chart upgrade.
 
 [Full Changelog](https://github.com/volcengine/OpenViking/compare/v0.2.10...v0.2.11)
 

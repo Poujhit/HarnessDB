@@ -66,7 +66,7 @@ class CodeSkeleton:
         # Header
         lines.append(f"# {self.file_name} [{self.language}]")
 
-        # Module docstring — always single-line with "module:" label
+        # Module docstring  always single-line with "module:" label
         if self.module_doc:
             first = self.module_doc.split("\n")[0].strip()
             lines.append(f'module: "{first}"')

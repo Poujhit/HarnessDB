@@ -14,7 +14,7 @@
  *      transcript into the correct ovSessionId.
  *
  * Regular in-subagent hooks (PreToolUse, UserPromptSubmit, Stop) do NOT
- * fire — SubagentStart/Stop are the only two events we see for subagents.
+ * fire  SubagentStart/Stop are the only two events we see for subagents.
  */
 
 import { writeFile, mkdir } from "node:fs/promises";

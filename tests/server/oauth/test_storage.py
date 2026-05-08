@@ -14,7 +14,7 @@ from openviking.server.oauth.otp import generate_otp, hash_secret
 from openviking.server.oauth.storage import OAuthStore
 
 # Test stand-in for an API key fingerprint. Real fps come from
-# APIKeyManager.get_user_key_fingerprint() — sha256 hex, 64 chars.
+# APIKeyManager.get_user_key_fingerprint()  sha256 hex, 64 chars.
 _FP = "a" * 64
 _FP_OTHER = "b" * 64
 
@@ -154,7 +154,7 @@ async def test_otp_double_consume_only_one_wins(store):
 
 @pytest.mark.asyncio
 async def test_otp_concurrent_consume_race(store):
-    """Two coroutines racing to consume the same OTP — exactly one wins."""
+    """Two coroutines racing to consume the same OTP  exactly one wins."""
     otp = generate_otp()
     await store.insert_otp(
         otp_plain=otp,
@@ -172,7 +172,7 @@ async def test_otp_concurrent_consume_race(store):
 @pytest.mark.asyncio
 async def test_otp_expired_rejected(store):
     otp = generate_otp()
-    # ttl=60 but we monkey-patch expiry by inserting and waiting — instead,
+    # ttl=60 but we monkey-patch expiry by inserting and waiting  instead,
     # directly insert a stale row using a tiny ttl plus manual time travel.
     await store.insert_otp(
         otp_plain=otp,
@@ -286,7 +286,7 @@ async def test_refresh_replay_revokes_chain(store):
     # Consume rt1 (rotate to rt2). Then attacker replays rt1.
     assert await store.consume_refresh(token_plain=rt1, replaced_by_plain=rt2) is not None
     assert await store.consume_refresh(token_plain=rt1, replaced_by_plain=None) is None
-    # Detection — caller now revokes the chain.
+    # Detection  caller now revokes the chain.
     revoked = await store.revoke_chain(client_id="cx", account_id="acct", user_id="user")
     assert revoked >= 2  # rt2 and rt3 still active before revoke
     # Both rt2 and rt3 must now be unusable.
@@ -362,7 +362,7 @@ async def test_revoke_user_tokens_cascades(store):
         token_plain="at-other",
         client_id="cx",
         account_id="acct",
-        user_id="bob",  # different user — must NOT be revoked
+        user_id="bob",  # different user  must NOT be revoked
         role="user",
         scope=None,
         resource=None,
@@ -403,8 +403,8 @@ async def test_revoke_user_tokens_cascades(store):
 
 @pytest.mark.asyncio
 async def test_gc_keeps_refresh_tombstones_until_natural_expiry(store):
-    """RFC 9700 §4.14 replay detection needs consumed-but-unexpired tombstones
-    to stick around — only after the original expires_at can we GC them."""
+    """RFC 9700 4.14 replay detection needs consumed-but-unexpired tombstones
+    to stick around  only after the original expires_at can we GC them."""
     rt = "rt-tomb"
     await store.insert_refresh(
         token_plain=rt,
@@ -417,13 +417,13 @@ async def test_gc_keeps_refresh_tombstones_until_natural_expiry(store):
         authorizing_key_fp=_FP,
         ttl_seconds=86400,  # 1 day, well beyond GC window
     )
-    # Consume (rotate) — row now has consumed=1 but is still within expires_at.
+    # Consume (rotate)  row now has consumed=1 but is still within expires_at.
     consumed = await store.consume_refresh(token_plain=rt, replaced_by_plain="rt-next")
     assert consumed is not None
     # GC must NOT delete the tombstone yet.
     await store.gc_expired()
     assert await store.is_refresh_known_but_consumed(rt) is True
-    # Backdate to past expiry — only now should GC reap it.
+    # Backdate to past expiry  only now should GC reap it.
     assert store._conn is not None
     store._conn.execute(
         "UPDATE oauth_refresh_tokens SET expires_at = ? WHERE token_hash = ?",

@@ -46,7 +46,7 @@ async def _new_session_with_message(client: httpx.AsyncClient) -> str:
     return session_id
 
 
-# ── Helper: create a mock commit that properly tracks tasks ──
+#  Helper: create a mock commit that properly tracks tasks 
 
 
 def _make_tracked_commit(behavior="instant", result_overrides=None, gate=None, started=None):
@@ -113,7 +113,7 @@ def _make_tracked_commit(behavior="instant", result_overrides=None, gate=None, s
     return mock_commit
 
 
-# ── Commit returns task_id ──
+#  Commit returns task_id 
 
 
 async def test_commit_returns_task_id(api_client):
@@ -133,11 +133,11 @@ async def test_commit_returns_task_id(api_client):
     await asyncio.sleep(0.2)
 
 
-# ── Task lifecycle: pending → running → completed ──
+#  Task lifecycle: pending  running  completed 
 
 
 async def test_task_lifecycle_success(api_client):
-    """Task should transition pending→running→completed on success."""
+    """Task should transition pendingrunningcompleted on success."""
     client, service = api_client
     session_id = await _new_session_with_message(client)
 
@@ -175,7 +175,7 @@ async def test_task_lifecycle_success(api_client):
     assert result["result"]["memories_extracted"] == {"profile": 3, "preferences": 2}
 
 
-# ── Task lifecycle: pending → running → failed ──
+#  Task lifecycle: pending  running  failed 
 
 
 async def test_task_lifecycle_failure(api_client):
@@ -227,7 +227,7 @@ async def test_task_failed_when_memory_extraction_raises(api_client):
     assert "memory_extraction_failed" in result["error"]
 
 
-# ── Duplicate commit acceptance ──
+#  Duplicate commit acceptance 
 
 
 async def test_duplicate_commit_returns_second_task(api_client):
@@ -255,7 +255,7 @@ async def test_duplicate_commit_returns_second_task(api_client):
     await asyncio.sleep(0.1)
 
 
-# ── GET /tasks/{id} 404 ──
+#  GET /tasks/{id} 404 
 
 
 async def test_get_nonexistent_task_returns_404(api_client):
@@ -264,7 +264,7 @@ async def test_get_nonexistent_task_returns_404(api_client):
     assert resp.status_code == 404
 
 
-# ── GET /tasks list ──
+#  GET /tasks list 
 
 
 async def test_list_tasks(api_client):
@@ -299,7 +299,7 @@ async def test_list_tasks_filter_status(api_client):
         assert t["status"] == "completed"
 
 
-# ── Error sanitization in task ──
+#  Error sanitization in task 
 
 
 async def test_error_sanitized_in_task(api_client):
@@ -323,7 +323,7 @@ async def test_error_sanitized_in_task(api_client):
     assert "[REDACTED]" in error
 
 
-# ── add_resource task tracking ──
+#  add_resource task tracking 
 
 
 async def test_add_resource_async_returns_task_id(api_client):
@@ -380,7 +380,7 @@ async def test_add_resource_sync_no_task_id(api_client):
 
 
 async def test_add_resource_async_task_lifecycle(api_client):
-    """Async add_resource task should transition pending→running→completed."""
+    """Async add_resource task should transition pendingrunningcompleted."""
     client, service = api_client
 
     async def fake_add_resource(**kwargs):
@@ -458,7 +458,7 @@ async def test_add_resource_task_list_filter(api_client):
     assert matching[0]["task_type"] == "add_resource"
 
 
-# ── add_skill task tracking ──
+#  add_skill task tracking 
 
 
 async def test_add_skill_async_returns_task_id(api_client):

@@ -38,73 +38,64 @@ async def _wait_for_task(client: AsyncHTTPClient, task_id: str, timeout: float =
 def create_test_conversation_messages():
     """Create a conversation that should trigger memory extraction (Chinese with various memory types)"""
     return [
-        # ===== 个人信息（画像） =====
-        ("user", "你好，我叫李明，是一名软件工程师，在北京工作。"),
-        ("assistant", "你好李明！很高兴认识你。能介绍一下你自己吗？"),
-        ("user", "好的，我今年28岁，浙江杭州人，现在在网易工作，主要做后端开发。"),
-        ("assistant", "很厉害！你在网易做什么项目？"),
-        # ===== 个人偏好 =====
+        ("user", ""),
+        ("assistant", ""),
+        ("user", "28"),
+        ("assistant", ""),
         (
             "user",
-            "我负责推荐系统相关的开发。对了，我喜欢喝咖啡，每天早上都要喝一杯美式咖啡，不加糖。",
+            "",
         ),
-        ("assistant", "喝咖啡是个好习惯！你对咖啡有什么特别的偏好吗？"),
+        ("assistant", ""),
         (
             "user",
-            "是的，我只喝浅烘焙的咖啡豆，而且必须是来自埃塞俄比亚的耶加雪菲，酸度要高一些的。",
+            "",
         ),
-        ("assistant", "很讲究啊！除了咖啡，你还有什么其他爱好吗？"),
-        # ===== 兴趣爱好 =====
+        ("assistant", ""),
         (
             "user",
-            "我周末喜欢去爬山，北京周边的山我基本都爬过了，最喜欢的是香山，秋天的红叶特别美。",
+            "",
         ),
-        ("assistant", "爬山很锻炼身体！你一般和谁一起去？"),
+        ("assistant", ""),
         (
             "user",
-            "通常和我的女朋友张小红一起去，她也很喜欢户外运动，我们还一起加入了一个登山俱乐部。",
+            "",
         ),
-        # ===== 关系记忆 =====
-        ("assistant", "真好！你们在一起多久了？"),
+        ("assistant", ""),
         (
             "user",
-            "我们在一起三年了，是2023年的5月20日确定的关系，那天我们在西湖边散步，我向她表白的。",
+            "2023520",
         ),
-        ("assistant", "很浪漫的日子！你们有计划结婚吗？"),
-        # ===== 事件/计划 =====
-        ("user", "有的，我们打算明年春天结婚，婚礼地点初步定在杭州，具体时间还没定，大概是4月份。"),
-        ("assistant", "恭喜恭喜！杭州是个美丽的城市。"),
+        ("assistant", ""),
+        ("user", "4"),
+        ("assistant", ""),
         (
             "user",
-            "是的，我老家就是杭州的，所以想在那里办婚礼。我们还打算去云南度蜜月，想去大理和丽江。",
+            "",
         ),
-        # ===== Agent/项目相关记忆 =====
-        ("assistant", "听起来很棒！对了，你们现在在做什么项目？"),
-        ("user", "我们团队正在做OpenViking项目，这是一个Agent原生的上下文数据库。"),
-        ("assistant", "听起来很有意思！能详细说说吗？"),
+        ("assistant", ""),
+        ("user", "OpenVikingAgent"),
+        ("assistant", ""),
         (
             "user",
-            "好的，这个项目主要是帮助Agent更好地管理和记忆上下文信息，支持长期记忆的提取和存储。有两种主要的记忆类型：卡片（cards）用于知识笔记，采用Zettelkasten笔记法；事件（events）用于记录重要的决策和时间线。",
+            "AgentcardsZettelkastenevents",
         ),
-        ("assistant", "明白了！那技术架构是怎样的？"),
-        # ===== 技术知识/卡片 =====
+        ("assistant", ""),
         (
             "user",
-            "技术上，我们使用MemoryReAct模式结合LLM来分析对话和生成记忆操作。v2版本使用了YAML配置的模板系统，比v1的8个固定类别更灵活。",
+            "MemoryReActLLMv2YAMLv18",
         ),
-        ("assistant", "很有技术含量！你们团队有多少人？"),
-        # ===== 团队/组织信息 =====
+        ("assistant", ""),
         (
             "user",
-            "我们团队现在有8个人，包括3个前端、4个后端，还有1个产品经理。产品经理叫王芳，她特别擅长用户体验设计。",
+            "8341",
         ),
-        ("assistant", "团队配置很齐全！你们平时怎么协作？"),
-        # ===== 工作习惯 =====
+        ("assistant", ""),
         (
             "user",
-            "我们用敏捷开发，每周一上午开站会，周三进行技术评审，周五下午做代码回顾。我一般早上10点到公司，晚上8点左右下班。",
+            "108",
         ),
-        ("assistant", "很规律的工作节奏！"),
+        ("assistant", ""),
     ]
 
 
@@ -146,7 +137,6 @@ class TestCompressorV2EndToEnd:
         print(f"\nCreated session: {session_id}")
 
         # 2. Add conversation messages
-        # 设置一个测试用的会话时间（2023年4月2日）
         session_time = datetime(2023, 4, 2, 9, 36)
         session_time_str = session_time.isoformat()
 

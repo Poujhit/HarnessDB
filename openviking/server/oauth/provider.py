@@ -97,7 +97,7 @@ class OpenVikingOAuthProvider(
         self._authorize_page = authorize_page_path
         # Optional callback to look up a user's current role at refresh time.
         # When supplied, exchange_refresh_token will reject if the embedded
-        # role outranks the current role — mirrors the bearer-auth check so
+        # role outranks the current role  mirrors the bearer-auth check so
         # that `set_role` demotion can't be laundered through token rotation.
         # Wired in app.py from the APIKeyManager.
         self._role_resolver = role_resolver
@@ -120,20 +120,20 @@ class OpenVikingOAuthProvider(
         )
 
     async def register_client(self, client_info: OAuthClientInformationFull) -> None:
-        if client_info.client_id is None:  # pragma: no cover — SDK always sets it
+        if client_info.client_id is None:  # pragma: no cover  SDK always sets it
             raise RegistrationError(
                 error="invalid_client_metadata",
                 error_description="client_id is required",
             )
         # OpenViking treats every registered client as public + PKCE.
-        # We do not enforce client_secret on the token endpoint — get_client
+        # We do not enforce client_secret on the token endpoint  get_client
         # returns client_secret=None unconditionally, so the SDK's
         # ClientAuthenticator skips secret validation regardless of what
         # auth method was declared. To prevent confidential clients from
         # *thinking* they're getting secret-based auth (silent security
         # downgrade), we normalize whatever the registrar requested to
-        # "none" and log a warning. Real MCP clients use "none" anyway —
-        # RFC 8252 §8.4 says native apps MUST NOT use client_secret —
+        # "none" and log a warning. Real MCP clients use "none" anyway 
+        # RFC 8252 8.4 says native apps MUST NOT use client_secret 
         # but the OAuth 2.0 default that some SDKs fill in is
         # "client_secret_basic", which would otherwise fail the gate.
         requested = client_info.token_endpoint_auth_method
@@ -196,7 +196,7 @@ class OpenVikingOAuthProvider(
     async def load_authorization_code(
         self, client: OAuthClientInformationFull, authorization_code: str
     ) -> OVAuthorizationCode | None:
-        # We don't consume yet — SDK's TokenHandler verifies PKCE first, then
+        # We don't consume yet  SDK's TokenHandler verifies PKCE first, then
         # calls exchange_authorization_code. Use a non-destructive lookup.
         record = await self._store.peek_auth_code(authorization_code)
         if record is None:
@@ -294,10 +294,10 @@ class OpenVikingOAuthProvider(
         )
         if consumed is None:
             # Replay detection: if a previously-issued refresh token is being
-            # reused after consumption, RFC 9700 §4.14 requires invalidating
+            # reused after consumption, RFC 9700 4.14 requires invalidating
             # the entire token family. We go broader than per-(client, account,
             # user) chain and revoke ALL outstanding access + refresh + auth
-            # codes for the (account, user) pair — replay implies the chain is
+            # codes for the (account, user) pair  replay implies the chain is
             # compromised, and we'd rather force a full reauthorization than
             # risk leaving sibling tokens live.
             if await self._store.is_refresh_known_but_consumed(refresh_token.token):
@@ -345,7 +345,7 @@ class OpenVikingOAuthProvider(
         )
 
     async def revoke_token(self, token: OVAccessToken | OVRefreshToken) -> None:
-        # Idempotent — no error if already revoked / unknown.
+        # Idempotent  no error if already revoked / unknown.
         if isinstance(token, AccessToken):
             await self._store.revoke_access(token.token)
         else:
@@ -373,7 +373,7 @@ class OpenVikingOAuthProvider(
     ) -> OAuthToken:
         access = self._mint_access()
         refresh = new_refresh_override or self._mint_refresh()
-        # ``authorizing_key_fp`` should always be set — every legitimate flow
+        # ``authorizing_key_fp`` should always be set  every legitimate flow
         # records the fingerprint at OTP/oauth-verify time. We tolerate None
         # only because the dataclass default is None for upgrade safety; the
         # bearer-auth path will fail-closed against a NULL stored value, so a

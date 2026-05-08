@@ -5,11 +5,10 @@
   </picture>
 </a>
 
-### OpenViking：AI 智能体的上下文数据库
 
-[English](README.md) / 中文 / [日本語](README_JA.md)
+[English](README.md) /  / [](README_JA.md)
 
-<a href="https://www.openviking.ai">官网</a> · <a href="https://github.com/volcengine/OpenViking">GitHub</a> · <a href="https://github.com/volcengine/OpenViking/issues">问题反馈</a> · <a href="https://www.openviking.ai/docs">文档</a>
+<a href="https:
 
 [![][release-shield]][release-link]
 [![][github-stars-shield]][github-stars-link]
@@ -19,97 +18,86 @@
 [![][last-commit-shield]][last-commit-shield-link]
 
 
-👋 加入我们的社区
+ 
 
-📱 <a href="./docs/en/about/01-about-us.md#lark-group">飞书群</a> · <a href="./docs/en/about/01-about-us.md#wechat-group">微信群</a> · <a href="https://discord.com/invite/eHvx8E9XF3">Discord</a> · <a href="https://x.com/openvikingai">X</a>
+ <a href="./docs/en/about/01-about-us.md
 
 </div>
 
 ---
 
-## 概述
 
-### 智能体开发面临的挑战
 
-在 AI 时代，数据丰富，但高质量的上下文却难以获得。在构建 AI 智能体时，开发者经常面临以下挑战：
+ AI  AI 
 
-- **上下文碎片化**：记忆存储在代码中，资源在向量数据库中，技能分散在各处，难以统一管理。
-- **上下文需求激增**：智能体的长运行任务在每次执行时都会产生上下文。简单的截断或压缩会导致信息丢失。
-- **检索效果不佳**：传统 RAG 使用扁平化存储，缺乏全局视图，难以理解信息的完整上下文。
-- **上下文不可观察**：传统 RAG 的隐式检索链像黑盒，出错时难以调试。
-- **记忆迭代有限**：当前记忆只是用户交互的记录，缺乏智能体相关的任务记忆。
+- ****
+- ****
+- **** RAG 
+- **** RAG 
+- ****
 
-### OpenViking 解决方案
 
-**OpenViking** 是专为 AI 智能体设计的开源**上下文数据库**。
+**OpenViking**  AI ****
 
-我们的目标是为智能体定义一个极简的上下文交互范式，让开发者完全告别上下文管理的烦恼。OpenViking 抛弃了传统 RAG 的碎片化向量存储模型，创新性地采用 **"文件系统范式"** 来统一组织智能体所需的记忆、资源和技能。
+OpenViking  RAG  **""** 
 
-使用 OpenViking，开发者可以像管理本地文件一样构建智能体的大脑：
+ OpenViking
 
-- **文件系统管理范式** → **解决碎片化**：基于文件系统范式统一管理记忆、资源和技能。
-- **分层上下文加载** → **降低 Token 消耗**：L0/L1/L2 三层结构，按需加载，显著节省成本。
-- **目录递归检索** → **提升检索效果**：支持原生文件系统检索方式，结合目录定位和语义搜索，实现递归精准的上下文获取。
-- **可视化检索轨迹** → **可观察上下文**：支持目录检索轨迹可视化，让用户清晰观察问题根源，指导检索逻辑优化。
-- **自动会话管理** → **上下文自迭代**：自动压缩对话中的内容、资源引用、工具调用等，提取长期记忆，让智能体越用越聪明。
+- ****  ****
+- ****  ** Token **L0/L1/L2 
+- ****  ****
+- ****  ****
+- ****  ****
 
 ---
 
-## 快速开始
 
-### 前置条件
 
-在开始使用 OpenViking 之前，请确保您的环境满足以下要求：
+ OpenViking 
 
-- **Python 版本**：3.10 或更高版本
-- **Rust 工具链**：Cargo（从源码构建 RAGFS 和 CLI 组件需要）
-- **C++ 编译器**：GCC 9+ 或 Clang 11+（构建核心扩展需要，必须支持 C++17）
-- **操作系统**：Linux、macOS、Windows
-- **网络连接**：需要稳定的网络连接（用于下载依赖和访问模型服务）
+- **Python **3.10 
+- **Rust **Cargo RAGFS  CLI 
+- **C++ **GCC 9+  Clang 11+ C++17
+- ****LinuxmacOSWindows
+- ****
 
-### 1. 安装
 
-#### Python 包
 
 ```bash
 pip install openviking --upgrade --force-reinstall
 ```
 
-#### Rust CLI（可选）
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/volcengine/OpenViking/main/crates/ov_cli/install.sh | bash
 ```
 
-或从源码构建：
+
 
 ```bash
 cargo install --git https://github.com/volcengine/OpenViking ov_cli
 ```
 
-### 2. 模型准备
 
-OpenViking 需要以下模型能力：
-- **VLM 模型**：用于图像和内容理解
-- **Embedding 模型**：用于向量化和语义检索
+OpenViking 
+- **VLM **
+- **Embedding **
 
-#### 支持的 VLM 提供商
 
-OpenViking 支持多种 VLM 提供商：
+OpenViking  VLM 
 
-| 提供商 | 描述 | 设置方式 |
+|  |  |  |
 |----------|-------------|-------------|
-| `volcengine` | 火山引擎豆包模型 | [Volcengine 控制台](https://console.volcengine.com/ark/region:ark+cn-beijing/overview?briefPage=0&briefType=introduce&type=new&utm_content=OpenViking&utm_medium=devrel&utm_source=OWO&utm_term=OpenViking) |
-| `openai` | OpenAI 官方 API | [OpenAI 平台](https://platform.openai.com) |
-| `azure` | Azure OpenAI 服务 | [Azure OpenAI 服务](https://portal.azure.com) |
-| `openai-codex` | 通过 ChatGPT/Codex OAuth 使用 Codex VLM | 使用 `openviking-server init` |
+| `volcengine` |  | [Volcengine ](https://console.volcengine.com/ark/region:ark+cn-beijing/overview?briefPage=0&briefType=introduce&type=new&utm_content=OpenViking&utm_medium=devrel&utm_source=OWO&utm_term=OpenViking) |
+| `openai` | OpenAI  API | [OpenAI ](https://platform.openai.com) |
+| `azure` | Azure OpenAI  | [Azure OpenAI ](https://portal.azure.com) |
+| `openai-codex` |  ChatGPT/Codex OAuth  Codex VLM |  `openviking-server init` |
 
-#### 提供商特定说明
 
 <details>
-<summary><b>Volcengine (豆包)</b></summary>
+<summary><b>Volcengine ()</b></summary>
 
-Volcengine 支持模型名称和端点 ID。为简单起见，建议使用模型名称：
+Volcengine  ID
 
 ```json
 {
@@ -122,7 +110,7 @@ Volcengine 支持模型名称和端点 ID。为简单起见，建议使用模型
 }
 ```
 
-您也可以使用端点 ID（可在 [Volcengine ARK 控制台](https://console.volcengine.com/ark) 中找到）：
+ ID [Volcengine ARK ](https:
 
 ```json
 {
@@ -140,7 +128,7 @@ Volcengine 支持模型名称和端点 ID。为简单起见，建议使用模型
 <details>
 <summary><b>OpenAI</b></summary>
 
-使用 OpenAI 的官方 API：
+ OpenAI  API
 
 ```json
 {
@@ -153,7 +141,7 @@ Volcengine 支持模型名称和端点 ID。为简单起见，建议使用模型
 }
 ```
 
-您也可以使用自定义的 OpenAI 兼容端点：
+ OpenAI 
 
 ```json
 {
@@ -171,7 +159,7 @@ Volcengine 支持模型名称和端点 ID。为简单起见，建议使用模型
 <details>
 <summary><b>Azure OpenAI</b></summary>
 
-使用 Azure OpenAI 服务。`model` 字段需要填写 Azure 上的**部署名称（deployment name）**，而非模型官方名字：
+ Azure OpenAI `model`  Azure **deployment name**
 
 ```json
 {
@@ -185,21 +173,20 @@ Volcengine 支持模型名称和端点 ID。为简单起见，建议使用模型
 }
 ```
 
-> 💡 **提示**：
-> - `api_base` 填写你的 Azure OpenAI 资源端点，支持 `*.openai.azure.com` 和 `*.cognitiveservices.azure.com` 两种格式
-> - `api_version` 可选，默认值为 `2025-01-01-preview`
-> - `model` 必须与 Azure Portal 中创建的部署名称一致
+>  ****
+> - `api_base`  Azure OpenAI  `*.openai.azure.com`  `*.cognitiveservices.azure.com` 
+> - `api_version`  `2025-01-01-preview`
+> - `model`  Azure Portal 
 
 </details>
 
 <details>
-<summary><b>OpenAI Codex（OAuth）</b></summary>
+<summary><b>OpenAI CodexOAuth</b></summary>
 
-如果你希望通过 ChatGPT/Codex OAuth 会话来使用 Codex VLM，而不是标准 OpenAI API Key，可以这样配置：
+ ChatGPT/Codex OAuth  Codex VLM OpenAI API Key
 
 ```bash
 openviking-server init
-# 在向导中选择 OpenAI Codex
 openviking-server doctor
 ```
 
@@ -215,50 +202,47 @@ openviking-server doctor
 }
 ```
 
-> 💡 **提示**：
-> - 当 Codex OAuth 可用时，`openai-codex` 不需要 `vlm.api_key`
-> - OpenViking 会把自己的 Codex 鉴权状态保存在 `~/.openviking/codex_auth.json`
-> - 可以通过 `openviking-server doctor` 校验当前 Codex 鉴权是否可用
+>  ****
+> -  Codex OAuth `openai-codex`  `vlm.api_key`
+> - OpenViking  Codex  `~/.openviking/codex_auth.json`
+> -  `openviking-server doctor`  Codex 
 
 </details>
 
-### 3. 环境配置
 
-#### 本地模型快速配置 (Ollama)
 
-如果你想通过 [Ollama](https://ollama.ai) 使用本地模型运行 OpenViking，交互式向导会自动完成所有配置：
+ [Ollama](https:
 
 ```bash
 openviking-server init
 ```
 
-向导会：
-- 检测并安装 Ollama（如需要）
-- 根据你的硬件推荐并拉取合适的 embedding 和 VLM 模型
-- 生成可直接使用的 `ov.conf` 配置文件
 
-随时验证配置是否正确：
+-  Ollama
+-  embedding  VLM 
+-  `ov.conf` 
+
+
 
 ```bash
 openviking-server doctor
 ```
 
-`doctor` 会检查本地环境（配置文件、Python 版本、embedding/VLM 服务连通性、磁盘空间），无需启动服务器。
+`doctor` Python embedding/VLM 
 
-> 如果使用云端 API（火山引擎、OpenAI、Gemini 等），请继续下方的手动配置。
+>  APIOpenAIGemini 
 
-#### 服务器配置模板
 
-推荐的首次配置流程是：
+
 
 ```bash
 openviking-server init
 openviking-server doctor
 ```
 
-如果你在 `openviking-server init` 中选择了 `OpenAI Codex`，初始化向导会帮你导入已有 Codex 鉴权，或直接引导你完成登录。
+ `openviking-server init`  `OpenAI Codex` Codex 
 
-如果你更想手动配置，再创建 `~/.openviking/ov.conf`，复制前请删除注释：
+ `~/.openviking/ov.conf`
 
 ```json
 {
@@ -267,38 +251,37 @@ openviking-server doctor
   },
   "log": {
     "level": "INFO",
-    "output": "stdout"                 // 日志输出："stdout" 或 "file"
+    "output": "stdout"
   },
   "embedding": {
     "dense": {
-      "api_base" : "<api-endpoint>",   // API 端点地址
-      "api_key"  : "<your-api-key>",   // 模型服务 API Key
-      "provider" : "<provider-type>",  // 提供商类型："volcengine"、"openai"、"azure" 等
-      "api_version": "2025-01-01-preview", // （仅 azure）API 版本，可选，默认 "2025-01-01-preview"
-      "dimension": 1024,               // 向量维度
-      "model"    : "<model-name>"      // Embedding 模型名称或 Azure 部署名（如 doubao-embedding-vision-251215 或 text-embedding-3-large）
+      "api_base" : "<api-endpoint>",
+      "api_key"  : "<your-api-key>",
+      "provider" : "<provider-type>",
+      "api_version": "2025-01-01-preview",
+      "dimension": 1024,
+      "model"    : "<model-name>"
     },
-    "max_concurrent": 10               // 最大并发 embedding 请求（默认：10）
+    "max_concurrent": 10
   },
   "vlm": {
-    "api_base" : "<api-endpoint>",     // API 端点地址
-    "api_key"  : "<your-api-key>",     // 模型服务 API Key（openai-codex 可选）
-    "provider" : "<provider-type>",    // 提供商类型 (volcengine, openai, azure, openai-codex 等)
-    "api_version": "2025-01-01-preview", // （仅 azure）API 版本，可选，默认 "2025-01-01-preview"
-    "model"    : "<model-name>",       // VLM 模型名称或 Azure 部署名（如 doubao-seed-2-0-pro-260215 或 gpt-4-vision-preview）
-    "max_concurrent": 100              // 语义处理的最大并发 LLM 调用（默认：100）
+    "api_base" : "<api-endpoint>",
+    "api_key"  : "<your-api-key>",
+    "provider" : "<provider-type>",
+    "api_version": "2025-01-01-preview",
+    "model"    : "<model-name>",
+    "max_concurrent": 100
   }
 }
 ```
 
-> **注意**：对于 embedding 模型，支持 `volcengine`（豆包）、`openai`、`azure`、`jina`、`ollama`、`voyage`、`dashscope`、`minimax`、`cohere`、`vikingdb`、`gemini`（需 `pip install "google-genai>=1.0.0"`）、`litellm` 和 `local`。对于 VLM 模型，常见提供商包括 `volcengine`、`openai`、`openai-codex`、`kimi`、`glm`。
+> **** embedding  `volcengine``openai``azure``jina``ollama``voyage``dashscope``minimax``cohere``vikingdb``gemini` `pip install "google-genai>=1.0.0"``litellm`  `local` VLM  `volcengine``openai``openai-codex``kimi``glm`
 
-#### 服务器配置示例
 
-👇 展开查看您的模型服务的配置示例：
+ 
 
 <details>
-<summary><b>示例 1：使用 Volcengine（豆包模型）</b></summary>
+<summary><b> 1 Volcengine</b></summary>
 
 ```json
 {
@@ -307,7 +290,7 @@ openviking-server doctor
   },
   "log": {
     "level": "INFO",
-    "output": "stdout"                 // 日志输出："stdout" 或 "file"
+    "output": "stdout"
   },
   "embedding": {
     "dense": {
@@ -332,7 +315,7 @@ openviking-server doctor
 </details>
 
 <details>
-<summary><b>示例 2：使用 OpenAI 模型</b></summary>
+<summary><b> 2 OpenAI </b></summary>
 
 ```json
 {
@@ -341,7 +324,7 @@ openviking-server doctor
   },
   "log": {
     "level": "INFO",
-    "output": "stdout"                 // 日志输出："stdout" 或 "file"
+    "output": "stdout"
   },
   "embedding": {
     "dense": {
@@ -366,7 +349,7 @@ openviking-server doctor
 </details>
 
 <details>
-<summary><b>示例 3：使用 Azure OpenAI 模型</b></summary>
+<summary><b> 3 Azure OpenAI </b></summary>
 
 ```json
 {
@@ -399,45 +382,43 @@ openviking-server doctor
 }
 ```
 
-> 💡 **提示**：
-> - `model` 必须填写 Azure Portal 中创建的**部署名称**，而非模型官方名字
-> - `api_base` 支持 `*.openai.azure.com` 和 `*.cognitiveservices.azure.com` 两种端点格式
-> - Embedding 和 VLM 可以使用不同的 Azure 资源和 API Key
+>  ****
+> - `model`  Azure Portal ****
+> - `api_base`  `*.openai.azure.com`  `*.cognitiveservices.azure.com` 
+> - Embedding  VLM  Azure  API Key
 
 </details>
 
-#### 设置服务器配置环境变量
 
-创建配置文件后，设置环境变量指向它（Linux/macOS）：
+Linux/macOS
 
 ```bash
-export OPENVIKING_CONFIG_FILE=~/.openviking/ov.conf # 默认值
+export OPENVIKING_CONFIG_FILE=~/.openviking/ov.conf
 ```
 
-在 Windows 上，使用以下任一方式：
+ Windows 
 
-PowerShell：
+PowerShell
 
 ```powershell
 $env:OPENVIKING_CONFIG_FILE = "$HOME/.openviking/ov.conf"
 ```
 
-命令提示符 (cmd.exe)：
+ (cmd.exe)
 
 ```bat
 set "OPENVIKING_CONFIG_FILE=%USERPROFILE%\.openviking\ov.conf"
 ```
 
-> 💡 **提示**：您也可以将配置文件放在其他位置，只需在环境变量中指定正确路径。
+>  ****
 
-#### CLI/客户端配置示例
 
-你可以通过 `ov config setup-cli` 命令来以交互式方式初始化 CLI/客户端的配置。如果你有多个 openviking 服务器，你还可以通过 `ov config switch` 命令来切换到其他配置。
+ `ov config setup-cli`  CLI/ openviking  `ov config switch` 
 
-👇 展开查看您的 CLI/客户端的配置示例：
+  CLI/
 
 <details>
-<summary><b>示例：用于访问本地服务器的 ovcli.conf</b></summary>
+<summary><b> ovcli.conf</b></summary>
 
 ```json
 {
@@ -447,21 +428,21 @@ set "OPENVIKING_CONFIG_FILE=%USERPROFILE%\.openviking\ov.conf"
 }
 ```
 
-创建配置文件后，设置环境变量指向它（Linux/macOS）：
+Linux/macOS
 
 ```bash
-export OPENVIKING_CLI_CONFIG_FILE=~/.openviking/ovcli.conf # 默认值
+export OPENVIKING_CLI_CONFIG_FILE=~/.openviking/ovcli.conf
 ```
 
-在 Windows 上，使用以下任一方式：
+ Windows 
 
-PowerShell：
+PowerShell
 
 ```powershell
 $env:OPENVIKING_CLI_CONFIG_FILE = "$HOME/.openviking/ovcli.conf"
 ```
 
-命令提示符 (cmd.exe)：
+ (cmd.exe)
 
 ```bat
 set "OPENVIKING_CLI_CONFIG_FILE=%USERPROFILE%\.openviking\ovcli.conf"
@@ -469,234 +450,209 @@ set "OPENVIKING_CLI_CONFIG_FILE=%USERPROFILE%\.openviking\ovcli.conf"
 
 </details>
 
-### 4. 运行您的第一个示例
 
-> 📝 **前置条件**：确保您已完成上一步的配置（ov.conf 和 ovcli.conf）。
+>  ****ov.conf  ovcli.conf
 
-现在让我们运行一个完整的示例，体验 OpenViking 的核心功能。
+ OpenViking 
 
-#### 启动服务器
 
 ```bash
 openviking-server doctor
 openviking-server
 ```
 
-如果你的 `vlm.provider` 是 `openai-codex`，`openviking-server doctor` 已经会校验 Codex 鉴权。
+ `vlm.provider`  `openai-codex``openviking-server doctor`  Codex 
 
-或者您可以在后台运行
+
 
 ```bash
 nohup openviking-server > /data/log/openviking.log 2>&1 &
 ```
 
-#### 运行 CLI
 
 ```bash
 ov status
 ov add-resource https://github.com/volcengine/OpenViking # --wait
 ov ls viking://resources/
 ov tree viking://resources/volcengine -L 2
-# 如果没有使用 --wait，等待一段时间以进行语义处理
 ov find "what is openviking"
 ov grep "openviking" --uri viking://resources/volcengine/OpenViking/docs/zh
 ```
 
-恭喜！您已成功运行 OpenViking 🎉
+ OpenViking 
 
-### VikingBot 快速开始
 
-VikingBot 是构建在 OpenViking 之上的 AI 智能体框架。以下是快速开始指南：
+VikingBot  OpenViking  AI 
 
 ```bash
-# 选项 1：从 PyPI 安装 VikingBot（推荐大多数用户使用）
 pip install "openviking[bot]"
 
-# 选项 2：从源码安装 VikingBot（用于开发）
 uv pip install -e ".[bot]"
 
-# 启动 OpenViking 服务器（同时启动 Bot）
 openviking-server --with-bot
 
-# 在另一个终端启动交互式聊天
 ov chat
 ```
 
 ---
 
-## 服务器部署详情
 
-对于生产环境，我们建议将 OpenViking 作为独立的 HTTP 服务运行，为您的 AI 智能体提供持久、高性能的上下文支持。
+ OpenViking  HTTP  AI 
 
-🚀 **在云端部署 OpenViking**：
-为确保最佳的存储性能和数据安全，我们建议在 **火山引擎弹性计算服务 (ECS)** 上使用 **veLinux** 操作系统进行部署。我们准备了详细的分步指南，帮助您快速上手。
+ ** OpenViking**
+ ** (ECS)**  **veLinux** 
 
-👉 **[查看：服务器部署与 ECS 设置指南](./docs/zh/getting-started/03-quickstart-server.md)**
+ **[ ECS ](./docs/zh/getting-started/03-quickstart-server.md)**
 
 
-## OpenClaw 上下文插件详情
 
-* 测试集：基于 LoCoMo10(https://github.com/snap-research/locomo) 的长程对话进行效果测试（去除无真值的 category5 后，共 1540 条 case）
-* 实验组：因用户在使用 OpenViking 时可能不关闭 OpenClaw 原生记忆，所以增加是否开关原生记忆的实验组
-* OpenViking 版本：0.1.18
-* 模型：seed-2.0-code
-* 评测脚本：https://github.com/ZaynJarvis/openclaw-eval/tree/main
+*  LoCoMo10(https:
+*  OpenViking  OpenClaw 
+* OpenViking 0.1.18
+* seed-2.0-code
+* https://github.com/ZaynJarvis/openclaw-eval/tree/main
 
-| 实验组 |	任务完成率 | 成本：输入 token (总计) |
+|  |	 |  token () |
 |----------|------------------|------------------|
 | OpenClaw(memory-core) |	35.65% |	24,611,530 |
 | OpenClaw + LanceDB (-memory-core) |	44.55% |	51,574,530 |
 | OpenClaw + OpenViking Plugin (-memory-core)	| 52.08% |	4,264,396 |
 | OpenClaw + OpenViking Plugin (+memory-core)	| 51.23% |	2,099,622 |
 
-* 实验结论：
-结合 OpenViking 后，若仍开启原生记忆，效果在原 OpenClaw 上提升 43%，输入 token 成本降低 91%；在 LanceDB 上效果提升 15%，输入 token 降低 96%。若关闭原生记忆，效果在原 OpenClaw 上提升 49%，输入 token 成本降低 83%；在 LanceDB 上效果提升 17%，输入 token 降低 92%。
+* 
+ OpenViking  OpenClaw  43% token  91% LanceDB  15% token  96% OpenClaw  49% token  83% LanceDB  17% token  92%
 
-👉 **[查看：OpenClaw 上下文插件](examples/openclaw-plugin/README_CN.md)**
+ **[OpenClaw ](examples/openclaw-plugin/README_CN.md)**
 
-👉 **[查看：OpenCode 记忆插件示例](examples/opencode-memory-plugin/README_CN.md)**
+ **[OpenCode ](examples/opencode-memory-plugin/README_CN.md)**
 
-👉 **[查看：Claude Code 记忆插件示例](examples/claude-code-memory-plugin/README_CN.md)**
+ **[Claude Code ](examples/claude-code-memory-plugin/README_CN.md)**
 
-## VikingBot 部署详情
 
-OpenViking 有一个类似 nanobot 的机器人用于交互工作，现已可用。
+OpenViking  nanobot 
 
-👉 **[查看：使用 VikingBot 部署服务器](bot/README_CN.md)**
+ **[ VikingBot ](bot/README_CN.md)**
 
 --
 
-## 核心概念
 
-运行第一个示例后，让我们深入了解 OpenViking 的设计理念。这五个核心概念与前面提到的解决方案一一对应，共同构建了一个完整的上下文管理系统：
+ OpenViking 
 
-### 1. 文件系统管理范式 → 解决碎片化
 
-我们不再将上下文视为扁平的文本切片，而是将它们统一到一个抽象的虚拟文件系统中。无论是记忆、资源还是能力，都映射到 `viking://` 协议下的虚拟目录中，每个都有唯一的 URI。
+ `viking:
 
-这种范式赋予智能体前所未有的上下文操作能力，使它们能够像开发者一样，通过 `ls` 和 `find` 等标准命令精确、确定地定位、浏览和操作信息。这将上下文管理从模糊的语义匹配转变为直观、可追踪的"文件操作"。了解更多：[Viking URI](./docs/zh/concepts/04-viking-uri.md) | [上下文类型](./docs/zh/concepts/02-context-types.md)
+ `ls`  `find` ""[Viking URI](./docs/zh/concepts/04-viking-uri.md) | [](./docs/zh/concepts/02-context-types.md)
 
 ```
 viking://
-├── resources/              # 资源：项目文档、代码库、网页等
-│   ├── my_project/
-│   │   ├── docs/
-│   │   │   ├── api/
-│   │   │   └── tutorials/
-│   │   └── src/
-│   └── ...
-├── user/                   # 用户：个人偏好、习惯等
-│   └── memories/
-│       ├── preferences/
-│       │   ├── writing_style
-│       │   └── coding_habits
-│       └── ...
-└── agent/                  # 智能体：技能、指令、任务记忆等
-    ├── skills/
-    │   ├── search_code
-    │   ├── analyze_data
-    │   └── ...
-    ├── memories/
-    └── instructions/
+ resources/
+    my_project/
+       docs/
+          api/
+          tutorials/
+       src/
+    ...
+ user/
+    memories/
+        preferences/
+           writing_style
+           coding_habits
+        ...
+ agent/
+     skills/
+        search_code
+        analyze_data
+        ...
+     memories/
+     instructions/
 ```
 
-### 2. 分层上下文加载 → 降低 Token 消耗
 
-一次性将大量上下文塞入提示不仅昂贵，而且容易超出模型窗口并引入噪声。OpenViking 在写入时自动将上下文处理为三个级别：
-- **L0 (摘要)**：一句话摘要，用于快速检索和识别。
-- **L1 (概览)**：包含核心信息和使用场景，用于智能体在规划阶段的决策。
-- **L2 (详情)**：完整的原始数据，供智能体在绝对必要时深度阅读。
+OpenViking 
+- **L0 ()**
+- **L1 ()**
+- **L2 ()**
 
-了解更多：[上下文分层](./docs/zh/concepts/03-context-layers.md)
+[](./docs/zh/concepts/03-context-layers.md)
 
 ```
 viking://resources/my_project/
-├── .abstract               # L0 层：摘要（~100 tokens）- 快速相关性检查
-├── .overview               # L1 层：概览（~2k tokens）- 理解结构和关键点
-├── docs/
-│   ├── .abstract          # 每个目录都有对应的 L0/L1 层
-│   ├── .overview
-│   ├── api/
-│   │   ├── .abstract
-│   │   ├── .overview
-│   │   ├── auth.md        # L2 层：完整内容 - 按需加载
-│   │   └── endpoints.md
-│   └── ...
-└── src/
-    └── ...
+ .abstract
+ .overview
+ docs/
+    .abstract
+    .overview
+    api/
+       .abstract
+       .overview
+       auth.md
+       endpoints.md
+    ...
+ src/
+     ...
 ```
 
-### 3. 目录递归检索 → 提升检索效果
 
-单一向量检索难以应对复杂的查询意图。OpenViking 设计了创新的**目录递归检索策略**，深度集成多种检索方法：
+OpenViking ****
 
-1. **意图分析**：通过意图分析生成多个检索条件。
-2. **初始定位**：使用向量检索快速定位初始切片所在的高分目录。
-3. **精细探索**：在该目录内进行二次检索，并将高分结果更新到候选集。
-4. **递归深入**：如果存在子目录，则逐层递归重复二次检索步骤。
-5. **结果聚合**：最终获取最相关的上下文返回。
+1. ****
+2. ****
+3. ****
+4. ****
+5. ****
 
-这种"先锁定高分目录，再精细化内容探索"的策略不仅找到语义最佳匹配的片段，还能理解信息所在的完整上下文，从而提高检索的全局性和准确性。了解更多：[检索机制](./docs/zh/concepts/07-retrieval.md)
+""[](./docs/zh/concepts/07-retrieval.md)
 
-### 4. 可视化检索轨迹 → 可观察上下文
 
-OpenViking 的组织采用分层虚拟文件系统结构。所有上下文以统一格式集成，每个条目对应一个唯一的 URI（如 `viking://` 路径），打破了传统的扁平黑盒管理模式，具有清晰易懂的层次结构。
+OpenViking  URI `viking:
 
-检索过程采用目录递归策略。每次检索的目录浏览和文件定位轨迹被完整保留，让用户能够清晰观察问题的根源，指导检索逻辑的优化。了解更多：[检索机制](./docs/zh/concepts/07-retrieval.md)
+[](./docs/zh/concepts/07-retrieval.md)
 
-### 5. 自动会话管理 → 上下文自迭代
 
-OpenViking 内置了记忆自迭代循环。在每个会话结束时，开发者可以主动触发记忆提取机制。系统将异步分析任务执行结果和用户反馈，并自动更新到用户和智能体记忆目录。
+OpenViking 
 
-- **用户记忆更新**：更新与用户偏好相关的记忆，使智能体响应更好地适应用户需求。
-- **智能体经验积累**：从任务执行经验中提取操作技巧和工具使用经验等核心内容，辅助后续任务的高效决策。
+- ****
+- ****
 
-这使得智能体能够通过与世界的交互"越用越聪明"，实现自我进化。了解更多：[会话管理](./docs/zh/concepts/08-session.md)
+""[](./docs/zh/concepts/08-session.md)
 
 ---
 
-## 深入阅读
 
-### 文档
 
-更多详情，请访问我们的[完整文档](./docs/zh/)。
+[](./docs/zh/)
 
-### 社区与团队
 
-更多详情，请参见：**[关于我们](./docs/zh/about/01-about-us.md)**
+**[](./docs/zh/about/01-about-us.md)**
 
-### 加入社区
 
-OpenViking 仍处于早期阶段，有许多改进和探索的空间。我们真诚邀请每一位对 AI 智能体技术充满热情的开发者：
+OpenViking  AI 
 
-- 为我们点亮一颗珍贵的 **Star**，给我们前进的动力。
-- 访问我们的[**官网**](https://www.openviking.ai)了解我们传达的理念，并通过[**文档**](https://www.openviking.ai/docs)在您的项目中使用它。感受它带来的变化，并给我们最真实的体验反馈。
-- 加入我们的社区，分享您的见解，帮助回答他人的问题，共同创造开放互助的技术氛围：
-  - 📱 **飞书群**：扫码加入 → [查看二维码](./docs/en/about/01-about-us.md#lark-group)
-  - 💬 **微信群**：扫码添加助手 → [查看二维码](./docs/en/about/01-about-us.md#wechat-group)
-  - 🎮 **Discord**：[加入 Discord 服务器](https://discord.com/invite/eHvx8E9XF3)
-  - 🐦 **X (Twitter)**：[关注我们](https://x.com/openvikingai)
-- 成为**贡献者**，无论是提交错误修复还是贡献新功能，您的每一行代码都将是 OpenViking 成长的重要基石。
+-  **Star**
+- [****](https:
+- 
+  -  ****  [](./docs/en/about/01-about-us.md#lark-group)
+  -  ****  [](./docs/en/about/01-about-us.md#wechat-group)
+  -  **Discord**[ Discord ](https://discord.com/invite/eHvx8E9XF3)
+  -  **X (Twitter)**[](https://x.com/openvikingai)
+- **** OpenViking 
 
-让我们共同努力，定义和构建 AI 智能体上下文管理的未来。旅程已经开始，期待您的参与！
+ AI 
 
-### Star 趋势
 
 [![Star History Chart](https://api.star-history.com/svg?repos=volcengine/OpenViking&type=timeline&legend=top-left)](https://www.star-history.com/#volcengine/OpenViking&type=timeline&legend=top-left)
 
-## 安全与隐私
 
-本项目高度重视安全问题。
-有关漏洞报告方式和受支持版本，请参见 [SECURITY.md](SECURITY.md)
 
-## 许可证
+ [SECURITY.md](SECURITY.md)
 
-OpenViking 项目不同组件采用不同的开源协议：
 
-- **主项目**: AGPLv3 - 详情请参见 [LICENSE](./LICENSE) 文件
-- **crates/ov_cli**: Apache 2.0 - 详情请参见 [LICENSE](./crates/ov_cli/LICENSE) 文件
-- **examples**: Apache 2.0 - 详情请参见 [LICENSE](./examples/LICENSE) 文件
-- **third_party**: 保留各三方项目的原有协议
+OpenViking 
+
+- ****: AGPLv3 -  [LICENSE](./LICENSE) 
+- **crates/ov_cli**: Apache 2.0 -  [LICENSE](./crates/ov_cli/LICENSE) 
+- **examples**: Apache 2.0 -  [LICENSE](./examples/LICENSE) 
+- **third_party**: 
 
 
 <!-- Link Definitions -->

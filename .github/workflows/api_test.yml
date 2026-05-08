@@ -131,7 +131,7 @@ jobs:
           RAGFS_SO_COUNT=$(ls -1 "$RAGFS_LIB_DIR"/ragfs_python*.so "$RAGFS_LIB_DIR"/ragfs_python*.pyd "$RAGFS_LIB_DIR"/ragfs_python*.dylib 2>/dev/null | wc -l | tr -d '[:space:]' || echo "0")
           
           if [ "$RAGFS_SO_COUNT" -gt 0 ]; then
-            echo "✅ ragfs_python native extension already exists:"
+            echo " ragfs_python native extension already exists:"
             ls -la "$RAGFS_LIB_DIR"/ragfs_python*
             exit 0
           fi
@@ -144,7 +144,7 @@ jobs:
           
           WHL_FILE=$(ls -1 "$TMPDIR_RAGFS"/ragfs_python-*.whl 2>/dev/null | head -1)
           if [ -z "$WHL_FILE" ]; then
-            echo "❌ ERROR: maturin build produced no wheel"
+            echo " ERROR: maturin build produced no wheel"
             ls -la "$TMPDIR_RAGFS"/
             exit 1
           fi

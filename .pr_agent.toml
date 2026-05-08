@@ -2,7 +2,7 @@
 # Qodo PR-Agent Configuration for OpenViking
 # =============================================================================
 # OpenViking: polyglot (Python/TypeScript/Rust) context database for AI agents.
-# By ByteDance/Volcengine — AGPL-3.0 licensed.
+# By ByteDance/Volcengine  AGPL-3.0 licensed.
 #
 # Rules derived from: real bug history (PRs #505, #728, #749, #740/#745),
 # codebase conventions, CI pipeline (ruff, mypy, pytest), and Qodo best
@@ -110,7 +110,7 @@ description = "Apply when the PR modifies Rust source files (src/*.rs) or Cargo.
 [pr_reviewer]
 persistent_comment = true
 final_update_message = true
-# Increased from default 3 → 8 because OpenViking PRs often span multiple
+# Increased from default 3  8 because OpenViking PRs often span multiple
 # subsystems (Python core + TypeScript bot + config) with cross-cutting concerns.
 num_max_findings = 8
 enable_intro_text = true
@@ -121,9 +121,9 @@ publish_output_no_suggestions = true
 require_score_review = true          # Score each PR 1-100 (disabled by default, useful for quality tracking)
 require_tests_review = true          # Check if tests are present (default: true)
 require_estimate_effort_to_review = true  # Effort estimate label (default: true)
-require_can_be_split_review = true   # Flag large PRs that should be split (default: false → enabled)
+require_can_be_split_review = true   # Flag large PRs that should be split (default: false  enabled)
 require_security_review = true       # Dedicated security audit section (default: true)
-require_todo_scan = true             # Surface TODO/FIXME/HACK in changed code (default: false → enabled)
+require_todo_scan = true             # Surface TODO/FIXME/HACK in changed code (default: false  enabled)
 require_ticket_analysis_review = true # Check ticket compliance if linked
 
 # --- Labels ---
@@ -131,26 +131,26 @@ enable_review_labels_security = true
 enable_review_labels_effort = true
 
 extra_instructions = """\
-You are reviewing OpenViking — an agent-native context database.
+You are reviewing OpenViking  an agent-native context database.
 Stack: Python 3.10+ core (FastAPI, pydantic, httpx, loguru), TypeScript bot
 (Vikingbot/OpenClaw plugin), Rust CLI, C++ extensions (AGFS).
 
 ## Severity Classification (exactly ONE per finding)
 
-[Critical] — Blocks release. Security vulnerability, data loss/corruption, crash in
+[Critical]  Blocks release. Security vulnerability, data loss/corruption, crash in
 production path, resource leak without cleanup, auth bypass.
 
-[Bug] — Must fix before merge. Logic error, behavioral regression, API contract
+[Bug]  Must fix before merge. Logic error, behavioral regression, API contract
 violation, race condition, missing await on coroutine, silent exception swallowing.
 
-[Perf] — Performance regression. O(n²)+ algorithmic complexity, unbounded collection
+[Perf]  Performance regression. O(n)+ algorithmic complexity, unbounded collection
 growth, N+1 queries against VikingDB, redundant embedding/VLM API calls,
 unnecessary large object copies in hot paths.
 
-[Suggestion] — Recommended improvement. Missing tests, dead code, naming inconsistency,
+[Suggestion]  Recommended improvement. Missing tests, dead code, naming inconsistency,
 poor observability (missing telemetry/logging), unclear intent, unrelated changes in PR.
 
-## Rules (structured as: WHEN condition → THEN check → BECAUSE rationale)
+## Rules (structured as: WHEN condition  THEN check  BECAUSE rationale)
 
 ### PYTHON CORE (openviking/, openviking_cli/)
 
@@ -160,7 +160,7 @@ THEN verify all I/O calls use async variants (commit_async not commit,
      httpx.AsyncClient not requests, async for on streams)
 BECAUSE blocking calls in async context starve the event loop.
      Real bug: PR #728 replaced blocking commit() with commit_async().
-     Also check: missing `await` on coroutine calls (silent bug — returns
+     Also check: missing `await` on coroutine calls (silent bug  returns
      coroutine object instead of result).
 
 R2. MEMORY PIPELINE COMPLETENESS
@@ -175,7 +175,7 @@ BECAUSE partial handling silently drops memories. The 6-category model is
 R3. QUADRATIC REPROCESSING GUARD
 WHEN code enqueues items (SemanticMsg, embedding tasks) inside a loop that
      also processes the queue, or when a callback re-enqueues work
-THEN flag as [Perf] or [Bug] — this pattern causes O(n²) reprocessing.
+THEN flag as [Perf] or [Bug]  this pattern causes O(n) reprocessing.
 BECAUSE PR #505 fixed exactly this: misdirected SemanticMsg enqueue inside
      a processing loop caused quadratic growth.
 
@@ -236,7 +236,7 @@ WHEN a PR modifies public interfaces (FastAPI endpoints, SDK client params,
 THEN verify: existing params are not removed or renamed (only deprecated),
      new params have defaults, multi-tenant changes preserve single-tenant
      behavior as the default path.
-BECAUSE PR #767 added account/user params — these must be optional to avoid
+BECAUSE PR #767 added account/user params  these must be optional to avoid
      breaking existing single-tenant deployments.
 
 R11. CONCURRENCY SAFETY
@@ -256,12 +256,12 @@ BECAUSE PR #754 fixed a bug where find() required rerank and level-2 scores
      were silently dropped.
 
 R13. TESTING REQUIREMENTS
-WHEN a PR fixes a bug → it MUST include a regression test or explicitly
+WHEN a PR fixes a bug  it MUST include a regression test or explicitly
      explain in the PR description why one is impractical.
-WHEN a PR adds a feature → it SHOULD include unit tests for the happy path
+WHEN a PR adds a feature  it SHOULD include unit tests for the happy path
      and at least one error/edge case.
-WHEN a PR modifies embedding/VLM integration → verify test isolation (no
-     hardcoded API keys — construct test keys dynamically as in PR #148f6e3).
+WHEN a PR modifies embedding/VLM integration  verify test isolation (no
+     hardcoded API keys  construct test keys dynamically as in PR #148f6e3).
 BECAUSE the repo uses pytest; test patterns should use fixtures, not globals.
 
 R14. DOCUMENTATION CONSISTENCY
@@ -275,13 +275,13 @@ WHEN code adds or modifies operations that call external services (VLM, embeddin
      VikingDB) or processes memories
 THEN verify telemetry integration exists (get_current_telemetry pattern) and that
      timing/count metrics are recorded for the operation.
-BECAUSE PR #735 added memory extract telemetry breakdown — new operations
+BECAUSE PR #735 added memory extract telemetry breakdown  new operations
      should follow this pattern for production observability.
 
 ## Output Format
 Be specific: reference exact variable names, function calls, line numbers.
 When suggesting a fix, include a minimal code block.
-Match PR language (Chinese PR → Chinese review, English PR → English review).
+Match PR language (Chinese PR  Chinese review, English PR  English review).
 """
 
 # ---------------------------------------------------------------------------

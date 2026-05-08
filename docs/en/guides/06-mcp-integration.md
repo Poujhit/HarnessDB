@@ -1,6 +1,6 @@
 # MCP Integration Guide
 
-OpenViking server has a built-in [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) endpoint, allowing any MCP-compatible client to access its memory and resource capabilities over HTTP — no additional processes needed.
+OpenViking server has a built-in [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) endpoint, allowing any MCP-compatible client to access its memory and resource capabilities over HTTP  no additional processes needed.
 
 ## Prerequisites
 
@@ -80,7 +80,7 @@ Add `--scope user` to make the config global (shared across all projects).
 
 ### Claude.ai / Claude Desktop / ChatGPT / Cursor (OAuth)
 
-These clients only accept OAuth 2.1 — API Keys cannot be passed directly.
+These clients only accept OAuth 2.1  API Keys cannot be passed directly.
 OpenViking ships a native OAuth 2.1 implementation (DCR + PKCE + opaque
 tokens, backed by SQLite, with a console-driven OTP authorization page) so
 no external proxy is needed.

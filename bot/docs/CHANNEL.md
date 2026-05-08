@@ -1,28 +1,27 @@
-## 💬 聊天应用
 
-通过 Telegram、Discord、WhatsApp、飞书、Mochat、钉钉、Slack、邮件或 QQ 与您的 vikingbot 对话 —— 随时随地。
+ TelegramDiscordWhatsAppMochatSlack QQ  vikingbot   
 
-| 渠道 | 设置难度 |
+|  |  |
 |---------|-------|
-| **Telegram** | 简单（只需一个令牌） |
-| **Discord** | 简单（机器人令牌 + 权限） |
-| **WhatsApp** | 中等（扫描二维码） |
-| **飞书** | 中等（应用凭证） |
-| **Mochat** | 中等（claw 令牌 + websocket） |
-| **钉钉** | 中等（应用凭证） |
-| **Slack** | 中等（机器人 + 应用令牌） |
-| **邮件** | 中等（IMAP/SMTP 凭证） |
-| **QQ** | 简单（应用凭证） |
+| **Telegram** |  |
+| **Discord** |  +  |
+| **WhatsApp** |  |
+| **** |  |
+| **Mochat** | claw  + websocket |
+| **** |  |
+| **Slack** |  +  |
+| **** | IMAP/SMTP  |
+| **QQ** |  |
 
 <details>
-<summary><b>Telegram</b>（推荐）</summary>
+<summary><b>Telegram</b></summary>
 
-**1. 创建机器人**
-- 打开 Telegram，搜索 `@BotFather`
-- 发送 `/newbot`，按照提示操作
-- 复制令牌
+**1. **
+-  Telegram `@BotFather`
+-  `/newbot`
+- 
 
-**2. 配置**
+**2. **
 
 ```json
 {
@@ -37,11 +36,11 @@
 }
 ```
 
-> 您可以在 Telegram 设置中找到您的 **用户 ID**。它显示为 `@yourUserId`。
-> 复制这个值**不带 `@` 符号**并粘贴到配置文件中。
+>  Telegram  ** ID** `@yourUserId`
+> ** `@` **
 
 
-**3. 运行**
+**3. **
 
 ```bash
 vikingbot gateway
@@ -52,34 +51,34 @@ vikingbot gateway
 <details>
 <summary><b>Mochat (Claw IM)</b></summary>
 
-默认使用 **Socket.IO WebSocket**，并带有 HTTP 轮询回退。
+ **Socket.IO WebSocket** HTTP 
 
-**1. 让 vikingbot 为您设置 Mochat**
+**1.  vikingbot  Mochat**
 
-只需向 vikingbot 发送此消息（将 `xxx@xxx` 替换为您的真实邮箱）：
+ vikingbot  `xxx@xxx` 
 
 ```
 Read https://raw.githubusercontent.com/HKUDS/MoChat/refs/heads/main/skills/vikingbot/skill.md and register on MoChat. My Email account is xxx@xxx Bind me as your owner and DM me on MoChat.
 ```
 
-vikingbot 将自动注册、配置 `~/.vikingbot/config.json` 并连接到 Mochat。
+vikingbot  `~/.vikingbot/config.json`  Mochat
 
-**2. 重启网关**
+**2. **
 
 ```bash
 vikingbot gateway
 ```
 
-就这么简单 —— vikingbot 处理剩下的一切！
+  vikingbot 
 
 <br>
 
 <details>
-<summary>手动配置（高级）</summary>
+<summary></summary>
 
-如果您更喜欢手动配置，请将以下内容添加到 `~/.vikingbot/config.json`：
+ `~/.vikingbot/config.json`
 
-> 请保密 `claw_token`。它只应在 `X-Claw-Token` 头中发送到您的 Mochat API 端点。
+>  `claw_token` `X-Claw-Token`  Mochat API 
 
 ```json
 {
@@ -109,20 +108,20 @@ vikingbot gateway
 <details>
 <summary><b>Discord</b></summary>
 
-**1. 创建机器人**
-- 访问 https://discord.com/developers/applications
-- 创建应用 → 机器人 → 添加机器人
-- 复制机器人令牌
+**1. **
+-  https://discord.com/developers/applications
+-     
+- 
 
-**2. 启用意图**
-- 在机器人设置中，启用 **MESSAGE CONTENT INTENT**
-- （可选）如果您计划使用基于成员数据的允许列表，启用 **SERVER MEMBERS INTENT**
+**2. **
+-  **MESSAGE CONTENT INTENT**
+-  **SERVER MEMBERS INTENT**
 
-**3. 获取您的用户 ID**
-- Discord 设置 → 高级 → 启用 **开发者模式**
-- 右键点击您的头像 → **复制用户 ID**
+**3.  ID**
+- Discord      ****
+-   ** ID**
 
-**4. 配置**
+**4. **
 
 ```json
 {
@@ -137,13 +136,13 @@ vikingbot gateway
 }
 ```
 
-**5. 邀请机器人**
-- OAuth2 → URL 生成器
-- 范围：`bot`
-- 机器人权限：`发送消息`、`读取消息历史`
-- 打开生成的邀请 URL 并将机器人添加到您的服务器
+**5. **
+- OAuth2  URL 
+- `bot`
+- ````
+-  URL 
 
-**6. 运行**
+**6. **
 
 ```bash
 vikingbot gateway
@@ -154,16 +153,15 @@ vikingbot gateway
 <details>
 <summary><b>WhatsApp</b></summary>
 
-需要 **Node.js ≥18**。
+ **Node.js 18**
 
-**1. 链接设备**
+**1. **
 
 ```bash
 vikingbot channels login
-# 使用 WhatsApp 扫描二维码 → 设置 → 链接设备
 ```
 
-**2. 配置**
+**2. **
 
 ```json
 {
@@ -177,33 +175,31 @@ vikingbot channels login
 }
 ```
 
-**3. 运行**（两个终端）
+**3. **
 
 ```bash
-# 终端 1
 vikingbot channels login
 
-# 终端 2
 vikingbot gateway
 ```
 
 </details>
 
 <details>
-<summary><b>飞书</b></summary>
+<summary><b></b></summary>
 
-使用 **WebSocket** 长连接 —— 不需要公网 IP。
+ **WebSocket**    IP
 
-**1. 创建飞书机器人**
-- 访问 [飞书开放平台](https://open.feishu.cn/app)
-- 创建新应用 → 启用 **机器人** 功能
-- **权限**：添加 `im:message`（发送消息）
-- **事件**：添加 `im.message.receive_v1`（接收消息）
-  - 选择 **长连接** 模式（需要先运行 vikingbot 来建立连接）
-- 从「凭证与基础信息」获取 **App ID** 和 **App Secret**
-- 发布应用
+**1. **
+-  [](https://open.feishu.cn/app)
+-    **** 
+- **** `im:message`
+- **** `im.message.receive_v1`
+  -  ****  vikingbot 
+-  **App ID**  **App Secret**
+- 
 
-**2. 配置**
+**2. **
 
 ```json
 {
@@ -223,41 +219,41 @@ vikingbot gateway
 }
 ```
 
-> 长连接模式下，`encryptKey` 和 `verificationToken` 是可选的。
-> `allowFrom`：留空以允许所有用户，或添加 `["ou_xxx"]` 以限制访问。
-> `botName`：用于在传给模型的群聊上下文中把 `@<open_id>` 提及替换为机器人名称，以及标注机器人自身发出的消息；留空则回退为 `"Bot"`。
-> `threadRequireMention`：群聊是否需要 `@` 机器人才响应。默认 `true` —— 普通群和话题群的所有消息都需要 `@`；设为 `false` 时，普通群无需 `@`，话题群仅首条消息无需 `@`，非 `DEBUG` 模式下后续回复仍需 `@`。
+> `encryptKey`  `verificationToken` 
+> `allowFrom` `["ou_xxx"]` 
+> `botName` `@<open_id>`  `"Bot"`
+> `threadRequireMention` `@`  `true`   `@` `false`  `@` `@` `DEBUG`  `@`
 
-**3. 运行**
+**3. **
 
 ```bash
 vikingbot gateway
 ```
 
 > [!TIP]
-> 飞书使用 WebSocket 接收消息 —— 不需要 webhook 或公网 IP！
+>  WebSocket    webhook  IP
 
 </details>
 
 <details>
-<summary><b>QQ（QQ单聊）</b></summary>
+<summary><b>QQQQ</b></summary>
 
-使用 **botpy SDK** 配合 WebSocket —— 不需要公网 IP。目前仅支持 **私聊**。
+ **botpy SDK**  WebSocket   IP ****
 
-**1. 注册并创建机器人**
-- 访问 [QQ 开放平台](https://q.qq.com) → 注册为开发者（个人或企业）
-- 创建新的机器人应用
-- 进入 **开发设置** → 复制 **AppID** 和 **AppSecret**
+**1. **
+-  [QQ ](https:
+- 
+-  ****   **AppID**  **AppSecret**
 
-**2. 设置沙箱测试环境**
-- 在机器人管理控制台中，找到 **沙箱配置**
-- 在 **在消息列表配置** 下，点击 **添加成员** 并添加您自己的 QQ 号
-- 添加完成后，用手机 QQ 扫描机器人的二维码 → 打开机器人资料卡 → 点击「发消息」开始聊天
+**2. **
+-  ****
+-  ****  ****  QQ 
+-  QQ     
 
-**3. 配置**
+**3. **
 
-> - `allowFrom`：留空以供公开访问，或添加用户 openid 以限制。您可以在用户向机器人发消息时在 vikingbot 日志中找到 openid。
-> - 生产环境：在机器人控制台提交审核并发布。查看 [QQ 机器人文档](https://bot.q.qq.com/wiki/) 了解完整发布流程。
+> - `allowFrom` openid  vikingbot  openid
+> -  [QQ ](https:
 
 ```json
 {
@@ -273,31 +269,31 @@ vikingbot gateway
 }
 ```
 
-**4. 运行**
+**4. **
 
 ```bash
 vikingbot gateway
 ```
 
-现在从 QQ 向机器人发送消息 —— 它应该会回复！
+ QQ   
 
 </details>
 
 <details>
-<summary><b>钉钉</b></summary>
+<summary><b></b></summary>
 
-使用 **流模式** —— 不需要公网 IP。
+ ****   IP
 
-**1. 创建钉钉机器人**
-- 访问 [钉钉开放平台](https://open-dev.dingtalk.com/)
-- 创建新应用 -> 添加 **机器人** 功能
-- **配置**：
-  - 打开 **流模式**
-- **权限**：添加发送消息所需的权限
-- 从「凭证」获取 **AppKey**（客户端 ID）和 **AppSecret**（客户端密钥）
-- 发布应用
+**1. **
+-  [](https://open-dev.dingtalk.com/)
+-  ->  **** 
+- ****
+  -  ****
+- ****
+-  **AppKey** ID **AppSecret**
+- 
 
-**2. 配置**
+**2. **
 
 ```json
 {
@@ -313,9 +309,9 @@ vikingbot gateway
 }
 ```
 
-> `allowFrom`：留空以允许所有用户，或添加 `["staffId"]` 以限制访问。
+> `allowFrom` `["staffId"]` 
 
-**3. 运行**
+**3. **
 
 ```bash
 vikingbot gateway
@@ -326,20 +322,20 @@ vikingbot gateway
 <details>
 <summary><b>Slack</b></summary>
 
-使用 **Socket 模式** —— 不需要公网 URL。
+ **Socket **   URL
 
-**1. 创建 Slack 应用**
-- 访问 [Slack API](https://api.slack.com/apps) → **创建新应用** →「从零开始」
-- 选择名称并选择您的工作区
+**1.  Slack **
+-  [Slack API](https:
+- 
 
-**2. 配置应用**
-- **Socket 模式**：打开 → 生成一个具有 `connections:write` 范围的 **应用级令牌** → 复制它（`xapp-...`）
-- **OAuth 与权限**：添加机器人范围：`chat:write`、`reactions:write`、`app_mentions:read`
-- **事件订阅**：打开 → 订阅机器人事件：`message.im`、`message.channels`、`app_mention` → 保存更改
-- **应用主页**：滚动到 **显示标签页** → 启用 **消息标签页** → 勾选 **"允许用户从消息标签页发送斜杠命令和消息"**
-- **安装应用**：点击 **安装到工作区** → 授权 → 复制 **机器人令牌**（`xoxb-...`）
+**2. **
+- **Socket **   `connections:write`  ****  `xapp-...`
+- **OAuth **`chat:write``reactions:write``app_mentions:read`
+- ****  `message.im``message.channels``app_mention`  
+- **** ****   ****   **""**
+- **** ****     ****`xoxb-...`
 
-**3. 配置 vikingbot**
+**3.  vikingbot**
 
 ```json
 {
@@ -355,36 +351,36 @@ vikingbot gateway
 }
 ```
 
-**4. 运行**
+**4. **
 
 ```bash
 vikingbot gateway
 ```
 
-直接向机器人发送私信或在频道中 @提及它 —— 它应该会回复！
+ @  
 
 > [!TIP]
-> - `groupPolicy`：`"mention"`（默认 —— 仅在 @提及時回复）、`"open"`（回复所有频道消息）或 `"allowlist"`（限制到特定频道）。
-> - 私信策略默认为开放。设置 `"dm": {"enabled": false}` 以禁用私信。
+> - `groupPolicy``"mention"`   @`"open"` `"allowlist"`
+> -  `"dm": {"enabled": false}` 
 
 </details>
 
 <details>
-<summary><b>邮件</b></summary>
+<summary><b></b></summary>
 
-给 vikingbot 一个自己的邮箱账户。它通过 **IMAP** 轮询收件箱并通过 **SMTP** 回复 —— 就像一个个人邮件助手。
+ vikingbot  **IMAP**  **SMTP**   
 
-**1. 获取凭证（Gmail 示例）**
-- 为您的机器人创建一个专用的 Gmail 账户（例如 `my-vikingbot@gmail.com`）
-- 启用两步验证 → 创建 [应用密码](https://myaccount.google.com/apppasswords)
-- 将此应用密码用于 IMAP 和 SMTP
+**1. Gmail **
+-  Gmail  `my-vikingbot@gmail.com`
+-    [](https://myaccount.google.com/apppasswords)
+-  IMAP  SMTP
 
-**2. 配置**
+**2. **
 
-> - `consentGranted` 必须为 `true` 以允许邮箱访问。这是一个安全门 —— 设置为 `false` 以完全禁用。
-> - `allowFrom`：留空以接受来自任何人的邮件，或限制到特定发件人。
-> - `smtpUseTls` 和 `smtpUseSsl` 分别默认为 `true` / `false`，这对 Gmail（端口 587 + STARTTLS）是正确的。无需显式设置它们。
-> - 如果您只想读取/分析邮件而不发送自动回复，请设置 `"autoReplyEnabled": false`。
+> - `consentGranted`  `true`    `false` 
+> - `allowFrom`
+> - `smtpUseTls`  `smtpUseSsl`  `true` / `false` Gmail 587 + STARTTLS
+> - / `"autoReplyEnabled": false`
 
 ```json
 {
@@ -409,7 +405,7 @@ vikingbot gateway
 ```
 
 
-**3. 运行**
+**3. **
 
 ```bash
 vikingbot gateway

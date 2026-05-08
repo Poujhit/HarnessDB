@@ -228,7 +228,7 @@ class SemanticDagExecutor:
                         )
                     )
         else:
-            # No vectorize tasks — release lock immediately (via wrapped callback)
+            # No vectorize tasks  release lock immediately (via wrapped callback)
             try:
                 await wrapped_on_complete()
             except Exception as e:
@@ -608,7 +608,7 @@ class SemanticDagExecutor:
                 abstract = self._processor._extract_abstract_from_overview(overview)
                 overview, abstract = self._processor._enforce_size_limits(overview, abstract)
 
-            # Write directly — protected by the outer lifecycle SUBTREE lock
+            # Write directly  protected by the outer lifecycle SUBTREE lock
             try:
                 await self._viking_fs.write_file(f"{dir_uri}/.overview.md", overview, ctx=self._ctx)
                 await self._viking_fs.write_file(f"{dir_uri}/.abstract.md", abstract, ctx=self._ctx)

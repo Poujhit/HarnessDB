@@ -184,7 +184,7 @@ class TestPathLockBehavior:
 
         await lock.release(tx)
 
-        # Lock file should be gone (use stat, not cat — cat returns b'' for deleted files)
+        # Lock file should be gone (use stat, not cat  cat returns b'' for deleted files)
         try:
             agfs_client.stat(lock_path)
             raise AssertionError("Lock file should have been removed")

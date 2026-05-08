@@ -209,7 +209,7 @@ class AGFSClient:
 
                 # If we succeeded after retrying, let user know
                 if attempt > 0:
-                    print(f"✓ Upload succeeded after {attempt} retry(ies)")
+                    print(f" Upload succeeded after {attempt} retry(ies)")
 
                 return result.get("message", "OK")
 
@@ -221,13 +221,13 @@ class AGFSClient:
                     # Exponential backoff: 1s, 2s, 4s
                     wait_time = 2**attempt
                     print(
-                        f"⚠ Upload failed (attempt {attempt + 1}/{max_retries + 1}): {type(e).__name__}"
+                        f" Upload failed (attempt {attempt + 1}/{max_retries + 1}): {type(e).__name__}"
                     )
                     print(f"  Retrying in {wait_time} seconds...")
                     time.sleep(wait_time)
                 else:
                     # Last attempt failed
-                    print(f"✗ Upload failed after {max_retries + 1} attempts")
+                    print(f" Upload failed after {max_retries + 1} attempts")
                     self._handle_request_error(e)
 
             except requests.exceptions.HTTPError as e:
@@ -246,12 +246,12 @@ class AGFSClient:
                         if attempt < max_retries:
                             wait_time = 2**attempt
                             print(
-                                f"⚠ Server error {status_code} (attempt {attempt + 1}/{max_retries + 1})"
+                                f" Server error {status_code} (attempt {attempt + 1}/{max_retries + 1})"
                             )
                             print(f"  Retrying in {wait_time} seconds...")
                             time.sleep(wait_time)
                         else:
-                            print(f"✗ Upload failed after {max_retries + 1} attempts")
+                            print(f" Upload failed after {max_retries + 1} attempts")
                             self._handle_request_error(e)
                     else:
                         # 500 and other errors (including 4xx) are not retryable

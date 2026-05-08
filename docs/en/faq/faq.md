@@ -42,13 +42,13 @@ Viking URI is OpenViking's unified resource identifier, formatted as `viking://{
 
 ```
 viking://
-├── resources/              # Knowledge base: documents, code, web pages, etc.
-│   └── my_project/
-├── user/                   # User context
-│   └── memories/           # User memories (preferences, entities, events)
-└── agent/                  # Agent context
-    ├── skills/             # Callable skills
-    └── memories/           # Agent memories (cases, patterns)
+ resources/              # Knowledge base: documents, code, web pages, etc.
+    my_project/
+ user/                   # User context
+    memories/           # User memories (preferences, entities, events)
+ agent/                  # Agent context
+     skills/             # Callable skills
+     memories/           # Agent memories (cases, patterns)
 ```
 
 ## Installation & Configuration
@@ -203,8 +203,8 @@ results = await client.search(
 ```
 
 **Selection Guide**:
-- Know exactly what you're looking for → Use `find()`
-- Complex tasks needing multiple context types → Use `search()`
+- Know exactly what you're looking for  Use `find()`
+- Complex tasks needing multiple context types  Use `search()`
 
 ### How do I use session management?
 
@@ -269,7 +269,7 @@ overview = await client.overview("viking://resources")
 OpenViking uses a score propagation mechanism:
 
 ```
-Final Score = 0.5 × Embedding Similarity + 0.5 × Parent Directory Score
+Final Score = 0.5  Embedding Similarity + 0.5  Parent Directory Score
 ```
 
 This design gives content under high-scoring directories a boost, reflecting the importance of "contextual environment".

@@ -27,10 +27,10 @@ def test_chat_command_exists():
 
     # Check if chat is in the help output
     if "chat" in result.stdout:
-        print("\n✓ SUCCESS: chat command found in help!")
+        print("\n SUCCESS: chat command found in help!")
         return True
     else:
-        print("\n✗ FAILED: chat command not found in help")
+        print("\n FAILED: chat command not found in help")
         return False
 
 
@@ -53,9 +53,9 @@ def test_chat_help():
     expected_params = ["--message", "-m", "--session", "-s", "--markdown", "--logs"]
     found = all(p in result.stdout for p in expected_params)
     if found:
-        print("\n✓ SUCCESS: All expected parameters found!")
+        print("\n SUCCESS: All expected parameters found!")
     else:
-        print("\n✗ FAILED: Some parameters missing")
+        print("\n FAILED: Some parameters missing")
     return found
 
 
@@ -70,8 +70,8 @@ if __name__ == "__main__":
 
     print("\n" + "=" * 60)
     if success1 and success2:
-        print("✓ All tests passed!")
+        print(" All tests passed!")
         sys.exit(0)
     else:
-        print("✗ Some tests failed!")
+        print(" Some tests failed!")
         sys.exit(1)

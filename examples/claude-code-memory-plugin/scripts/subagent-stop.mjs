@@ -69,7 +69,7 @@ function parseTranscript(content) {
 }
 
 // Tool result (output) retention. 0 = drop tool_result entirely; >0 = keep, truncated.
-// Default 0 — see auto-capture.mjs for rationale. Mirrors auto-capture.mjs.
+// Default 0  see auto-capture.mjs for rationale. Mirrors auto-capture.mjs.
 const TOOL_RESULT_MAX_CHARS = 0;
 
 function formatToolInput(value) {
@@ -102,7 +102,7 @@ function extractToolResultText(content) {
 }
 
 /**
- * Tier-1 parts extraction — shared shape with auto-capture.mjs.
+ * Tier-1 parts extraction  shared shape with auto-capture.mjs.
  * Kept inline here so SubagentStop does not import auto-capture's globals.
  * Inlines tool_use input verbatim; tool_result content is dropped by default
  * (TOOL_RESULT_MAX_CHARS = 0) and retained only if explicitly enabled.
@@ -168,7 +168,7 @@ async function pushTurns(ovSessionId, ovAgentId, turns) {
     if (res.ok) ok++;
     else failed++;
   }
-  // Commit once at the end — subagents are short-lived, no point tracking
+  // Commit once at the end  subagents are short-lived, no point tracking
   // the threshold. This also makes their context available to the parent
   // via viking://agent/<type> immediately.
   let committed = false;

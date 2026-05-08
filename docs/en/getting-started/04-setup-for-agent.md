@@ -273,7 +273,7 @@ Prefer the prebuilt-wheel path first:
 pip install openviking --upgrade --force-reinstall
 ```
 
-After the config file is ready, set environment variables using the user’s shell.
+After the config file is ready, set environment variables using the users shell.
 
 ##### PowerShell
 

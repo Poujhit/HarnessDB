@@ -246,10 +246,9 @@ class ResourceProcessor:
                 except Exception:
                     pass
 
-            # ============ Phase 3.5: 首次添加立即落盘 + 生命周期锁 ============
             root_uri = result.get("root_uri")
             temp_uri = result.get("temp_uri")  # temp_doc_uri
-            original_temp_uri = temp_uri  # 保存原始 temp_uri 用于最终输出
+            original_temp_uri = temp_uri
             candidate_uri = getattr(context_tree, "_candidate_uri", None) if context_tree else None
             lifecycle_lock_handle_id = ""
 
@@ -353,14 +352,12 @@ class ResourceProcessor:
                     except Exception:
                         pass
             elif lifecycle_lock_handle_id:
-                # 无下游处理接管锁，主动释放
                 from openviking.storage.transaction import get_lock_manager
 
                 handle = get_lock_manager().get_handle(lifecycle_lock_handle_id)
                 if handle:
                     await get_lock_manager().release(handle)
 
-            # 恢复原始 temp_uri 用于输出
             if original_temp_uri is not None:
                 result["temp_uri"] = original_temp_uri
 
@@ -368,7 +365,7 @@ class ResourceProcessor:
 
     @staticmethod
     async def _try_acquire_lifecycle_lock(lock_manager, path: str) -> str:
-        """尝试获取 SUBTREE 生命周期锁，失败时优雅降级返回空字符串。"""
+        """ SUBTREE """
         handle = lock_manager.create_handle()
         if await lock_manager.acquire_subtree(handle, path):
             return handle.id

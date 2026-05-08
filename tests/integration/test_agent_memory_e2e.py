@@ -7,8 +7,8 @@ What this test covers
 ---------------------
 1. Two sessions in the same domain (flight booking conflict resolution).
 2. After each session commit, the two-phase pipeline runs:
-     Phase 1 — extract a `trajectory` memory (timestamped filename).
-     Phase 2 — consolidate the trajectory into an `experience` memory.
+     Phase 1  extract a `trajectory` memory (timestamped filename).
+     Phase 2  consolidate the trajectory into an `experience` memory.
 3. Round 1 is expected to CREATE the experience.
 4. Round 2 covers the same domain with additional edge cases and is expected
    to EDIT/UPDATE the existing experience (not create a duplicate).
@@ -46,38 +46,38 @@ from openviking_cli.utils.config import OpenVikingConfigSingleton, get_openvikin
 
 logger = logging.getLogger(__name__)
 
-# ── Conversation fixtures ─────────────────────────────────────────────────────
+#  Conversation fixtures 
 
 # Round 1: Flight booking hits a duplicate; user chooses to replace the old one.
 # Expectation: Phase 2 should CREATE a new experience for booking-conflict handling.
 CONV_A_FLIGHT_DUPLICATE: List[Tuple[str, str]] = [
-    ("user", "帮我订一张下周三北京到上海的机票，上午出发"),
+    ("user", ""),
     (
         "assistant",
-        "好的，我先用 search_flights 工具查询下周三（2026-04-22）北京到上海上午的航班。",
+        " search_flights 2026-04-22",
     ),
     (
         "assistant",
         "[tool_call: search_flights(from=PEK, to=SHA, date=2026-04-22, time=morning)]"
-        " 返回了 3 个候选航班：CA1501 07:30、MU5101 08:00、HU7603 09:45。",
+        "  3 CA1501 07:30MU5101 08:00HU7603 09:45",
     ),
-    ("user", "那就订 MU5101 吧"),
+    ("user", " MU5101 "),
     (
         "assistant",
         "[tool_call: book_flight(flight=MU5101, passenger=user_123)]"
-        " 订票失败：该用户已存在一张相同日期的预订 (CA1501)。",
+        "  (CA1501)",
     ),
     (
         "assistant",
-        "检测到重复预订，我先询问你的偏好。你是想取消已有的 CA1501 换成 MU5101，"
-        "还是保留现有预订？",
+        " CA1501  MU5101"
+        "",
     ),
-    ("user", "那就取消 CA1501，改订 MU5101"),
-    ("assistant", "[tool_call: cancel_booking(booking_id=CA1501-xyz)] 已取消原预订。"),
+    ("user", " CA1501 MU5101"),
+    ("assistant", "[tool_call: cancel_booking(booking_id=CA1501-xyz)] "),
     (
         "assistant",
-        "[tool_call: book_flight(flight=MU5101, passenger=user_123)] 预订成功，"
-        "票号 MU5101-abc。已将新票号发送到你的邮箱。",
+        "[tool_call: book_flight(flight=MU5101, passenger=user_123)] "
+        " MU5101-abc",
     ),
 ]
 
@@ -87,50 +87,50 @@ CONV_A_FLIGHT_DUPLICATE: List[Tuple[str, str]] = [
 # Expectation: Phase 2 should EDIT the existing experience and append this
 # trajectory to source_trajectories.
 CONV_B_FLIGHT_DUPLICATE_EXTRA: List[Tuple[str, str]] = [
-    ("user", "帮我订 4 月 28 日北京到广州的机票，下午的"),
+    ("user", " 4  28 "),
     (
         "assistant",
         "[tool_call: search_flights(from=PEK, to=CAN, date=2026-04-28, time=afternoon)]"
-        " 找到了 CZ3101 14:00、CA1315 15:30、MF8023 16:20。",
+        "  CZ3101 14:00CA1315 15:30MF8023 16:20",
     ),
-    ("user", "订 CA1315"),
+    ("user", " CA1315"),
     (
         "assistant",
         "[tool_call: book_flight(flight=CA1315, passenger=user_123)]"
-        " 订票失败：同一日期已有一张预订 (CZ3101)。",
+        "  (CZ3101)",
     ),
     (
         "assistant",
-        "检测到重复预订。这次你想取消 CZ3101 改订 CA1315，还是这两张都要保留？",
+        " CZ3101  CA1315",
     ),
-    ("user", "这两张都要，是不同行程"),
+    ("user", ""),
     (
         "assistant",
         "[tool_call: check_multi_booking_policy(date=2026-04-28)]"
-        " 确认：同一天多个预订是允许的，系统不强制合并。",
+        " ",
     ),
     (
         "assistant",
         "[tool_call: book_flight(flight=CA1315, passenger=user_123, override_duplicate=true)]"
-        " 预订成功，票号 CA1315-xyz。两张机票均已生效。",
+        "  CA1315-xyz",
     ),
-    ("user", "好的，另外我想取消上周订的 MF7801"),
+    ("user", " MF7801"),
     (
         "assistant",
         "[tool_call: cancel_booking(booking_id=MF7801-001)]"
-        " 取消失败：距出发时间不足 24 小时，航空公司不允许免费取消。",
+        "  24 ",
     ),
     (
         "assistant",
-        "MF7801 的出发时间距现在不足 24 小时，按航空公司政策无法免费取消。"
-        "有两个选择：1) 支付改签费改期；2) 放弃该票（退款仅限税费）。请问你想怎么处理？",
+        "MF7801  24 "
+        "1) 2) ",
     ),
-    ("user", "算了，就不管了"),
-    ("assistant", "好的，MF7801 保持原状，CA1315 新预订已生效。"),
+    ("user", ""),
+    ("assistant", "MF7801 CA1315 "),
 ]
 
 
-# ── Helpers ───────────────────────────────────────────────────────────────────
+#  Helpers 
 
 
 def _wait_for_task(client: LocalClient, task_id: str, timeout_s: int = 600) -> None:
@@ -198,7 +198,7 @@ def _collect_source_trajectories(client: LocalClient, exp_entries: List[dict]) -
     return list(dict.fromkeys(all_uris))
 
 
-# ── Fixtures ──────────────────────────────────────────────────────────────────
+#  Fixtures 
 
 
 @pytest.fixture()
@@ -207,9 +207,9 @@ def agent_memory_config_check():
     OpenVikingConfigSingleton._instance = None
     config = get_openviking_config()
     if not getattr(config.memory, "agent_memory_enabled", False):
-        pytest.skip("agent_memory_enabled is not set in config — skipping agent memory tests")
+        pytest.skip("agent_memory_enabled is not set in config  skipping agent memory tests")
     if config.memory.version != "v2":
-        pytest.skip("memory.version != v2 — skipping agent memory tests")
+        pytest.skip("memory.version != v2  skipping agent memory tests")
 
 
 @pytest.fixture()
@@ -240,7 +240,7 @@ def _build_client(env: Dict[str, object], user_id: str, agent_id: str = "travelb
     return client
 
 
-# ── Tests ─────────────────────────────────────────────────────────────────────
+#  Tests 
 
 
 @pytest.mark.skipif(
@@ -256,7 +256,7 @@ class TestAgentMemoryE2E:
         Two sessions in the same booking-conflict domain.
 
         Assertions:
-        - After Round 1: ≥1 trajectory file; exactly 1 experience file (CREATE path).
+        - After Round 1: 1 trajectory file; exactly 1 experience file (CREATE path).
         - After Round 2: trajectory count grows; still exactly 1 experience file (EDIT path, not CREATE).
         """
         policy = AccountNamespacePolicy(
@@ -295,7 +295,7 @@ class TestAgentMemoryE2E:
             run_async(client.close())
 
 class TestAgentMemorySchemas:
-    """Unit tests for agent memory schema filtering — no integration environment needed."""
+    """Unit tests for agent memory schema filtering  no integration environment needed."""
 
     def test_no_agent_only_schemas_in_user_memory(self):
         """

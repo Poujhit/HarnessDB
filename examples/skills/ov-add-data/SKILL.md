@@ -6,7 +6,7 @@ compatibility: OpenViking CLI configured at `~/.openviking/ovcli.conf`
 
 # OpenViking (OV) `add-resource`
 
-The `ov add-resource` command imports external resources into OpenViking's context database — supporting local files, directories, URLs, and remote repositories. Resources are automatically processed with semantic analysis and organized under the `viking://resources/` namespace.
+The `ov add-resource` command imports external resources into OpenViking's context database  supporting local files, directories, URLs, and remote repositories. Resources are automatically processed with semantic analysis and organized under the `viking://resources/` namespace.
 
 ## When to Use
 
@@ -44,7 +44,7 @@ ov add-resource ./docs-of-project.zip
 
 # add a directory from local filesystem
 ov add-resource /User/volcengine/Photo/Travels/2026/ --include "*.jpg,*.jpeg,*.png"
-ov add-resource /User/volcengine/Documents/OV项目设计文档/
+ov add-resource /User/volcengine/Documents/OV/
 ```
 
 ### Context and Instructions (TBD)
@@ -96,7 +96,7 @@ root_uri  viking://resources/2026/2026-01-01
 
 # OpenViking (OV) `add-memory`
 
-The `ov add-memory` command adds long persistant memory — turning text and structured conversations into searchable, retrievable memories in the OpenViking context database. Use `ov add-memory --help` for latest usage.
+The `ov add-memory` command adds long persistant memory  turning text and structured conversations into searchable, retrievable memories in the OpenViking context database. Use `ov add-memory --help` for latest usage.
 
 ## When to Use
 
@@ -141,9 +141,9 @@ OK
 
 ### How to Write Good Memories
 
-1. **Be specific** — Include concrete details, not vague summaries
-2. **Include context** — Why this matters, when it applies
-3. **Use structured format** — Separate the what from the why
+1. **Be specific**  Include concrete details, not vague summaries
+2. **Include context**  Why this matters, when it applies
+3. **Use structured format**  Separate the what from the why
 
 ### Batch Related Facts
 
@@ -162,7 +162,7 @@ ov add-memory '[
 
 # OpenViking (OV) `add-skill`
 
-The `ov add-skill` command adds agent capabilities to OpenViking — supporting SKILL.md files, MCP tool definitions, and raw skill content. Skills are automatically processed and organized under the `viking://agent/skills/` namespace, making them discoverable and usable by agents.
+The `ov add-skill` command adds agent capabilities to OpenViking  supporting SKILL.md files, MCP tool definitions, and raw skill content. Skills are automatically processed and organized under the `viking://agent/skills/` namespace, making them discoverable and usable by agents.
 
 ## When to Use
 
@@ -234,10 +234,10 @@ When adding from a directory, all files in the directory are included as auxilia
 ```bash
 # Directory structure:
 # ./skills/code-runner/
-#   ├── SKILL.md
-#   ├── helper.py
-#   └── templates/
-#       └── script.py
+#    SKILL.md
+#    helper.py
+#    templates/
+#        script.py
 
 ov add-skill ./skills/code-runner/
 # Both helper.py and templates/ are included

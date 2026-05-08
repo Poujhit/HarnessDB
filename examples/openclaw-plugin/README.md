@@ -1,4 +1,4 @@
-# @openclaw/openviking — OpenViking OpenClaw Plugin
+# @openclaw/openviking  OpenViking OpenClaw Plugin
 
 OpenClaw context-engine plugin for OpenViking remote memory, context database, RAG and semantic retrieval.
 
@@ -10,7 +10,7 @@ This page is for the **OpenClaw plugin package**:
 @openclaw/openviking
 ```
 
-**Do NOT** install the plugin with `clawhub install openviking` — that installs the `openviking` AgentSkill (under `skills/openviking`), which is a different thing.
+**Do NOT** install the plugin with `clawhub install openviking`  that installs the `openviking` AgentSkill (under `skills/openviking`), which is a different thing.
 
 For **agent-assisted plugin setup**, ask the agent to follow [INSTALL-AGENT.md](./INSTALL-AGENT.md). The primary install path is still `openclaw plugins install @openclaw/openviking`.
 
@@ -22,9 +22,9 @@ Ask your agent:
 
 Or in Chinese:
 
-> 帮我安装 OpenViking 远程记忆插件 @openclaw/openviking。我的服务器地址是 `http://my-server:1933`，API key 是 `sk-xxx`。
+>  OpenViking  @openclaw/openviking `http:
 
-The agent will automatically run install → setup → restart → verify. No manual steps needed.
+The agent will automatically run install  setup  restart  verify. No manual steps needed.
 
 ## Install (Command Line)
 

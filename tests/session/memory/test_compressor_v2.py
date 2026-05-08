@@ -288,7 +288,6 @@ class TestCompressorV2:
 
             @property
             def context_provider(self):
-                # 返回一个 mock provider
                 class DummyProvider:
                     def get_memory_schemas(self, ctx):
                         return []
@@ -296,7 +295,6 @@ class TestCompressorV2:
                 return DummyProvider()
 
             async def run(self):
-                # 捕获最终的消息列表
                 return (
                     SimpleNamespace(
                         write_uris=[],
@@ -327,7 +325,6 @@ class TestCompressorV2:
         )
 
         assert result == []
-        # Note: latest_archive_overview 功能已移除，测试需要更新
 
     @pytest.mark.integration
     @pytest.mark.asyncio

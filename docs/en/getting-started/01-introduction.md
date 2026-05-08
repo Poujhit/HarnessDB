@@ -6,7 +6,7 @@
 
 In the AI era, data is abundant, but high-quality context is scarce. When building AI Agents, developers often face these challenges:
 
-- **Context Fragmentation**: Memory in code, resources in vector databases, skills scattered everywhere — difficult to manage uniformly
+- **Context Fragmentation**: Memory in code, resources in vector databases, skills scattered everywhere  difficult to manage uniformly
 - **Context Explosion**: Long-running Agent tasks generate context with each execution; simple truncation or compression leads to information loss
 - **Poor Retrieval Quality**: Traditional RAG uses flat storage, lacking global perspective and struggling to understand complete context
 - **Context Opacity**: Traditional RAG's implicit retrieval pipeline is like a black box, making debugging difficult
@@ -18,19 +18,19 @@ OpenViking is designed to solve these pain points.
 
 ### 1. File System Management Paradigm
 
-Moving away from traditional flat database thinking, all context is organized as a virtual file system. Agents no longer rely solely on vector search to find data — they can locate and browse data through deterministic paths and standard file system commands.
+Moving away from traditional flat database thinking, all context is organized as a virtual file system. Agents no longer rely solely on vector search to find data  they can locate and browse data through deterministic paths and standard file system commands.
 
 **Unified URI Identification**: Each context is assigned a unique `viking://` URI, enabling precise location and access to resources stored in different locations.
 
 ```
 viking://
-├── resources/              # Resources: project docs, code repos, web pages
-│   └── my_project/
-├── user/                   # User: preferences, habits
-│   └── memories/
-└── agent/                  # Agent: skills, instructions, task memories
-    ├── skills/
-    └── memories/
+ resources/              # Resources: project docs, code repos, web pages
+    my_project/
+ user/                   # User: preferences, habits
+    memories/
+ agent/                  # Agent: skills, instructions, task memories
+     skills/
+     memories/
 ```
 
 **Three Context Types**:
@@ -63,13 +63,13 @@ Stuffing massive context into prompts all at once is not only expensive but also
 
 ```
 viking://resources/my_project/
-├── .abstract.md               # L0 layer: abstract
-├── .overview.md               # L1 layer: overview
-├── docs/
-│   ├── .abstract.md          # Each directory has L0/L1 layers
-│   ├── .overview.md
-│   └── api.md                # L2 layer: full content
-└── src/
+ .abstract.md               # L0 layer: abstract
+ .overview.md               # L1 layer: overview
+ docs/
+    .abstract.md          # Each directory has L0/L1 layers
+    .overview.md
+    api.md                # L2 layer: full content
+ src/
 ```
 
 ### 3. Directory Recursive Retrieval

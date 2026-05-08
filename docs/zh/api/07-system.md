@@ -1,25 +1,20 @@
-# 系统与监控
 
-OpenViking 提供系统健康检查、可观测性和调试 API，用于监控各组件状态。
+OpenViking  API
 
-## API 参考
 
 ### health
 
-#### 1. API 实现介绍
 
-基础健康检查端点，无需认证。返回服务版本号和健康状态。如果提供认证信息，还会返回认证模式和身份信息。
 
-**代码入口**:
-- `openviking/server/routers/system.py:health_check` - HTTP 路由
-- `openviking_cli/client/sync_http.py:SyncHTTPClient.health` - SDK 入口
-- `crates/ov_cli/src/commands/system.rs` - CLI 命令
 
-#### 2. 接口和参数说明
+****:
+- `openviking/server/routers/system.py:health_check` - HTTP 
+- `openviking_cli/client/sync_http.py:SyncHTTPClient.health` - SDK 
+- `crates/ov_cli/src/commands/system.rs` - CLI 
 
-无参数。
 
-#### 3. 使用示例
+
+
 
 **HTTP API**
 
@@ -49,7 +44,7 @@ print(f"Healthy: {healthy}")
 ov system health
 ```
 
-**响应示例**
+****
 
 ```json
 {
@@ -64,24 +59,21 @@ ov system health
 
 ### ready
 
-#### 1. API 实现介绍
 
-部署环境使用的就绪探针。检查 AGFS、VectorDB、APIKeyManager 和 Ollama（如配置）的状态。当所有配置的子系统都准备完成时返回 200，否则返回 503。无需认证（专为 Kubernetes 探针设计）。
+ AGFSVectorDBAPIKeyManager  Ollama 200 503 Kubernetes 
 
-**代码入口**:
-- `openviking/server/routers/system.py:readiness_check` - HTTP 路由
+****:
+- `openviking/server/routers/system.py:readiness_check` - HTTP 
 
-#### 2. 接口和参数说明
 
-无参数。
 
-**检查项说明**:
-- `agfs`: Viking 文件系统是否可访问
-- `vectordb`: 向量数据库是否健康
-- `api_key_manager`: API 密钥管理器是否已加载
-- `ollama`: Ollama 服务是否可达（仅当配置时）
 
-#### 3. 使用示例
+****:
+- `agfs`: Viking 
+- `vectordb`: 
+- `api_key_manager`: API 
+- `ollama`: Ollama 
+
 
 **HTTP API**
 
@@ -93,7 +85,7 @@ GET /ready
 curl -X GET http://localhost:1933/ready
 ```
 
-**响应示例**
+****
 
 ```json
 {
@@ -111,20 +103,17 @@ curl -X GET http://localhost:1933/ready
 
 ### status
 
-#### 1. API 实现介绍
 
-获取系统状态，包括初始化状态和当前认证用户信息。`result.user` 是认证请求的 `user_id`（来自 API 密钥或请求头），而非进程级服务默认值，客户端可用于解析多租户路径。
+`result.user`  `user_id` API 
 
-**代码入口**:
-- `openviking/server/routers/system.py:system_status` - HTTP 路由
-- `openviking_cli/client/sync_http.py:SyncHTTPClient.get_status` - SDK 入口
-- `crates/ov_cli/src/commands/system.rs` - CLI 命令
+****:
+- `openviking/server/routers/system.py:system_status` - HTTP 
+- `openviking_cli/client/sync_http.py:SyncHTTPClient.get_status` - SDK 
+- `crates/ov_cli/src/commands/system.rs` - CLI 
 
-#### 2. 接口和参数说明
 
-无参数。
 
-#### 3. 使用示例
+
 
 **HTTP API**
 
@@ -150,7 +139,7 @@ print(status)
 ov system status
 ```
 
-**响应示例**
+****
 
 ```json
 {
@@ -167,24 +156,21 @@ ov system status
 
 ### wait_processed
 
-#### 1. API 实现介绍
 
-等待所有异步处理（embedding、语义生成）完成。该方法会阻塞直到所有队列中的任务处理完毕或超时。
+embedding
 
-**代码入口**:
-- `openviking/server/routers/system.py:wait_processed` - HTTP 路由
-- `openviking_cli/client/sync_http.py:SyncHTTPClient.wait_processed` - SDK 入口
-- `crates/ov_cli/src/commands/system.rs` - CLI 命令
+****:
+- `openviking/server/routers/system.py:wait_processed` - HTTP 
+- `openviking_cli/client/sync_http.py:SyncHTTPClient.wait_processed` - SDK 
+- `crates/ov_cli/src/commands/system.rs` - CLI 
 
-#### 2. 接口和参数说明
 
-**参数**
+****
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| timeout | float | 否 | None | 超时时间（秒），None 表示无限等待 |
+| timeout | float |  | None | None  |
 
-#### 3. 使用示例
 
 **HTTP API**
 
@@ -204,10 +190,8 @@ curl -X POST http://localhost:1933/api/v1/system/wait \
 **Python SDK**
 
 ```python
-# 添加资源
 client.add_resource("./docs/")
 
-# 等待所有处理完成
 status = client.wait_processed(timeout=60.0)
 print(f"Processing complete: {status}")
 ```
@@ -218,7 +202,7 @@ print(f"Processing complete: {status}")
 ov system wait --timeout 60
 ```
 
-**响应示例**
+****
 
 ```json
 {
@@ -245,27 +229,27 @@ ov system wait --timeout 60
 
 ### reindex()
 
-对已经存储在 OpenViking 中的现有内容，重新构建语义产物和/或向量索引。这是一个运维维护接口，适用于 embedding 模型更换、VLM 更换、向量库重刷、版本升级后修复历史索引等场景。
+ OpenViking / embedding VLM 
 
-这个接口面向已有的 `viking://...` 内容，不负责导入新文件。常规导入请使用 [Resources](02-resources.md)。
+ `viking:
 
-**认证**
+****
 
-- HTTP 端点：在开启认证时要求 root/admin 权限；root key 请求必须带 `X-OpenViking-Account`
-- Python embedded 模式：使用当前 service context
-- Python HTTP client / CLI：使用当前认证身份发起请求
+- HTTP  root/admin root key  `X-OpenViking-Account`
+- Python embedded  service context
+- Python HTTP client / CLI
 
-**参数**
+****
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| uri | str | 是 | - | 要重新索引的 Viking URI |
-| mode | str | 否 | `vectors_only` | 重建模式：`vectors_only` 或 `semantic_and_vectors` |
-| wait | bool | 否 | `true` | 是否等待任务完成 |
+| uri | str |  | - |  Viking URI |
+| mode | str |  | `vectors_only` | `vectors_only`  `semantic_and_vectors` |
+| wait | bool |  | `true` |  |
 
-HTTP 请求体不接受未知字段。`uri` 可以使用其他 content API 支持的 OpenViking 路径变量，服务端会先解析再校验。
+HTTP `uri`  content API  OpenViking 
 
-**支持的 URI 范围**
+** URI **
 
 - `viking://`
 - `viking://user`
@@ -279,16 +263,16 @@ HTTP 请求体不接受未知字段。`uri` 可以使用其他 content API 支�
 - `viking://agent/<agent_id>/skills`
 - `viking://agent/<agent_id>/skills/<skill_name>`
 
-`reindex()` 不支持 `viking://session/...`。
+`reindex()`  `viking://session/...`
 
-**模式说明**
+****
 
-- `vectors_only`：基于当前仍可恢复的源数据重建向量库记录，不会重写 `.abstract.md` 和 `.overview.md`
-- `semantic_and_vectors`：先重新生成语义产物，再基于新的语义结果重建向量
+- `vectors_only` `.abstract.md`  `.overview.md`
+- `semantic_and_vectors`
 
-对于 `resource` 和 `skill`，`semantic_and_vectors` 会刷新目录/文件语义产物，包括 `.abstract.md` 和 `.overview.md`。对于 `memory`，它会重建当前已持久化 memory 子树的语义和向量，但不会回放历史记忆抽取顺序。
+ `resource`  `skill``semantic_and_vectors` / `.abstract.md`  `.overview.md` `memory` memory 
 
-对于 `semantic_and_vectors`，语义刷新和向量重建由 reindex executor 串行编排。语义刷新阶段不会再额外向后台 embedding queue 投递自己的向量化任务；向量由 reindex 阶段统一重建，因此 `wait=true` 表示等待 reindex 操作本身完成。
+ `semantic_and_vectors` reindex executor  embedding queue  reindex  `wait=true`  reindex 
 
 **Python SDK (Embedded / HTTP)**
 
@@ -316,7 +300,7 @@ print(result["status"])
 POST /api/v1/content/reindex
 ```
 
-不存在 `/api/v1/maintenance/reindex` 端点。请使用 `/api/v1/content/reindex`。
+ `/api/v1/maintenance/reindex`  `/api/v1/content/reindex`
 
 ```bash
 curl -X POST http://localhost:1933/api/v1/content/reindex \
@@ -340,7 +324,7 @@ openviking reindex viking://resources --mode vectors_only
 openviking reindex viking://agent/default/skills --mode semantic_and_vectors --wait false
 ```
 
-**同步响应（`wait=true`）**
+**`wait=true`**
 
 ```json
 {
@@ -361,7 +345,7 @@ openviking reindex viking://agent/default/skills --mode semantic_and_vectors --w
 }
 ```
 
-**异步响应（`wait=false`）**
+**`wait=false`**
 
 ```json
 {
@@ -377,7 +361,7 @@ openviking reindex viking://agent/default/skills --mode semantic_and_vectors --w
 }
 ```
 
-使用返回的 task 查询后台任务：
+ task 
 
 ```bash
 curl -X GET http://localhost:1933/api/v1/tasks/task_xxx \
@@ -385,68 +369,65 @@ curl -X GET http://localhost:1933/api/v1/tasks/task_xxx \
   -H "X-OpenViking-Account: default"
 ```
 
-Reindex 后台任务的 `task_type` 为 `admin_reindex`，`resource_id` 等于请求中的 `uri`，也可以这样列出：
+Reindex  `task_type`  `admin_reindex``resource_id`  `uri`
 
 ```text
 GET /api/v1/tasks?task_type=admin_reindex&resource_id=viking://resources
 ```
 
-任务记录保存在内存中，可能过期，也会在服务重启后丢失。
 
-**结果字段**
 
-| 字段 | 说明 |
+****
+
+|  |  |
 |------|------|
-| status | 同步完成时为 `completed`，后台执行时为 `accepted` |
-| uri | 解析路径变量后的请求 URI |
-| object_type | 推断出的目标类型，例如 `resource`、`skill`、`memory`、`user_namespace`、`agent_namespace`、`skill_namespace` 或 `global_namespace` |
-| mode | 实际执行的 reindex 模式 |
-| scanned_records | 被检查的记录或语义源数量 |
-| rebuilt_records | 成功重建的向量记录数量 |
-| unsupported_records | 因没有可用向量来源而跳过的记录数量 |
-| failed_records | 重建失败的记录数量 |
-| duration_ms | 同步执行耗时，单位毫秒 |
-| warnings | 可恢复的单条记录级 warning |
-| task_id | 后台任务 ID，仅 `wait=false` 时返回 |
+| status |  `completed` `accepted` |
+| uri |  URI |
+| object_type |  `resource``skill``memory``user_namespace``agent_namespace``skill_namespace`  `global_namespace` |
+| mode |  reindex  |
+| scanned_records |  |
+| rebuilt_records |  |
+| unsupported_records |  |
+| failed_records |  |
+| duration_ms |  |
+| warnings |  warning |
+| task_id |  ID `wait=false`  |
 
-**行为说明**
+****
 
-- Reindex 是非破坏式的，采用重建/覆盖写入，不需要先 drop 向量集合。
-- 对 `viking://` 发起 reindex 时，会向下分发到支持的顶层命名空间，并显式排除 `session`。
-- 命名空间级 reindex，例如 `viking://user` 或 `viking://agent/default`，会继续传播到其支持的子内容类型。
-- 如果只是 embedding 模型或向量索引需要刷新，应使用 `vectors_only`。
-- 如果语义产物本身也需要重建，再做重向量化，应使用 `semantic_and_vectors`。
-- 同一个 URI 和 owner 同时只能运行一个 reindex 任务。对同一目标的并发请求会返回 conflict。
-- 对 resource 文件，文本文件在没有 summary 时可以使用文件正文；非文本文件需要已生成的 summary 或已有向量记录 fallback，否则会计为 unsupported。
+- Reindex / drop 
+-  `viking:
+-  reindex `viking:
+-  embedding  `vectors_only`
+-  `semantic_and_vectors`
+-  URI  owner  reindex  conflict
+-  resource  summary  summary  fallback unsupported
 
-**当前限制**
+****
 
-- Reindex 会使用当前系统中“尽可能可恢复”的输入进行重建，不保证所有场景都能逐字节回放历史当时的 embedding 输入。
-- Memory 的 semantic reindex 基于当前已持久化的 memory 树，不会重建最初按时间顺序执行的记忆抽取流水线。
+- Reindex  embedding 
+- Memory  semantic reindex  memory 
 
 ---
 
 ## Observer API
 
-Observer API 提供详细的组件级监控。
+Observer API 
 
 ### observer.queue
 
-#### 1. API 实现介绍
 
-获取队列系统状态（embedding 和语义处理队列）。显示各队列的待处理、进行中、已完成和错误数量。
+embedding 
 
-**代码入口**:
-- `openviking/server/routers/observer.py:observer_queue` - HTTP 路由
-- `openviking/service/debug_service.py:ObserverService.queue` - 核心实现
-- `openviking/storage/observers/queue_observer.py` - 队列观察者
-- `crates/ov_cli/src/commands/observer.rs` - CLI 命令
+****:
+- `openviking/server/routers/observer.py:observer_queue` - HTTP 
+- `openviking/service/debug_service.py:ObserverService.queue` - 
+- `openviking/storage/observers/queue_observer.py` - 
+- `crates/ov_cli/src/commands/observer.rs` - CLI 
 
-#### 2. 接口和参数说明
 
-无参数。
 
-#### 3. 使用示例
+
 
 **HTTP API**
 
@@ -463,7 +444,6 @@ curl -X GET http://localhost:1933/api/v1/observer/queue \
 
 ```python
 print(client.observer.queue)
-# 输出:
 # [queue] (healthy)
 # Queue                 Pending  In Progress  Processed  Errors  Total
 # Embedding             0        0            10         0       10
@@ -477,7 +457,7 @@ print(client.observer.queue)
 ov observer queue
 ```
 
-**响应示例**
+****
 
 ```json
 {
@@ -496,21 +476,18 @@ ov observer queue
 
 ### observer.vikingdb
 
-#### 1. API 实现介绍
 
-获取 VikingDB 状态（集合、索引、向量数量）。
+ VikingDB 
 
-**代码入口**:
-- `openviking/server/routers/observer.py:observer_vikingdb` - HTTP 路由
-- `openviking/service/debug_service.py:ObserverService.vikingdb` - 核心实现
-- `openviking/storage/observers/vikingdb_observer.py` - VikingDB 观察者
-- `crates/ov_cli/src/commands/observer.rs` - CLI 命令
+****:
+- `openviking/server/routers/observer.py:observer_vikingdb` - HTTP 
+- `openviking/service/debug_service.py:ObserverService.vikingdb` - 
+- `openviking/storage/observers/vikingdb_observer.py` - VikingDB 
+- `crates/ov_cli/src/commands/observer.rs` - CLI 
 
-#### 2. 接口和参数说明
 
-无参数。
 
-#### 3. 使用示例
+
 
 **HTTP API**
 
@@ -527,15 +504,13 @@ curl -X GET http://localhost:1933/api/v1/observer/vikingdb \
 
 ```python
 print(client.observer.vikingdb())
-# 输出:
 # [vikingdb] (healthy)
 # Collection  Index Count  Vector Count  Status
 # context     1            55            OK
 # TOTAL       1            55
 
-# 访问特定属性
 print(client.observer.vikingdb().is_healthy)  # True
-print(client.observer.vikingdb().status)      # 状态表字符串
+print(client.observer.vikingdb().status)
 ```
 
 **CLI**
@@ -544,7 +519,7 @@ print(client.observer.vikingdb().status)      # 状态表字符串
 ov observer vikingdb
 ```
 
-**响应示例**
+****
 
 ```json
 {
@@ -563,21 +538,18 @@ ov observer vikingdb
 
 ### observer.models
 
-#### 1. API 实现介绍
 
-获取模型子系统的聚合状态（VLM、embedding、rerank）。检查各模型提供者是否健康可用。
+VLMembeddingrerank
 
-**代码入口**:
-- `openviking/server/routers/observer.py:observer_models` - HTTP 路由
-- `openviking/service/debug_service.py:ObserverService.models` - 核心实现
-- `openviking/storage/observers/models_observer.py` - 模型观察者
-- `crates/ov_cli/src/commands/observer.rs` - CLI 命令
+****:
+- `openviking/server/routers/observer.py:observer_models` - HTTP 
+- `openviking/service/debug_service.py:ObserverService.models` - 
+- `openviking/storage/observers/models_observer.py` - 
+- `crates/ov_cli/src/commands/observer.rs` - CLI 
 
-#### 2. 接口和参数说明
 
-无参数。
 
-#### 3. 使用示例
+
 
 **HTTP API**
 
@@ -594,7 +566,6 @@ curl -X GET http://localhost:1933/api/v1/observer/models \
 
 ```python
 print(client.observer.models)
-# 输出:
 # [models] (healthy)
 # provider_model         healthy  detail
 # dense_embedding        yes      ...
@@ -608,7 +579,7 @@ print(client.observer.models)
 ov observer models
 ```
 
-**响应示例**
+****
 
 ```json
 {
@@ -627,21 +598,18 @@ ov observer models
 
 ### observer.lock
 
-#### 1. API 实现介绍
 
-获取分布式锁系统状态。
 
-**代码入口**:
-- `openviking/server/routers/observer.py:observer_lock` - HTTP 路由
-- `openviking/service/debug_service.py:ObserverService.lock` - 核心实现
-- `openviking/storage/observers/lock_observer.py` - 锁观察者
-- `crates/ov_cli/src/commands/observer.rs` - CLI 命令
 
-#### 2. 接口和参数说明
+****:
+- `openviking/server/routers/observer.py:observer_lock` - HTTP 
+- `openviking/service/debug_service.py:ObserverService.lock` - 
+- `openviking/storage/observers/lock_observer.py` - 
+- `crates/ov_cli/src/commands/observer.rs` - CLI 
 
-无参数。
 
-#### 3. 使用示例
+
+
 
 **HTTP API**
 
@@ -666,7 +634,7 @@ print(client.observer.lock)
 ov observer transaction
 ```
 
-**响应示例**
+****
 
 ```json
 {
@@ -685,21 +653,18 @@ ov observer transaction
 
 ### observer.retrieval
 
-#### 1. API 实现介绍
 
-获取检索质量指标。
 
-**代码入口**:
-- `openviking/server/routers/observer.py:observer_retrieval` - HTTP 路由
-- `openviking/service/debug_service.py:ObserverService.retrieval` - 核心实现
-- `openviking/storage/observers/retrieval_observer.py` - 检索观察者
-- `crates/ov_cli/src/commands/observer.rs` - CLI 命令
 
-#### 2. 接口和参数说明
+****:
+- `openviking/server/routers/observer.py:observer_retrieval` - HTTP 
+- `openviking/service/debug_service.py:ObserverService.retrieval` - 
+- `openviking/storage/observers/retrieval_observer.py` - 
+- `crates/ov_cli/src/commands/observer.rs` - CLI 
 
-无参数。
 
-#### 3. 使用示例
+
+
 
 **HTTP API**
 
@@ -724,7 +689,7 @@ print(client.observer.retrieval)
 ov observer retrieval
 ```
 
-**响应示例**
+****
 
 ```json
 {
@@ -743,20 +708,17 @@ ov observer retrieval
 
 ### observer.system
 
-#### 1. API 实现介绍
 
-获取整体系统状态，包括所有组件（queue、vikingdb、models、lock、retrieval）。
+queuevikingdbmodelslockretrieval
 
-**代码入口**:
-- `openviking/server/routers/observer.py:observer_system` - HTTP 路由
-- `openviking/service/debug_service.py:ObserverService.system` - 核心实现
-- `crates/ov_cli/src/commands/observer.rs` - CLI 命令
+****:
+- `openviking/server/routers/observer.py:observer_system` - HTTP 
+- `openviking/service/debug_service.py:ObserverService.system` - 
+- `crates/ov_cli/src/commands/observer.rs` - CLI 
 
-#### 2. 接口和参数说明
 
-无参数。
 
-#### 3. 使用示例
+
 
 **HTTP API**
 
@@ -773,7 +735,6 @@ curl -X GET http://localhost:1933/api/v1/observer/system \
 
 ```python
 print(client.observer.system())
-# 输出:
 # [queue] (healthy)
 # ...
 #
@@ -792,7 +753,7 @@ print(client.observer.system())
 ov observer system
 ```
 
-**响应示例**
+****
 
 ```json
 {
@@ -839,8 +800,7 @@ ov observer system
 
 ---
 
-## 相关文档
 
-- [Resources](02-resources.md) - 资源管理
-- [Retrieval](06-retrieval.md) - 搜索与检索
-- [Sessions](05-sessions.md) - 会话管理
+- [Resources](02-resources.md) - 
+- [Retrieval](06-retrieval.md) - 
+- [Sessions](05-sessions.md) - 

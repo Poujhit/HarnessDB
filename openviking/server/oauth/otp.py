@@ -23,7 +23,7 @@ def generate_otp(length: int = OTP_LENGTH) -> str:
 def hash_secret(plain: str) -> str:
     """SHA-256 hex digest used to index OTPs / auth codes / refresh tokens.
 
-    All three are high-entropy random tokens (≥ 128 bits), so a fast unsalted
-    digest is sufficient — Argon2 is reserved for low-entropy user passwords.
+    All three are high-entropy random tokens ( 128 bits), so a fast unsalted
+    digest is sufficient  Argon2 is reserved for low-entropy user passwords.
     """
     return hashlib.sha256(plain.encode("utf-8")).hexdigest()

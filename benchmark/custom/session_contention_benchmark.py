@@ -1352,13 +1352,6 @@ def build_api_error_breakdown(
 
 def format_phase_name_cn(phase: str) -> str:
     mapping = {
-        "setup": "预热",
-        "baseline": "基线阶段",
-        "mixed_load": "混合压测阶段",
-        "recovery": "恢复阶段",
-        "drain": "收尾等待阶段",
-        "cleanup": "清理阶段",
-        "ALL": "全程",
     }
     return mapping.get(phase, phase)
 
@@ -1417,12 +1410,9 @@ def render_human_summary_zh(
     task_events: List[CommitTaskEvent],
 ) -> str:
     lines: List[str] = []
-    lines.append("=== OpenViking Session 竞争压测摘要 ===")
-    lines.append(f"结果目录: {output_dir}")
 
     if notes:
         lines.append("")
-        lines.append("说明:")
         for note in notes:
             lines.append(f"- {note}")
 
@@ -1462,125 +1452,83 @@ def render_human_summary_zh(
     total_task_count = len(task_events)
 
     lines.append("")
-    lines.append("一、核心结论")
     if baseline_find and mixed_find and find_delta:
         lines.append(
-            "- 已明确复现读接口退化：`find` 在混合压测阶段的 p95 从 "
-            f"{baseline_find['p95_ms']:.2f}ms 升到 {mixed_find['p95_ms']:.2f}ms，"
-            f"增幅 {find_delta['p95_delta_percent']:.2f}%；p99 从 "
-            f"{baseline_find['p99_ms']:.2f}ms 升到 {mixed_find['p99_ms']:.2f}ms，"
-            f"增幅 {find_delta['p99_delta_percent']:.2f}%。"
         )
         lines.append(
-            "- `find` 吞吐也下降了：QPS 从 "
-            f"{baseline_find['qps']:.2f} 降到 {mixed_find['qps']:.2f}，"
-            f"变化 {format_delta_percent(percent_change(baseline_find['qps'], mixed_find['qps']))}。"
         )
     if recovery_find and baseline_find and mixed_find:
         lines.append(
-            "- 恢复阶段没有完全回到基线：`find` p95 为 "
-            f"{recovery_find['p95_ms']:.2f}ms，仍高于基线 "
-            f"{format_delta_percent(percent_change(baseline_find['p95_ms'], recovery_find['p95_ms']))}；"
-            "但相比混合压测阶段已经有明显回落。"
+            f"{format_delta_percent(percent_change(baseline_find['p95_ms'], recovery_find['p95_ms']))}"
         )
     if mixed_extract:
         lines.append(
-            "- 长尾压力主要来自 `extract`：混合压测阶段共 "
-            f"{mixed_extract['requests']} 次调用，成功率 {mixed_extract['success_rate']:.2f}%，"
-            f"p95 {mixed_extract['p95_ms']:.2f}ms。"
+            f"p95 {mixed_extract['p95_ms']:.2f}ms"
         )
     if extract_breakdown["timeouts"] > 0:
         lines.append(
-            "- `extract` 失败几乎全是客户端超时："
-            f"{extract_breakdown['timeouts']}/{extract_breakdown['requests']} 次超时，"
-            f"主异常是 {format_top_counts(extract_breakdown['exception_counts'])}。"
         )
     if mixed_commit and completed_tasks:
         lines.append(
-            "- `commit` 接口本身不是最重的部分：前台 `commit` p95 只有 "
-            f"{mixed_commit['p95_ms']:.2f}ms；真正重的是后台任务，已完成任务的后台 p95 达 "
-            f"{completed_tasks['p95_server_duration_ms']:.2f}ms。"
+            f"{completed_tasks['p95_server_duration_ms']:.2f}ms"
         )
     if incomplete_tasks:
         lines.append(
-            "- 后台积压明显：本次共跟踪到 "
-            f"{total_task_count} 个 `commit` 背景任务，其中 {incomplete_tasks['tasks']} 个在压测结束"
-            "并等待 drain 后仍未完成。"
         )
 
     lines.append("")
-    lines.append("二、阶段时长")
     for row in phase_rows:
         extra = ""
         if row["delta_seconds"] is not None and row["delta_seconds"] > 1:
-            extra = "，实际时长明显长于目标值，通常说明脚本在等待 in-flight 会话周期收尾"
         lines.append(
-            f"- {format_phase_name_cn(row['phase'])}: 目标 {format_seconds(row['target_seconds'])}，"
-            f"实际 {format_seconds(row['actual_seconds'])}，偏差 {format_delta_seconds(row['delta_seconds'])}{extra}"
         )
 
     lines.append("")
-    lines.append("三、关键指标对比")
     if baseline_find and mixed_find and recovery_find:
         lines.append(
             "- `find`:"
-            f" 基线 p95={baseline_find['p95_ms']:.2f}ms / p99={baseline_find['p99_ms']:.2f}ms / qps={baseline_find['qps']:.2f};"
-            f" 压测中 p95={mixed_find['p95_ms']:.2f}ms / p99={mixed_find['p99_ms']:.2f}ms / qps={mixed_find['qps']:.2f};"
-            f" 恢复期 p95={recovery_find['p95_ms']:.2f}ms / p99={recovery_find['p99_ms']:.2f}ms / qps={recovery_find['qps']:.2f}。"
         )
     if mixed_add:
         lines.append(
-            "- `add_message`: 混合压测阶段 "
-            f"requests={mixed_add['requests']}，p50={mixed_add['p50_ms']:.2f}ms，"
-            f"p95={mixed_add['p95_ms']:.2f}ms，p99={mixed_add['p99_ms']:.2f}ms。"
+            f"requests={mixed_add['requests']}p50={mixed_add['p50_ms']:.2f}ms"
+            f"p95={mixed_add['p95_ms']:.2f}msp99={mixed_add['p99_ms']:.2f}ms"
         )
     if mixed_commit:
         lines.append(
-            "- `commit`: 混合压测阶段 "
-            f"requests={mixed_commit['requests']}，p50={mixed_commit['p50_ms']:.2f}ms，"
-            f"p95={mixed_commit['p95_ms']:.2f}ms，p99={mixed_commit['p99_ms']:.2f}ms。"
+            f"requests={mixed_commit['requests']}p50={mixed_commit['p50_ms']:.2f}ms"
+            f"p95={mixed_commit['p95_ms']:.2f}msp99={mixed_commit['p99_ms']:.2f}ms"
         )
     if mixed_extract:
         lines.append(
-            "- `extract`: 混合压测阶段 "
-            f"requests={mixed_extract['requests']}，success_rate={mixed_extract['success_rate']:.2f}%，"
-            f"timeouts={extract_breakdown['timeouts']}，p95={mixed_extract['p95_ms']:.2f}ms。"
+            f"requests={mixed_extract['requests']}success_rate={mixed_extract['success_rate']:.2f}%"
+            f"timeouts={extract_breakdown['timeouts']}p95={mixed_extract['p95_ms']:.2f}ms"
         )
     if completed_tasks:
         lines.append(
-            "- `commit` 背景任务（completed）:"
-            f" tasks={completed_tasks['tasks']}，p50={format_metric(completed_tasks['p50_server_duration_ms'])}，"
-            f" p95={format_metric(completed_tasks['p95_server_duration_ms'])}，"
-            f" p99={format_metric(completed_tasks['p99_server_duration_ms'])}。"
+            f" tasks={completed_tasks['tasks']}p50={format_metric(completed_tasks['p50_server_duration_ms'])}"
+            f" p95={format_metric(completed_tasks['p95_server_duration_ms'])}"
+            f" p99={format_metric(completed_tasks['p99_server_duration_ms'])}"
         )
     if incomplete_tasks:
         lines.append(
-            "- `commit` 背景任务（incomplete）:"
-            f" tasks={incomplete_tasks['tasks']}，本地等待 p95={format_metric(incomplete_tasks['p95_local_duration_ms'])}。"
         )
     if baseline_status and mixed_status:
         lines.append(
             "- `system_status`: p95 "
-            f"{format_change(baseline_status['p95_ms'], mixed_status['p95_ms'])}。"
+            f"{format_change(baseline_status['p95_ms'], mixed_status['p95_ms'])}"
         )
     if baseline_queue and mixed_queue:
         lines.append(
             "- `observer_queue`: p95 "
-            f"{format_change(baseline_queue['p95_ms'], mixed_queue['p95_ms'])}。"
+            f"{format_change(baseline_queue['p95_ms'], mixed_queue['p95_ms'])}"
         )
 
     lines.append("")
-    lines.append("四、怎么理解这次结果")
     lines.append(
-        "- `find` 没有报错，但延迟和吞吐同时变差，这比“报错”更说明问题：读请求被明显挤压了。"
-    )
-    lines.append("- `extract` 的大量 30 秒超时说明长尾请求已经被稳定制造出来了，压测目标基本达成。")
-    lines.append(
-        "- `commit` 前台接口看起来还好，但后台任务非常慢，说明资源竞争更可能发生在后续提取/索引阶段，而不是 HTTP 返回这一步。"
     )
     lines.append(
-        "- 如果你要拿这次结果给别人看，最应该盯的是三组数字："
-        "`find` 基线 vs 压测 p95/p99、`extract` 超时比例、`commit` 背景任务完成时长。"
+    )
+    lines.append(
     )
 
     return "\n".join(lines)
@@ -1588,7 +1536,6 @@ def render_human_summary_zh(
 
 def format_top_counts(counts: Dict[str, int], limit: int = 3) -> str:
     if not counts:
-        return "无"
     ordered = sorted(counts.items(), key=lambda item: (-item[1], item[0]))
     return ", ".join(f"{key}={value}" for key, value in ordered[:limit])
 

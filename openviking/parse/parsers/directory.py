@@ -7,11 +7,11 @@ Handles local directories containing mixed document types (PDF, Markdown,
 Text, code, etc.).  Follows the same three-phase pattern as
 CodeRepositoryParser:
 
-1. Scan → classify files with ``scan_directory()``
+1. Scan  classify files with ``scan_directory()``
 2. For each file:
-   - Files WITH a dedicated parser → ``parser.parse()`` handles conversion
+   - Files WITH a dedicated parser  ``parser.parse()`` handles conversion
      and VikingFS temp creation; results are merged into the main temp.
-   - Files WITHOUT a parser (code, config, …) → written directly to VikingFS.
+   - Files WITHOUT a parser (code, config, )  written directly to VikingFS.
 3. Return ``ParseResult`` so that ``TreeBuilder.finalize_from_temp``
    can move the content to AGFS and enqueue semantic processing.
 """
@@ -108,7 +108,7 @@ class DirectoryParser(BaseParser):
         warnings: List[str] = []
 
         try:
-            # ── Phase 1: scan directory ───────────────────────────────
+            #  Phase 1: scan directory 
             from openviking.parse.directory_scan import scan_directory
             from openviking.parse.registry import get_registry
 
@@ -160,7 +160,7 @@ class DirectoryParser(BaseParser):
                 result.temp_dir_path = temp_uri
                 return result
 
-            # ── Phase 2: process each file ────────────────────────────
+            #  Phase 2: process each file 
             file_count = 0
             processed_files: List[Dict[str, str]] = []
             failed_files: List[Dict[str, str]] = []
@@ -228,7 +228,7 @@ class DirectoryParser(BaseParser):
             # Parse skipped entries: format is "path (reason)"
             skipped_files = self._parse_skipped(scan_result.skipped)
 
-            # ── Phase 3: build ParseResult ────────────────────────────
+            #  Phase 3: build ParseResult 
             root = ResourceNode(
                 type=NodeType.ROOT,
                 title=dir_name,
@@ -272,7 +272,7 @@ class DirectoryParser(BaseParser):
             )
 
     # ------------------------------------------------------------------
-    # parse_content – not applicable for directories
+    # parse_content  not applicable for directories
     # ------------------------------------------------------------------
 
     async def parse_content(
@@ -353,9 +353,9 @@ class DirectoryParser(BaseParser):
     ) -> bool:
         """Process one file into the VikingFS directory temp.
 
-        - Files WITH a parser → ``parser.parse()`` → merge output into
+        - Files WITH a parser  ``parser.parse()``  merge output into
           *target_uri* at the correct relative location.
-        - Files WITHOUT a parser → read and write directly to VikingFS.
+        - Files WITHOUT a parser  read and write directly to VikingFS.
 
         Args:
             preserve_structure: When True, files keep their relative directory

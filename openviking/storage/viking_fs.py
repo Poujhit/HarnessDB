@@ -1599,7 +1599,7 @@ class VikingFS:
         """Map virtual URI to account-isolated AGFS path.
 
         Pure prefix replacement: viking://{remainder} -> /local/{account_id}/{remainder}.
-        No implicit space injection — URIs must include space segments explicitly.
+        No implicit space injection  URIs must include space segments explicitly.
         """
         real_ctx = self._ctx_or_default(ctx)
         account_id = real_ctx.account_id

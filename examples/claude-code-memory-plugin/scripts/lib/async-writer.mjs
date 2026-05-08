@@ -30,7 +30,7 @@ export async function maybeDetach(cfg, { approve }) {
     for await (const chunk of process.stdin) chunks.push(chunk);
     raw = Buffer.concat(chunks);
   } catch {
-    // stdin read failed — let the synchronous path handle it (safer than
+    // stdin read failed  let the synchronous path handle it (safer than
     // silently losing the event).
     return false;
   }
@@ -43,7 +43,7 @@ export async function maybeDetach(cfg, { approve }) {
       env: { ...process.env, [WORKER_ENV]: "1" },
     });
   } catch {
-    // spawn failed — fall through to sync mode, but we've already drained
+    // spawn failed  fall through to sync mode, but we've already drained
     // stdin so hand the payload back via env var path below.
     process.env.OPENVIKING_HOOK_STDIN_CACHE = raw.toString();
     return false;

@@ -184,7 +184,7 @@ curl http://localhost:1933/api/v1/fs/ls?uri=viking:// \
 
 ### Docker
 
-OpenViking provides pre-built Docker images published to GitHub Container Registry. All persistent state — `ov.conf`, `ovcli.conf`, and the workspace data — lives under `/app/.openviking` inside the container, so a single mount is enough:
+OpenViking provides pre-built Docker images published to GitHub Container Registry. All persistent state  `ov.conf`, `ovcli.conf`, and the workspace data  lives under `/app/.openviking` inside the container, so a single mount is enough:
 
 ```bash
 docker run -d \
@@ -247,7 +247,7 @@ docker run -d \
 
 #### When `docker -v` is not available
 
-Some managed platforms (Railway, Fly.io, Heroku-style PaaS) don't let you bind-mount a host path. If `ov.conf` doesn't exist when the container starts, the entrypoint will not crash — it prints a fix-it message and waits for the file to appear. You have two ways to provide it:
+Some managed platforms (Railway, Fly.io, Heroku-style PaaS) don't let you bind-mount a host path. If `ov.conf` doesn't exist when the container starts, the entrypoint will not crash  it prints a fix-it message and waits for the file to appear. You have two ways to provide it:
 
 **Option A: pass the full config through `OPENVIKING_CONF_CONTENT`.** The entrypoint writes the env value to `OPENVIKING_CONFIG_FILE` (defaults to `/app/.openviking/ov.conf`) before starting the server:
 
@@ -261,7 +261,7 @@ docker run -d \
   ghcr.io/volcengine/openviking:latest
 ```
 
-**Option B: configure interactively after the container is up.** While the container is sleeping (waiting for `ov.conf`), `docker exec` in and run the setup wizard — it honors `OPENVIKING_CONFIG_FILE` and writes to the path the server is watching:
+**Option B: configure interactively after the container is up.** While the container is sleeping (waiting for `ov.conf`), `docker exec` in and run the setup wizard  it honors `OPENVIKING_CONFIG_FILE` and writes to the path the server is watching:
 
 ```bash
 docker exec -it openviking openviking-server init
@@ -301,8 +301,8 @@ For a detailed cloud deployment guide (including Volcengine TOS + VikingDB + Ark
 
 | Endpoint | Auth | Purpose |
 |----------|------|---------|
-| `GET /health` | No | Liveness probe — returns `{"status": "ok"}` immediately |
-| `GET /ready` | No | Readiness probe — checks AGFS, VectorDB, APIKeyManager |
+| `GET /health` | No | Liveness probe  returns `{"status": "ok"}` immediately |
+| `GET /ready` | No | Readiness probe  checks AGFS, VectorDB, APIKeyManager |
 
 ```bash
 # Liveness

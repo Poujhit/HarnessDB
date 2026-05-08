@@ -24,15 +24,15 @@ OpenViking uses the following standard directory structure under `~/.openviking/
 
 ```
 ~/.openviking/
-├── ov.conf             # Server configuration (required)
-├── ovcli.conf          # CLI client configuration
-├── ov-venv/            # Virtual environment (created by uv)
-├── log/                # Server log directory
-│   ├── openviking-server.log   # server stdout log
-│   └── openviking.log          # server log
-└── data/               # Workspace data (configured in ov.conf)
-    ├── ...
-    └── ...
+ ov.conf             # Server configuration (required)
+ ovcli.conf          # CLI client configuration
+ ov-venv/            # Virtual environment (created by uv)
+ log/                # Server log directory
+    openviking-server.log   # server stdout log
+    openviking.log          # server log
+ data/               # Workspace data (configured in ov.conf)
+     ...
+     ...
 ```
 
 ### Configuration Files
@@ -41,7 +41,7 @@ OpenViking uses the following standard directory structure under `~/.openviking/
 
 Create the configuration file with at minimum the following configuration.
 Note 1: Replace the api-key with your own api-key. If you don't have one, ask the user to get one (follow the Volcengine Ark platform guide).
-Note 2: Replace the root_api_key with your own root-api-key. Ask the user to set one — it will be used for authentication when the CLI connects to the server.
+Note 2: Replace the root_api_key with your own root-api-key. Ask the user to set one  it will be used for authentication when the CLI connects to the server.
 
 ```json
 {
@@ -249,7 +249,7 @@ if pgrep -f openviking-server > /dev/null; then
     echo "ERROR: Server still running! Cannot proceed."
     exit 1
 fi
-echo "✓ Server stopped"
+echo " Server stopped"
 
 # ==========================================
 # STEP 2: CREATE BACKUP (REQUIRED)
@@ -287,7 +287,7 @@ if [ -d ~/.openviking/log ]; then
     cp -r ~/.openviking/log ${BACKUP_DIR}/ 2>/dev/null || true
 fi
 
-echo "✓ Backup created at: ${BACKUP_DIR}"
+echo " Backup created at: ${BACKUP_DIR}"
 ls -lh ${BACKUP_DIR}/
 
 # ==========================================
@@ -326,7 +326,7 @@ fi
 # Cleanup any temporary files
 rm -f ~/.openviking/server.pid
 
-echo "✓ Data deleted successfully"
+echo " Data deleted successfully"
 
 # ==========================================
 # STEP 5: COMPLETION

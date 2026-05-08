@@ -105,7 +105,7 @@ class ExcelParser(BaseParser):
                 markdown_parts.append("\n\n".join(parts))
                 continue
 
-            parts.append(f"**Dimensions:** {sheet.nrows} rows × {sheet.ncols} columns")
+            parts.append(f"**Dimensions:** {sheet.nrows} rows  {sheet.ncols} columns")
 
             rows_to_process = sheet.nrows
             if self.max_rows_per_sheet > 0:
@@ -197,7 +197,7 @@ class ExcelParser(BaseParser):
             parts.append("*Empty sheet*")
             return "\n\n".join(parts)
 
-        parts.append(f"**Dimensions:** {max_row} rows × {max_col} columns")
+        parts.append(f"**Dimensions:** {max_row} rows  {max_col} columns")
 
         rows_to_process = max_row
         if self.max_rows_per_sheet > 0:

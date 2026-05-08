@@ -66,7 +66,7 @@ def _extract_struct_or_trait(node, content_bytes: bytes, docstring: str = "") ->
 
 
 def _extract_impl(node, content_bytes: bytes) -> ClassSkeleton:
-    """impl Foo { ... } → treat as class with methods."""
+    """impl Foo { ... }  treat as class with methods."""
     name = ""
     methods: List[FunctionSig] = []
 

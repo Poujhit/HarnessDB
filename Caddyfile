@@ -1,7 +1,7 @@
 # OpenViking aggregated reverse proxy
 #
 # Port 1934 merges the API server (1933) and Console (8020) under one origin.
-# This block always serves plain HTTP — suitable for local dev, internal
+# This block always serves plain HTTP  suitable for local dev, internal
 # networks, and as an upstream behind your own TLS-terminating proxy.
 #
 # To add public HTTPS, append a domain block below (Caddy auto-provisions

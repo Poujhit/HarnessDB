@@ -1,4 +1,4 @@
-# LoCoMo Benchmark — mem0 Evaluation
+# LoCoMo Benchmark  mem0 Evaluation
 
 Evaluate mem0 memory retrieval on the [LoCoMo](https://github.com/snap-stanford/locomo) benchmark using OpenClaw as the agent.
 
@@ -6,8 +6,8 @@ Evaluate mem0 memory retrieval on the [LoCoMo](https://github.com/snap-stanford/
 
 Two-phase pipeline:
 
-1. **Ingest** — Import LoCoMo conversations into mem0 (one `user_id` per sample)
-2. **Eval** — Send QA questions to OpenClaw agent (which recalls from mem0), then judge answers with an LLM
+1. **Ingest**  Import LoCoMo conversations into mem0 (one `user_id` per sample)
+2. **Eval**  Send QA questions to OpenClaw agent (which recalls from mem0), then judge answers with an LLM
 
 ## Prerequisites
 
@@ -39,7 +39,7 @@ LoCoMo 10-sample dataset at `benchmark/locomo/data/locomo10.json`:
   - 4: world-knowledge
   - 5: adversarial (skipped by default)
 
-## Step 1 — Ingest
+## Step 1  Ingest
 
 Import conversations into mem0. Each sample is stored under `user_id = sample_id` (e.g. `conv-26`).
 
@@ -69,7 +69,7 @@ Key options:
 
 Ingest records are saved to `result/.ingest_record.json` to avoid duplicate ingestion.
 
-## Step 2 — Eval
+## Step 2  Eval
 
 Send QA questions to OpenClaw agent and optionally judge answers.
 

@@ -1,4 +1,4 @@
-# LoCoMo Benchmark — Supermemory Evaluation
+# LoCoMo Benchmark  Supermemory Evaluation
 
 Evaluate [Supermemory](https://supermemory.ai) on the [LoCoMo](https://github.com/snap-stanford/locomo) benchmark using OpenClaw as the agent (same approach as the mem0 eval).
 
@@ -6,15 +6,15 @@ Evaluate [Supermemory](https://supermemory.ai) on the [LoCoMo](https://github.co
 
 Two-phase pipeline:
 
-1. **Ingest** — Import LoCoMo conversations into Supermemory (one `containerTag` per sample)
-2. **Eval** — Send QA questions to OpenClaw agent (which recalls from Supermemory internally), then judge answers with an LLM
+1. **Ingest**  Import LoCoMo conversations into Supermemory (one `containerTag` per sample)
+2. **Eval**  Send QA questions to OpenClaw agent (which recalls from Supermemory internally), then judge answers with an LLM
 
 Before each sample, `eval.py` automatically:
 1. Updates `~/.openclaw/openclaw.json` to set `openclaw-supermemory.config.containerTag = sanitize(sample_id)`
 2. Switches `plugins.slots.memory` to `"openclaw-supermemory"`
 3. Restarts the OpenClaw gateway to pick up the new config
 
-> **Tag sanitization**: `conv-26` → `conv_26` (matches openclaw-supermemory's internal `sanitizeTag` logic). Both `ingest.py` and `eval.py` apply the same transformation automatically.
+> **Tag sanitization**: `conv-26`  `conv_26` (matches openclaw-supermemory's internal `sanitizeTag` logic). Both `ingest.py` and `eval.py` apply the same transformation automatically.
 
 ## Prerequisites
 
@@ -47,7 +47,7 @@ LoCoMo 10-sample dataset at `benchmark/locomo/data/locomo10.json`:
   - 4: world-knowledge
   - 5: adversarial (skipped by default)
 
-## Step 1 — Ingest
+## Step 1  Ingest
 
 Import conversations into Supermemory. Each sample is stored under `containerTag = sample_id` (e.g. `conv-26`).
 
@@ -83,7 +83,7 @@ Key options:
 
 Ingest records are saved to `result/.ingest_record.json` to avoid duplicate ingestion.
 
-## Step 2 — Eval
+## Step 2  Eval
 
 Send QA questions to OpenClaw agent and optionally judge answers.
 

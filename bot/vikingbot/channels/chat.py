@@ -102,13 +102,13 @@ class ChatChannel(BaseChannel):
                         content = content[:100] + "..."
                     console.print(f"  [dim]Think: {content}[/dim]")
             elif msg.event_type == OutboundEventType.TOOL_CALL:
-                console.print(f"  [dim]├─ Calling: {msg.content}[/dim]")
+                console.print(f"  [dim] Calling: {msg.content}[/dim]")
             elif msg.event_type == OutboundEventType.TOOL_RESULT:
                 # Truncate long tool results
                 content = msg.content
                 if len(content) > 150:
                     content = content[:150] + "..."
-                console.print(f"  [dim]└─ Result: {content}[/dim]")
+                console.print(f"  [dim] Result: {content}[/dim]")
             elif msg.event_type in (
                 OutboundEventType.RESPONSE_COMPLETED,
                 OutboundEventType.FEEDBACK_SUBMITTED,

@@ -419,7 +419,7 @@ export function convertToAgentMessages(msg: { role: string; parts: unknown[] }):
 
         const resultText = (status === "completed" || status === "error")
           ? (output || "(no output)")
-          : "(interrupted — tool did not complete)";
+          : "(interrupted  tool did not complete)";
         const resultPayload: Record<string, unknown> = {
           role: "toolResult",
           toolCallId: toolId,
@@ -607,13 +607,13 @@ function buildSystemPromptAddition(): string {
     "",
     "Your conversation history includes two layers:",
     "",
-    "1. **[Session History Summary]** — A compressed summary of all prior turns",
+    "1. **[Session History Summary]**  A compressed summary of all prior turns",
     "   in this session. It is organized into structured sections (Key Facts,",
     "   Timeline, People, etc.). Use it for background and continuity.",
     "   The summary is lossy: specific details (exact dates, numbers, names,",
     "   small events) may have been compressed away.",
     "",
-    "2. **Active messages** — The most recent uncompressed turns.",
+    "2. **Active messages**  The most recent uncompressed turns.",
     "",
     "**Rules:**",
     "- When active messages conflict with the Summary, trust active messages",
@@ -676,7 +676,7 @@ export function mergeConsecutiveAssistants(messages: AgentMessage[]): AgentMessa
  * at the START of a user message's content array (a tool_result must follow
  * the assistant tool_use that produced it). When mergeConsecutiveUsers
  * merges two user messages, the previous content's text blocks may end up
- * before tool_results from the second message — this function fixes the order.
+ * before tool_results from the second message  this function fixes the order.
  *
  * Same pattern as Claude Code's hoistToolResults in src/utils/messages.ts.
  */
@@ -710,7 +710,7 @@ function hoistToolResults<T>(content: T[]): T[] {
  *   3. Audio/Telegram metadata: "[Audio] User text: [Telegram <name>...]"
  *
  * Without merging, these can stack into 2-5 consecutive user turns. The
- * 1P Anthropic API would merge server-side, but Bedrock/Gemini won't —
+ * 1P Anthropic API would merge server-side, but Bedrock/Gemini won't 
  * we merge client-side for wire-format consistency.
  *
  * Note: this MUST run AFTER sanitizeToolUseResultPairing because that pass
@@ -743,8 +743,8 @@ export function mergeConsecutiveUsers(messages: AgentMessage[]): AgentMessage[] 
  * thing separating two assistant messages, leaving an assistant-assistant
  * adjacency that upstream merge passes can't fix.
  *
- * When detected, we insert a placeholder user message — matching Claude Code's
- * NO_CONTENT_MESSAGE pattern (see CC src/utils/messages.ts:5375-5388) — to
+ * When detected, we insert a placeholder user message  matching Claude Code's
+ * NO_CONTENT_MESSAGE pattern (see CC src/utils/messages.ts:5375-5388)  to
  * preserve the alternation contract that Gemini / Anthropic require.
  */
 export function ensureAlternation(messages: AgentMessage[]): AgentMessage[] {
@@ -825,7 +825,7 @@ async function pollPhase2ExtractionOutcome(
       }
     }
     logger.warn?.(
-      `openviking: phase2 poll timeout (${PHASE2_POLL_MAX_MS / 1000}s) task_id=${taskId} session=${sessionLabel} — ` +
+      `openviking: phase2 poll timeout (${PHASE2_POLL_MAX_MS / 1000}s) task_id=${taskId} session=${sessionLabel}  ` +
         `check GET /api/v1/tasks/${taskId}`,
     );
   } catch (e) {
@@ -991,10 +991,10 @@ export function createMemoryOpenVikingContextEngine(params: {
     const instruction = hasArchives ? buildInstructionPrompt() : { text: "", tokens: 0 };
 
     // 4-layer context partitioning:
-    //   Instruction — system prompt guide (Archive Index / Session History usage)
-    //   Archive     — session history summary + per-archive one-line abstracts
-    //   Session     — active OV messages converted to AgentMessage format
-    //   Reserved    — headroom for model output (not consumed here)
+    //   Instruction  system prompt guide (Archive Index / Session History usage)
+    //   Archive      session history summary + per-archive one-line abstracts
+    //   Session      active OV messages converted to AgentMessage format
+    //   Reserved     headroom for model output (not consumed here)
     const budgets = allocateContextBudget(tokenBudget, instruction.tokens);
     const archive = buildArchiveMemory(overview, preAbstracts, budgets.archiveMemory);
     const sessionBudget = Math.max(
@@ -1313,11 +1313,9 @@ export function createMemoryOpenVikingContextEngine(params: {
         const client = await getClient();
         const createdAt = pickLatestCreatedAt(turnMessages);
         const senderRoleId = toRoleId(sender.senderId);
-        // 发送结构化消息：统一 role 为 user，通过 parts 区分类型
         for (const msg of extractedMessages) {
           const ovParts = msg.parts.map((part) => {
             if (part.type === "text") {
-              // 清理 relevant-memories 块
               const cleaned = part.text
                 .replace(/<relevant-memories>[\s\S]*?<\/relevant-memories>/gi, " ")
                 .replace(/\s+/g, " ")
@@ -1338,7 +1336,7 @@ export function createMemoryOpenVikingContextEngine(params: {
           if (ovParts.length > 0) {
             await client.addSessionMessage(
               OVSessionId,
-              msg.role, // 统一是 "user"
+              msg.role,
               ovParts,
               agentId,
               createdAt,
@@ -1385,7 +1383,7 @@ export function createMemoryOpenVikingContextEngine(params: {
         if (commitResult.task_id && cfg.logFindRequests) {
           logger.info(
             `openviking: Phase2 memory extraction runs asynchronously on the server (task_id=${commitResult.task_id}). ` +
-              "memories_extracted appears only after that task completes — not in this immediate response.",
+              "memories_extracted appears only after that task completes  not in this immediate response.",
           );
           if (cfg.logFindRequests) {
             void pollPhase2ExtractionOutcome(
@@ -1566,7 +1564,6 @@ export function createMemoryOpenVikingContextEngine(params: {
         let ctx: Awaited<ReturnType<typeof client.getSessionContext>> | undefined;
         try {
           ctx = await client.getSessionContext(OVSessionId, tokenBudget, agentId);
-          // 打印完整的 getSessionContext 结果
           logger.info(
             `openviking: compact getSessionContext raw result for ${OVSessionId}: ` +
               JSON.stringify(ctx, null, 2),
@@ -1580,7 +1577,6 @@ export function createMemoryOpenVikingContextEngine(params: {
           ) {
             tokensAfter = ctx.estimatedTokens;
           }
-          // 打印 compact 后重新写入 session 的完整内容
           logger.info(
             `openviking: compact restored session content for ${OVSessionId}: ` +
               `messages=${ctx.messages?.length ?? 0}, ` +
@@ -1594,7 +1590,6 @@ export function createMemoryOpenVikingContextEngine(params: {
             );
           }
           if (ctx.messages && ctx.messages.length > 0) {
-            // 打印所有消息的 role 和 content 摘要
             const msgSummary = ctx.messages.map((m: { role?: string; content?: string; parts?: Array<{ type?: string; text?: string }> }) => {
               const role = m.role ?? "unknown";
               let textPreview = "";

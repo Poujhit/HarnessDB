@@ -122,10 +122,10 @@ class FeishuChannelConfig(BaseChannelConfig):
     encrypt_key: str = ""
     verification_token: str = ""
     allow_from: list[str] = Field(default_factory=list)
-    allow_cmd_from: list[str] = Field(default_factory=list)  ## 允许执行命令的Feishu用户ID列表
+    allow_cmd_from: list[str] = Field(default_factory=list)
     thread_require_mention: bool = Field(
         default=True,
-        description="群聊是否需要@才响应：默认True=普通群和话题群的所有消息都必须@才响应；False=普通群无需@，话题群仅首条消息无需@，非DEBUG模式下后续回复必须@",
+        description="@True=@False=@@DEBUG@",
     )
 
     def channel_id(self) -> str:
@@ -459,14 +459,14 @@ class ProvidersConfig(BaseModel):
     deepseek: ProviderConfig = Field(default_factory=ProviderConfig)
     groq: ProviderConfig = Field(default_factory=ProviderConfig)
     zhipu: ProviderConfig = Field(default_factory=ProviderConfig)
-    dashscope: ProviderConfig = Field(default_factory=ProviderConfig)  # 阿里云通义千问
+    dashscope: ProviderConfig = Field(default_factory=ProviderConfig)
     vllm: ProviderConfig = Field(default_factory=ProviderConfig)
     gemini: ProviderConfig = Field(default_factory=ProviderConfig)
     moonshot: ProviderConfig = Field(default_factory=ProviderConfig)
     minimax: ProviderConfig = Field(default_factory=ProviderConfig)
     volcengine: ProviderConfig = Field(
         default_factory=ProviderConfig
-    )  # VolcEngine (火山引擎) API gateway
+    )
     aihubmix: ProviderConfig = Field(default_factory=ProviderConfig)  # AiHubMix API gateway
 
 
@@ -494,7 +494,6 @@ class GatewayConfig(BaseModel):
     host: str = "127.0.0.1"
     port: int = 18790
     token: str = ""
-    # 已废弃，使用token替代
     api_key: str = ""
 
 

@@ -28,7 +28,7 @@ def convert_url(url: str, proxy: str = DEFAULT_PROXY) -> str:
         return url
 
     if not is_github_url(url):
-        print(f"警告: 链接 {url} 看起来不是 GitHub 链接", file=sys.stderr)
+        print(f":  {url}  GitHub ", file=sys.stderr)
         return url
 
     return f"{proxy}/{url}"
@@ -36,8 +36,8 @@ def convert_url(url: str, proxy: str = DEFAULT_PROXY) -> str:
 
 def main():
     if len(sys.argv) < 2:
-        print("使用方法: python convert_url.py <github_url> [--backup]")
-        print("\n示例:")
+        print(": python convert_url.py <github_url> [--backup]")
+        print("\n:")
         print("  python convert_url.py https://github.com/username/repo.git")
         print(
             "  python convert_url.py https://raw.githubusercontent.com/username/repo/main/file.txt"

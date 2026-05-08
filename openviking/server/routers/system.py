@@ -67,7 +67,7 @@ async def health_check(request: Request):
 
 @router.get("/ready", tags=["system"])
 async def readiness_check(request: Request):
-    """Readiness probe — checks AGFS, VectorDB, and APIKeyManager.
+    """Readiness probe  checks AGFS, VectorDB, and APIKeyManager.
 
     Returns 200 when all subsystems are operational, 503 otherwise.
     No authentication required (designed for K8s probes).
@@ -151,7 +151,7 @@ async def system_status(
     """Get system status.
 
     ``result.user`` is the authenticated request's ``user_id`` (from API key or
-    headers), not the process-wide service default — clients use this to resolve
+    headers), not the process-wide service default  clients use this to resolve
     multi-tenant paths (e.g. OpenClaw plugin).
     """
     service = get_service()

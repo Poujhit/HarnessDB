@@ -545,14 +545,14 @@ async fn handle_setup_cli() -> Result<()> {
     let needs_api_key = match probe_result {
         Ok((healthy, auth_required)) => {
             if healthy {
-                println!("{}", "✓ Server is healthy!".green());
+                println!("{}", " Server is healthy!".green());
             } else {
-                println!("{}", "⚠ Server responded but reports unhealthy".yellow());
+                println!("{}", " Server responded but reports unhealthy".yellow());
             }
             auth_required
         }
         Err(e) => {
-            println!("{}", format!("⚠ Could not reach server: {}", e).yellow());
+            println!("{}", format!(" Could not reach server: {}", e).yellow());
             // Default to asking for API key if we can't probe
             true
         }
@@ -590,12 +590,12 @@ async fn handle_setup_cli() -> Result<()> {
         if let Some(parent) = config_path.parent() {
             let backup_path = parent.join(format!("ovcli.conf.{}", config_name));
             std::fs::copy(&config_path, &backup_path).map_err(|e| Error::Config(format!("Failed to save configuration backup: {}", e)))?;
-            println!("{}", format!("✓ Configuration saved as backup: {}", backup_path.to_string_lossy()).green());
+            println!("{}", format!(" Configuration saved as backup: {}", backup_path.to_string_lossy()).green());
         }
     }
 
     println!();
-    println!("{}", "✓ Setup complete!".bold().green());
+    println!("{}", " Setup complete!".bold().green());
     println!("{}", "You can now use the 'ov' command to interact with OpenViking.".dimmed());
     println!("{}", "Use 'ov config switch' to switch between saved configurations.".dimmed());
 
@@ -704,7 +704,7 @@ async fn handle_config_switch() -> Result<()> {
                     let confirm = rl.readline("> ").unwrap_or_default();
                     if confirm.trim().eq_ignore_ascii_case("y") || confirm.trim().eq_ignore_ascii_case("yes") {
                         std::fs::remove_file(path).map_err(|e| Error::Config(format!("Failed to delete configuration: {}", e)))?;
-                        println!("{}", format!("✓ Configuration '{}' deleted.", name).green());
+                        println!("{}", format!(" Configuration '{}' deleted.", name).green());
                     } else {
                         println!("{}", "Deletion cancelled.".dimmed());
                     }
@@ -732,7 +732,7 @@ async fn handle_config_switch() -> Result<()> {
                 std::fs::copy(source_path, &config_path).map_err(|e| Error::Config(format!("Failed to switch configuration: {}", e)))?;
 
                 println!();
-                println!("{}", format!("✓ Switched to configuration '{}'", name).bold().green());
+                println!("{}", format!(" Switched to configuration '{}'", name).bold().green());
                 println!("{}", format!("Configuration saved to: {}", config_path.to_string_lossy()).dimmed());
 
                 return Ok(());

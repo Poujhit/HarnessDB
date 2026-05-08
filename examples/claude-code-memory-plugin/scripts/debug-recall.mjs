@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 
 /**
- * Debug Recall Pipeline — standalone test script.
+ * Debug Recall Pipeline  standalone test script.
  *
- * Usage:  node scripts/debug-recall.mjs "我喜欢什么语言"
+ * Usage:  node scripts/debug-recall.mjs ""
  *
  * Walks through every stage of the auto-recall pipeline and prints
  * human-readable output so you can see exactly what OpenViking returns,
@@ -27,7 +27,7 @@ const C = {
 };
 
 function header(title) {
-  console.log(`\n${C.cyan}${C.bold}═══ ${title} ═══${C.reset}\n`);
+  console.log(`\n${C.cyan}${C.bold} ${title} ${C.reset}\n`);
 }
 
 function ok(msg) { console.log(`${C.green}${msg}${C.reset}`); }
@@ -42,7 +42,7 @@ function dim(msg) { console.log(`${C.dim}${msg}${C.reset}`); }
 const query = process.argv[2];
 if (!query || !query.trim()) {
   fail("Usage: node scripts/debug-recall.mjs \"<query>\"");
-  fail("  e.g. node scripts/debug-recall.mjs \"我喜欢什么语言\"");
+  fail("  e.g. node scripts/debug-recall.mjs \"\"");
   process.exit(1);
 }
 
@@ -59,7 +59,7 @@ try {
 }
 
 // ---------------------------------------------------------------------------
-// fetchJSON (verbose version — shows response details on error)
+// fetchJSON (verbose version  shows response details on error)
 // ---------------------------------------------------------------------------
 
 async function fetchJSON(path, init = {}) {
@@ -93,7 +93,7 @@ async function fetchJSON(path, init = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// Pure functions — copied from auto-recall.mjs
+// Pure functions  copied from auto-recall.mjs
 // ---------------------------------------------------------------------------
 
 function clampScore(v) {
@@ -101,8 +101,8 @@ function clampScore(v) {
   return Math.max(0, Math.min(1, v));
 }
 
-const PREFERENCE_QUERY_RE = /prefer|preference|favorite|favourite|like|偏好|喜欢|爱好|更倾向/i;
-const TEMPORAL_QUERY_RE = /when|what time|date|day|month|year|yesterday|today|tomorrow|last|next|什么时候|何时|哪天|几月|几年|昨天|今天|明天/i;
+const PREFERENCE_QUERY_RE = /prefer|preference|favorite|favourite|like||||/i;
+const TEMPORAL_QUERY_RE = /when|what time|date|day|month|year|yesterday|today|tomorrow|last|next||||||||/i;
 const QUERY_TOKEN_RE = /[a-z0-9\u4e00-\u9fa5]{2,}/gi;
 const STOPWORDS = new Set([
   "what","when","where","which","who","whom","whose","why","how","did","does",
@@ -188,7 +188,7 @@ function postProcess(items, limit, threshold) {
 }
 
 // ---------------------------------------------------------------------------
-// URI space resolution — copied from auto-recall.mjs
+// URI space resolution  copied from auto-recall.mjs
 // ---------------------------------------------------------------------------
 
 const USER_RESERVED_DIRS = new Set(["memories"]);
@@ -242,7 +242,7 @@ async function resolveTargetUri(targetUri) {
 }
 
 // ---------------------------------------------------------------------------
-// Search — adapted from auto-recall.mjs (verbose on error)
+// Search  adapted from auto-recall.mjs (verbose on error)
 // ---------------------------------------------------------------------------
 
 async function searchScope(queryText, targetUri, limit) {
@@ -307,7 +307,7 @@ function printSearchResults(label, items) {
 // ---------------------------------------------------------------------------
 
 async function main() {
-  // ── Stage 1: Config ──
+  //  Stage 1: Config 
   header("Config Summary");
   console.log(`  baseUrl:        ${C.bold}${cfg.baseUrl}${C.reset}`);
   console.log(`  recallLimit:    ${cfg.recallLimit}`);
@@ -324,18 +324,18 @@ async function main() {
   dim(`  wantsPreference: ${profile.wantsPreference}`);
   dim(`  wantsTemporal:   ${profile.wantsTemporal}`);
 
-  // ── Stage 2: Health check ──
+  //  Stage 2: Health check 
   header("Health Check");
   const health = await fetchJSON("/health");
   if (health) {
     ok(`  OK`);
     dim(`  ${JSON.stringify(health).slice(0, 300)}`);
   } else {
-    fail(`  FAILED — OpenViking is not reachable at ${cfg.baseUrl}`);
+    fail(`  FAILED  OpenViking is not reachable at ${cfg.baseUrl}`);
     fail("  The search stages below will likely fail as well.");
   }
 
-  // ── Stage 3: Raw search results ──
+  //  Stage 3: Raw search results 
   header("Raw Search Results");
   const candidateLimit = Math.max(cfg.recallLimit * 4, 20);
   dim(`  candidateLimit: ${candidateLimit}`);
@@ -354,7 +354,7 @@ async function main() {
     return;
   }
 
-  // ── Stage 4: PostProcess ──
+  //  Stage 4: PostProcess 
   header("PostProcess Results");
   const processed = postProcess(combined, candidateLimit, cfg.scoreThreshold);
   console.log(`  Raw count:      ${combined.length}`);
@@ -369,7 +369,7 @@ async function main() {
     return;
   }
 
-  // ── Stage 5: Ranking details ──
+  //  Stage 5: Ranking details 
   header("Ranking Details");
   const rankedItems = [...processed].sort((a, b) => rankForInjection(b, profile) - rankForInjection(a, profile));
 
@@ -394,7 +394,7 @@ async function main() {
     console.log(`    ${C.bold}finalScore:   ${finalScore.toFixed(4)}${C.reset}`);
   }
 
-  // ── Stage 6: Final picks ──
+  //  Stage 6: Final picks 
   header("Final Picks");
   const memories = pickMemories(processed, cfg.recallLimit, query);
 
@@ -427,7 +427,7 @@ async function main() {
     lines.push(lineText);
   }
 
-  // ── Stage 7: Generated system message ──
+  //  Stage 7: Generated system message 
   header("Generated System Message");
   const memoryContext =
     "<relevant-memories>\n" +

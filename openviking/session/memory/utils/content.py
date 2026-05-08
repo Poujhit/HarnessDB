@@ -160,7 +160,6 @@ def deserialize_full(full_content: str) -> MemoryFileContent:
     return MemoryFileContent(plain_content=content, memory_fields=metadata)
 
 
-# 默认截断配置
 DEFAULT_TRUNCATE_MAX_CHARS = 1000
 
 
@@ -178,7 +177,6 @@ def truncate_content(content: str, max_chars: int = DEFAULT_TRUNCATE_MAX_CHARS) 
     if len(content) <= max_chars:
         return content
 
-    # 从 max_chars 位置向前找最近的换行符，保持完整行
     truncated = content[:max_chars]
     last_newline = truncated.rfind("\n")
     if last_newline > 0:

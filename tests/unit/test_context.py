@@ -558,9 +558,9 @@ class TestContextEdgeCases:
 
     def test_unicode_in_abstract(self):
         """Test Unicode in abstract."""
-        ctx = Context(uri="viking://test/", abstract="你好世界 🌍")
+        ctx = Context(uri="viking:
 
-        assert ctx.abstract == "你好世界 🌍"
+        assert ctx.abstract == " "
 
     def test_special_chars_in_uri(self):
         """Test special characters in URI."""

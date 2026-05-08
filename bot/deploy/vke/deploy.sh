@@ -1,5 +1,4 @@
 #!/bin/bash
-# Vikingbot VKE 一键部署脚本
 
 set -euo pipefail
 
@@ -11,7 +10,6 @@ SKIP_PUSH=false
 SKIP_DEPLOY=false
 NO_CACHE=false
 
-# ── 颜色输出 ────────────────────────────────────────────────────────────────
 RED='\033[0;31m'; GREEN='\033[0;32m'; BLUE='\033[0;34m'; NC='\033[0m'
 log_info()  { echo -e "${BLUE}$*${NC}"; }
 log_ok()    { echo -e "${GREEN}$*${NC}"; }
@@ -31,7 +29,6 @@ Options:
 EOF
 }
 
-# ── 参数解析 ─────────────────────────────────────────────────────────────────
 while [[ $# -gt 0 ]]; do
     case $1 in
         --skip-build)  SKIP_BUILD=true;  shift ;;
@@ -48,7 +45,6 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-# ── 配置文件检查 ──────────────────────────────────────────────────────────────
 if [[ ! -f "$CONFIG_FILE" ]]; then
     log_error "Config file not found: ${CONFIG_FILE}"
     echo "Create one from the example:"
@@ -57,9 +53,6 @@ if [[ ! -f "$CONFIG_FILE" ]]; then
     exit 1
 fi
 
-# ── 安全读取 YAML 配置 ────────────────────────────────────────────────────────
-# 用 Python 解析 YAML 后以 shlex.quote 安全转义输出，再 source 到当前 shell，
-# 避免原版 eval + 未转义字符串带来的注入风险，同时正确处理整数/布尔值
 if ! command -v python3 &>/dev/null; then
     log_error "python3 is required to parse the config file"
     exit 1
@@ -80,7 +73,6 @@ try:
     with open(config_path) as f:
         config = yaml.safe_load(f) or {}
 except ImportError:
-    # Fallback: 无 pyyaml 时的简单解析
     with open(config_path) as f:
         for line in f:
             line = line.strip()
@@ -107,8 +99,6 @@ PYEOF
 # shellcheck source=/dev/null
 source "$TEMP_ENV"
 
-# ── 校验必要字段 ──────────────────────────────────────────────────────────────
-# 只拒绝明确的占位符值，不误伤真实 AK（Volcengine 真实 AK 本身就以 AKLT 开头）
 PLACEHOLDERS=("AKLTxxxxxxxxxx" "xxxxxxxxxx" "ccxxxxxxxxxx")
 missing=()
 for field in volcengine_access_key volcengine_secret_key vke_cluster_id; do
@@ -132,7 +122,6 @@ if [[ ${#missing[@]} -gt 0 ]]; then
     exit 1
 fi
 
-# ── 默认值 ────────────────────────────────────────────────────────────────────
 image_registry="${image_registry:-vikingbot-cn-beijing.cr.volces.com}"
 image_namespace="${image_namespace:-vikingbot}"
 image_repository="${image_repository:-vikingbot}"
@@ -153,12 +142,10 @@ use_timestamp_tag="${use_timestamp_tag:-false}"
 wait_for_rollout="${wait_for_rollout:-true}"
 rollout_timeout="${rollout_timeout:-120}"
 
-# 时间戳 tag（原版有展示但未实现，此处补全）
 if [[ "$use_timestamp_tag" == "true" ]]; then
     image_tag="build-$(date +%Y%m%d-%H%M%S)"
 fi
 
-# 相对路径 → 基于 PROJECT_ROOT 的绝对路径（原版未使用已定义的 PROJECT_ROOT）
 _abs() { [[ "$1" == /* ]] && echo "$1" || echo "${PROJECT_ROOT}/$1"; }
 dockerfile_path=$(_abs "$dockerfile_path")
 k8s_manifest_path=$(_abs "$k8s_manifest_path")
@@ -168,14 +155,12 @@ else
     build_context=$(_abs "$build_context")
 fi
 
-# kubeconfig（原版完全未处理此配置项）
 if [[ -n "$kubeconfig_path" ]]; then
     export KUBECONFIG="${kubeconfig_path/#\~/$HOME}"
 fi
 
 full_image_name="${image_registry}/${image_namespace}/${image_repository}:${image_tag}"
 
-# ── 摘要 ──────────────────────────────────────────────────────────────────────
 log_info "=================================================="
 log_info "  Volcengine VKE One-Click Deployment Tool"
 log_info "=================================================="
@@ -191,9 +176,8 @@ Storage type:  ${storage_type}
 EOF
 echo ""
 
-# ════════════════════════════════════════════════════════════════════════
-# 步骤 1：构建 Docker 镜像
-# ════════════════════════════════════════════════════════════════════════
+# 
+# 
 if [[ "$SKIP_BUILD" == false ]]; then
     log_info "=== Step 1: Build Docker image ==="
 
@@ -215,15 +199,13 @@ else
     log_info "=== Step 1: Skip image build ==="
 fi
 
-# ════════════════════════════════════════════════════════════════════════
-# 步骤 2：推送镜像到仓库
-# ════════════════════════════════════════════════════════════════════════
+# 
+# 
 if [[ "$SKIP_PUSH" == false ]]; then
     log_info "=== Step 2: Push image to registry ==="
 
     if [[ -n "${registry_username:-}" && -n "${registry_password:-}" ]]; then
         echo "Logging in to ${image_registry} as ${registry_username}..."
-        # --password-stdin 避免密码出现在进程列表（原版 -p 存在此安全问题）
         if ! printf '%s' "$registry_password" \
                 | docker login "$image_registry" -u "$registry_username" --password-stdin; then
             log_error "Registry login failed"
@@ -231,7 +213,7 @@ if [[ "$SKIP_PUSH" == false ]]; then
         fi
     fi
 
-    echo "Tagging: ${local_image_name} → ${full_image_name}"
+    echo "Tagging: ${local_image_name}  ${full_image_name}"
     if ! docker tag "$local_image_name" "$full_image_name"; then
         log_error "docker tag failed"
         exit 1
@@ -247,9 +229,8 @@ else
     log_info "=== Step 2: Skip image push ==="
 fi
 
-# ════════════════════════════════════════════════════════════════════════
-# 步骤 3：部署到 Kubernetes
-# ════════════════════════════════════════════════════════════════════════
+# 
+# 
 if [[ "$SKIP_DEPLOY" == false ]]; then
     log_info "=== Step 3: Deploy to Kubernetes ==="
 
@@ -260,14 +241,12 @@ if [[ "$SKIP_DEPLOY" == false ]]; then
 
     manifest=$(cat "$k8s_manifest_path")
     manifest="${manifest//__IMAGE_NAME__/$full_image_name}"
-    echo "Image    → ${full_image_name}"
+    echo "Image     ${full_image_name}"
     manifest="${manifest//__REPLICAS__/$k8s_replicas}"
-    echo "Replicas → ${k8s_replicas}"
+    echo "Replicas  ${k8s_replicas}"
 
-    # ── 存储配置 ──────────────────────────────────────────────────────────
     case "$storage_type" in
         tos)
-            # base64 无换行（Linux 默认换行，| tr -d '\n' 统一抹掉，兼容两端）
             ak_b64=$(printf '%s' "$volcengine_access_key" | base64 | tr -d '\n')
             sk_b64=$(printf '%s' "$volcengine_secret_key" | base64 | tr -d '\n')
 
@@ -310,14 +289,14 @@ ${manifest}"
             manifest="${manifest//__ACCESS_MODES__/ReadWriteMany}"
             manifest="${manifest//__STORAGE_CLASS_CONFIG__/}"
             manifest="${manifest//__VOLUME_NAME_CONFIG__/volumeName: vikingbot-tos-pv}"
-            echo "Storage  → TOS (bucket=${tos_bucket}, region=${tos_region})"
+            echo "Storage   TOS (bucket=${tos_bucket}, region=${tos_region})"
             ;;
 
         local|*)
             manifest="${manifest//__ACCESS_MODES__/ReadWriteOnce}"
             manifest="${manifest//__STORAGE_CLASS_CONFIG__/storageClassName: csi-ebs-ssd-default}"
             manifest="${manifest//__VOLUME_NAME_CONFIG__/}"
-            echo "Storage  → EBS (local)"
+            echo "Storage   EBS (local)"
             ;;
     esac
 

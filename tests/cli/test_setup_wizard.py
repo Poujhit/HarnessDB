@@ -696,7 +696,7 @@ class TestLocalGGUFPresets:
 
 class TestCloudProviderOrdering:
     def test_volcengine_is_first_and_default(self):
-        assert CLOUD_PROVIDERS[0].label == "VolcEngine (火山引擎)"
+        assert CLOUD_PROVIDERS[0].label == "VolcEngine ()"
         assert CLOUD_PROVIDERS[0].provider == "volcengine"
 
     def test_byteplus_is_second(self):
@@ -771,7 +771,7 @@ class TestApiKeyMasking:
             return_value="sk-proj-1234567890ABCDEF",
         ):
             _prompt_api_key("API Key")
-        # No extra "Using ..." confirmation line — the inline rewrite in
+        # No extra "Using ..." confirmation line  the inline rewrite in
         # _masked_input is the only place the masked preview should appear.
         assert "Using API Key" not in capsys.readouterr().out
 

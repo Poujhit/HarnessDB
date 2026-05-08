@@ -1,12 +1,9 @@
-# OVPack 导入导出
 
-OVPack 是 OpenViking 的打包格式，用于导出/导入任意上下文子树（例如资源、记忆），以便备份、迁移和分享。
+OVPack  OpenViking /
 
-## 快速开始
 
-### 导出资源
 
-将 OpenViking 中的资源导出为 `.ovpack` 文件。
+ OpenViking  `.ovpack` 
 
 **CLI**
 ```bash
@@ -25,7 +22,7 @@ async def export_example():
             uri="viking://resources/my-project/",
             to="./exports/my-project.ovpack"
         )
-        print(f"导出成功: {exported_path}")
+        print(f": {exported_path}")
     finally:
         await client.close()
 ```
@@ -41,19 +38,15 @@ curl -X POST http://localhost:1933/api/v1/pack/export \
   }'
 ```
 
-### 导入资源
 
-将 `.ovpack` 文件导入到 OpenViking 中。
+ `.ovpack`  OpenViking 
 
 **CLI**
 ```bash
-# 基本导入
 openviking import ./exports/my-project.ovpack viking://resources/imported/
 
-# 强制覆盖
 openviking import ./exports/my-project.ovpack viking://resources/imported/ --force
 
-# 跳过向量化（更快）
 openviking import ./exports/my-project.ovpack viking://resources/imported/ --no-vectorize
 ```
 
@@ -71,7 +64,7 @@ async def import_example():
             force=True,
             vectorize=True
         )
-        print(f"导入成功: {imported_uri}")
+        print(f": {imported_uri}")
         await client.wait_processed()
     finally:
         await client.close()
@@ -79,10 +72,6 @@ async def import_example():
 
 **HTTP API**
 ```bash
-# 第一步：上传本地 ovpack 文件
-# 默认使用本地临时存储。
-# 只有在明确需要分布式共享临时上传时，才额外传：-F "upload_mode=shared"
-# Python HTTP client / CLI 也可以改为在 ovcli.conf 中设置：upload.mode = "shared"
 TEMP_FILE_ID=$(
   curl -sS -X POST http://localhost:1933/api/v1/resources/temp_upload \
     -H "X-API-Key: your-key" \
@@ -90,7 +79,6 @@ TEMP_FILE_ID=$(
   | jq -r '.result.temp_file_id'
 )
 
-# 第二步：使用 temp_file_id 导入
 curl -X POST http://localhost:1933/api/v1/pack/import \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-key" \
@@ -102,26 +90,21 @@ curl -X POST http://localhost:1933/api/v1/pack/import \
   }"
 ```
 
-## 记忆导入导出
 
-OpenViking 的记忆会写入固定的目录结构中：
+OpenViking 
 
-- 用户记忆：`viking://user/{user_space}/memories/`
-- Agent 记忆：`viking://agent/{agent_id}/memories/` 或 `viking://agent/{agent_id}/user/{user_id}/memories/`
+- `viking://user/{user_space}/memories/`
+- Agent `viking:
 
-使用 OVPack 迁移记忆时，必须把 `.ovpack` 导入到对应 space 的父目录（而不是随便一个目录），否则会变成例如 `.../memories/memories/...` 的路径，OpenViking 将无法按“记忆”语义访问和使用这些文件。
+ OVPack  `.ovpack`  space  `.../memories/memories/...` OpenViking 
 
-### 导出/导入用户记忆（CLI）
 
 ```bash
-# 导出：整个用户 memories 子树
 openviking export viking://user/default/memories/ ./exports/user-memories.ovpack
 
-# 导入：注意 parent 需要是 user space 根目录（导入后会生成 viking://user/default/memories/）
 openviking import ./exports/user-memories.ovpack viking://user/default/ --force
 ```
 
-### 导出/导入 Agent 记忆（CLI）
 
 ```bash
 # isolate_agent_scope_by_user = false
@@ -133,7 +116,6 @@ openviking export viking://agent/default/user/alice/memories/ ./exports/agent-me
 openviking import ./exports/agent-memories.ovpack viking://agent/default/user/alice/ --force
 ```
 
-### 导出/导入记忆（Python SDK）
 
 ```python
 from openviking import AsyncOpenViking
@@ -174,10 +156,8 @@ async def export_import_agent_memories():
         await client.close()
 ```
 
-### 导出/导入记忆（HTTP API）
 
 ```bash
-# 导出用户记忆
 curl -X POST http://localhost:1933/api/v1/pack/export \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-key" \
@@ -186,7 +166,6 @@ curl -X POST http://localhost:1933/api/v1/pack/export \
     "to": "./exports/user-memories.ovpack"
   }'
 
-# 导入用户记忆（先上传，再用 temp_file_id 导入）
 TEMP_FILE_ID=$(
   curl -sS -X POST http://localhost:1933/api/v1/resources/temp_upload \
     -H "X-API-Key: your-key" \
@@ -204,48 +183,38 @@ curl -X POST http://localhost:1933/api/v1/pack/import \
   }"
 ```
 
-### 导入后是否向量化
 
-- 默认会向量化（便于 `find/search` 检索）。
-- 如果只做快速恢复、稍后再统一处理，可使用 `--no-vectorize`：
+-  `find/search` 
+-  `--no-vectorize`
 
 ```bash
 openviking import ./exports/user-memories.ovpack viking://user/default/ --force --no-vectorize
 ```
 
-## 使用场景
 
-### 资源备份
 ```bash
 DATE=$(date +%Y%m%d)
 openviking export viking://resources/ ./backups/backup_${DATE}.ovpack
 ```
 
-### 资源迁移
 ```bash
-# 机器 A 导出
 openviking export viking://resources/my-project/ ./migration.ovpack
 
-# 机器 B 导入
 openviking import ./migration.ovpack viking://resources/ --force
 ```
 
-### 资源分享
 ```bash
-# 导出
 openviking export viking://resources/shared-docs/ ./shared-docs.ovpack
 
-# 接收者导入
 openviking import ./shared-docs.ovpack viking://resources/team-shared/
 ```
 
-## 常见问题
 
-**Q: OVPack 文件可以手动解压查看吗？**
-A: 可以！OVPack 是标准的 ZIP 格式，可以用任何解压工具打开。
+**Q: OVPack **
+A: OVPack  ZIP 
 
-**Q: 大体积 OVPack 导入很慢怎么办？**
-A: 使用 `--no-vectorize` 先快速导入，之后再统一向量化。
+**Q:  OVPack **
+A:  `--no-vectorize` 
 
-**Q: 导入时如何处理重名资源？**
-A: 使用 `--force` 参数覆盖已存在的资源。
+**Q: **
+A:  `--force` 

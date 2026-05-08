@@ -10,7 +10,6 @@ from vikingbot.config.schema import SessionKey
 class HookContext:
     event_type: str
     session_id: Optional[str] = None
-    # 沙箱唯一主键
     workspace_id: Optional[str] = None
     session_key: SessionKey = None
     metadata: Dict[str, Any] = None

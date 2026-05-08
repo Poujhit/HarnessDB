@@ -72,7 +72,7 @@ describe("extractNewTurnMessages: toolCallId propagation", () => {
 });
 
 describe("convertToAgentMessages: structured tool round-trip", () => {
-  it("user-role tool with tool_id → assistant(toolCall) + toolResult", () => {
+  it("user-role tool with tool_id  assistant(toolCall) + toolResult", () => {
     const msg = {
       role: "user",
       parts: [
@@ -104,7 +104,7 @@ describe("convertToAgentMessages: structured tool round-trip", () => {
     expect((toolResult as Record<string, unknown>).isError).toBe(false);
   });
 
-  it("assistant-role tool with tool_id → toolCall + toolResult", () => {
+  it("assistant-role tool with tool_id  toolCall + toolResult", () => {
     const msg = {
       role: "assistant",
       parts: [
@@ -134,7 +134,7 @@ describe("convertToAgentMessages: structured tool round-trip", () => {
     expect(result[1]!.role).toBe("toolResult");
   });
 
-  it("no tool_id → degrade to text (user role)", () => {
+  it("no tool_id  degrade to text (user role)", () => {
     const msg = {
       role: "user",
       parts: [
@@ -158,7 +158,7 @@ describe("convertToAgentMessages: structured tool round-trip", () => {
     expect(content).toContain("hello");
   });
 
-  it("no tool_id → degrade to text (assistant role)", () => {
+  it("no tool_id  degrade to text (assistant role)", () => {
     const msg = {
       role: "assistant",
       parts: [
@@ -184,7 +184,7 @@ describe("convertToAgentMessages: structured tool round-trip", () => {
     expect(text).toContain("command not found");
   });
 
-  it("user message with text + tool(tool_id) → user(text) + assistant(toolUse) + toolResult", () => {
+  it("user message with text + tool(tool_id)  user(text) + assistant(toolUse) + toolResult", () => {
     const msg = {
       role: "user",
       parts: [
@@ -213,7 +213,7 @@ describe("convertToAgentMessages: structured tool round-trip", () => {
     expect(result[2]!.role).toBe("toolResult");
   });
 
-  it("user message with text + tool(no tool_id) → single user message", () => {
+  it("user message with text + tool(no tool_id)  single user message", () => {
     const msg = {
       role: "user",
       parts: [
@@ -302,7 +302,7 @@ describe("mergeConsecutiveAssistants", () => {
     expect(blocks[1]!.type).toBe("toolCall");
   });
 
-  it("simulates real OV sequence: assistant(text) + user(tool→assistant+toolResult)", () => {
+  it("simulates real OV sequence: assistant(text) + user(toolassistant+toolResult)", () => {
     const ovAssistant = { role: "assistant", parts: [{ type: "text", text: "Let me check." }] };
     const ovUserTool = {
       role: "user",

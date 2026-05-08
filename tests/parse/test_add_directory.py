@@ -28,7 +28,7 @@ from openviking.parse.parsers.base_parser import BaseParser
 from openviking.parse.parsers.directory import DirectoryParser
 
 # ---------------------------------------------------------------------------
-# Fake VikingFS – records mkdir / write / move / ls operations
+# Fake VikingFS  records mkdir / write / move / ls operations
 # ---------------------------------------------------------------------------
 
 
@@ -68,7 +68,7 @@ class FakeVikingFS:
     async def ls(self, uri: str) -> List[Dict[str, Any]]:
         """List direct children of *uri* (mirrors real AGFS entry format)."""
         prefix = uri.rstrip("/") + "/"
-        children: Dict[str, bool] = {}  # name → is_dir
+        children: Dict[str, bool] = {}  # name  is_dir
         for key in list(self.files.keys()) + self.dirs:
             if key.startswith(prefix):
                 rest = key[len(prefix) :]

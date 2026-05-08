@@ -1,20 +1,20 @@
-"""ov 命令的极简 Python 包装器
+"""ov  Python 
 
-设计原则：
-1. 职责单一：仅负责查找二进制并 execv
-2. 无网络依赖：不实现下载功能
-3. 极简代码：尽可能减少启动开销
-4. 快速失败：找不到立即提示用户
 
-性能说明：
-- Python 虚拟机启动 + 导入基础模块：约 30-50ms
-- 一旦 execv 执行，后续为纯 Rust 二进制，零开销
+1.  execv
+2. 
+3. 
+4. 
 
-Rust CLI 独立发布能力完全保留，用户可通过以下方式获取：
-- 官方安装脚本（零开销）
-- GitHub Releases 手动下载（零开销）
-- cargo install（零开销）
-- 包管理器（未来）
+
+- Python  +  30-50ms
+-  execv  Rust 
+
+Rust CLI 
+- 
+- GitHub Releases 
+- cargo install
+- 
 """
 
 import os
@@ -27,7 +27,7 @@ from shutil import which
 def _exec_binary(binary: str, argv: list[str]) -> None:
     """Execute a binary, replacing the current process on Unix.
 
-    On Windows, ``os.execv`` does not truly replace the process — CPython's
+    On Windows, ``os.execv`` does not truly replace the process  CPython's
     MSVC implementation spawns a child process instead.  This breaks console
     handle inheritance and prevents the Rust TUI from receiving keyboard
     input (see #587).  We use ``subprocess.call`` on Windows to work around
@@ -41,20 +41,19 @@ def _exec_binary(binary: str, argv: list[str]) -> None:
 
 def main():
     """
-    极简入口点：查找 ov 二进制并执行
+     ov 
 
-    按优先级查找：
-    0. Python-native 子命令（doctor）
-    1. ./target/release/ov（开发环境）
-    2. Wheel 自带：{package_dir}/openviking/bin/ov
-    3. PATH 查找：系统全局安装的 ov
+    
+    0. Python-native doctor
+    1. ./target/release/ov
+    2. Wheel {package_dir}/openviking/bin/ov
+    3. PATH  ov
     """
     # 0. Python-native subcommands (no Rust binary needed)
     if len(sys.argv) > 1 and sys.argv[1] == "doctor":
         from openviking_cli.doctor import main as doctor_main
 
         sys.exit(doctor_main())
-    # 1. 检查开发环境（仅在直接运行脚本时有效）
     try:
         # __file__ is openviking_cli/rust_cli.py, so parent is openviking_cli directory
         dev_binary = Path(__file__).parent.parent / "target" / "release" / "ov"
@@ -63,7 +62,6 @@ def main():
     except Exception:
         pass
 
-    # 2. 检查 Wheel 自带（不导入 openviking，避免额外开销）
     try:
         # __file__ is openviking_cli/rust_cli.py, so parent is openviking_cli directory
         package_dir = Path(__file__).parent.parent / "openviking"
@@ -75,10 +73,8 @@ def main():
     except Exception:
         pass
 
-    # 3. 检查 PATH，但跳过当前 Python 脚本
     path_binary = which("ov")
     if path_binary:
-        # 检查文件是否是 Python 脚本（避免无限循环）
         try:
             candidate_path = Path(path_binary).resolve()
             with open(candidate_path, "rb") as f:
@@ -89,22 +85,21 @@ def main():
         except Exception:
             pass
 
-    # 都找不到，提示用户
     print(
-        """错误: 未找到 ov 二进制文件。
+        """:  ov 
 
-        请选择以下方式之一安装：
+        
 
-        1. 使用预构建 wheel（推荐）：
+        1.  wheel
    pip install openviking --upgrade --force-reinstall
 
-        2. 使用官方安装脚本（零 Python 开销）：
+        2.  Python 
    curl -fsSL https://raw.githubusercontent.com/volcengine/OpenViking/main/crates/ov_cli/install.sh | bash
 
-        3. 从 GitHub Releases 下载（零 Python 开销）：
+        3.  GitHub Releases  Python 
    https://github.com/volcengine/OpenViking/releases
 
-        4. 从源码构建（零 Python 开销）：
+        4.  Python 
    cargo install --git https://github.com/volcengine/OpenViking ov_cli""",
         file=sys.stderr,
     )

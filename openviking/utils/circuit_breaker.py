@@ -56,7 +56,7 @@ class CircuitBreaker:
                 return
             if self._state == _STATE_HALF_OPEN:
                 return  # allow probe request
-            # OPEN — check if timeout elapsed
+            # OPEN  check if timeout elapsed
             elapsed = time.monotonic() - self._last_failure_time
             if elapsed >= self._current_reset_timeout:
                 self._state = _STATE_HALF_OPEN

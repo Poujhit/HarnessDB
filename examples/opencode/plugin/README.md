@@ -52,14 +52,14 @@ Add the plugin to `~/.config/opencode/opencode.json`:
 }
 ```
 
-Restart OpenCode — the skill is installed automatically.
+Restart OpenCode  the skill is installed automatically.
 
 **Index a repo** (just ask in chat):
 ```
 "Add https://github.com/tiangolo/fastapi to OpenViking"
 ```
 
-**Search** — once repos are indexed, the AI searches them automatically when relevant. You can also trigger it explicitly:
+**Search**  once repos are indexed, the AI searches them automatically when relevant. You can also trigger it explicitly:
 ```
 "How does fastapi handle dependency injection?"
 "Use openviking to find how JWT tokens are verified"

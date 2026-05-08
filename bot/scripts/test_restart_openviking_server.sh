@@ -43,10 +43,10 @@ echo ""
 echo "Step 0: Cleaning up test data directory..."
 if [ -d "$TEST_DATA_DIR" ]; then
     rm -rf "$TEST_DATA_DIR"
-    echo "  ✓ Removed $TEST_DATA_DIR"
+    echo "   Removed $TEST_DATA_DIR"
 fi
 mkdir -p "$TEST_DATA_DIR"
-echo "  ✓ Created clean $TEST_DATA_DIR"
+echo "   Created clean $TEST_DATA_DIR"
 
 # Step 1: Clean up test data directory (skip vikingbot kill)
 echo ""
@@ -66,9 +66,9 @@ if [ -n "$PID" ]; then
         kill -9 $PID 2>/dev/null || true
         sleep 1
     fi
-    echo "  ✓ Stopped process on port $PORT"
+    echo "   Stopped process on port $PORT"
 else
-    echo "  ✓ No process found on port $PORT"
+    echo "   No process found on port $PORT"
 fi
 
 # Step 3: Wait for port to be released
@@ -76,7 +76,7 @@ echo ""
 echo "Step 3: Waiting for port $PORT to be released..."
 for i in {1..10}; do
     if ! lsof -i :"$PORT" > /dev/null 2>&1; then
-        echo "  ✓ Port $PORT is free"
+        echo "   Port $PORT is free"
         break
     fi
     sleep 1
@@ -86,7 +86,7 @@ done
 echo ""
 echo "Step 4: Checking test config..."
 if [ ! -f "$TEST_CONFIG" ]; then
-    echo "  ✗ Config file not found: $TEST_CONFIG"
+    echo "   Config file not found: $TEST_CONFIG"
     echo ""
     echo "Please create $TEST_CONFIG with:"
     echo "  - storage.workspace = $TEST_DATA_DIR"
@@ -94,7 +94,7 @@ if [ ! -f "$TEST_CONFIG" ]; then
     echo ""
     exit 1
 fi
-echo "  ✓ Using config: $TEST_CONFIG"
+echo "   Using config: $TEST_CONFIG"
 
 # Step 5: Start openviking-server with test config
 echo ""
@@ -122,7 +122,7 @@ for i in {1..10}; do
     if curl -s http://localhost:"$PORT"/api/v1/bot/health > /dev/null 2>&1; then
         echo ""
         echo "=========================================="
-        echo "✓ OpenViking Server started successfully! (TEST MODE)"
+        echo " OpenViking Server started successfully! (TEST MODE)"
         echo "=========================================="
         echo ""
         echo "Server URL: http://localhost:$PORT"
@@ -135,9 +135,9 @@ for i in {1..10}; do
     # Check actual health response
     health_response=$(curl -s http://localhost:"$PORT"/api/v1/bot/health 2>/dev/null)
     if echo "$health_response" | grep -q "Vikingbot"; then
-        echo "  ✓ Vikingbot is healthy"
+        echo "   Vikingbot is healthy"
     elif echo "$health_response" | grep -q "Bot service unavailable"; then
-        echo "  ⏳ Waiting for Vikingbot to start (attempt $i/10)..."
+        echo "   Waiting for Vikingbot to start (attempt $i/10)..."
     fi
     sleep 2
 done
@@ -145,7 +145,7 @@ done
 # If we reach here, server failed to start
 echo ""
 echo "=========================================="
-echo "✗ Failed to start OpenViking Server (TEST MODE)"
+echo " Failed to start OpenViking Server (TEST MODE)"
 echo "=========================================="
 echo ""
 echo "Config used: $TEST_CONFIG"

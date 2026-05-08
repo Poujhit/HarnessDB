@@ -1,39 +1,37 @@
-# 文件系统
 
-OpenViking 提供类 Unix 的文件系统操作来管理上下文。
+OpenViking  Unix 
 
-## WebDAV（Phase 1）
+## WebDAVPhase 1
 
-OpenViking Server 也提供了一个面向资源文件的精简 WebDAV 适配层：
+OpenViking Server  WebDAV 
 
 ```text
 /webdav/resources
 ```
 
-Phase 1 有意把范围控制得比较小：
+Phase 1 
 
-- 仅开放 `resources` 命名空间，不暴露 memories、skills、sessions 等其他空间。
-- 以文本写入为主，当前 `PUT` 只接受 UTF-8 文本内容。
-- 只实现一小部分 WebDAV 方法：`OPTIONS`、`PROPFIND`、`GET`、`HEAD`、`PUT`、`DELETE`、`MKCOL`、`MOVE`。
-- 语义侧边文件保持内部可见。`.abstract.md`、`.overview.md`、`.relations.json`、`.path.ovlock` 这些派生文件不会出现在 WebDAV 列表中，也不能被直接访问。
+-  `resources`  memoriesskillssessions 
+-  `PUT`  UTF-8 
+-  WebDAV `OPTIONS``PROPFIND``GET``HEAD``PUT``DELETE``MKCOL``MOVE`
+- `.abstract.md``.overview.md``.relations.json``.path.ovlock`  WebDAV 
 
-行为说明：
 
-- 通过 WebDAV 新建文件时，会对该文件路径触发 OpenViking 的语义生成。
-- 通过 WebDAV 覆盖已有文件时，会像 `write()` 一样刷新相关语义和向量。
-- 用户自己创建的点目录或点文件仍然可见，只有上面列出的保留内部文件名会被隐藏。
 
-## API 参考
+-  WebDAV  OpenViking 
+-  WebDAV  `write()` 
+- 
+
 
 ### abstract()
 
-读取 L0 摘要（约 100 token 的概要）。
+ L0  100 token 
 
-**参数**
+****
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| uri | str | 是 | - | Viking URI（必须是目录） |
+| uri | str |  | - | Viking URI |
 
 **Python SDK (Embedded / HTTP)**
 
@@ -60,7 +58,7 @@ curl -X GET "http://localhost:1933/api/v1/content/abstract?uri=viking://resource
 openviking abstract viking://resources/docs/
 ```
 
-**响应**
+****
 
 ```json
 {
@@ -74,13 +72,13 @@ openviking abstract viking://resources/docs/
 
 ### overview()
 
-读取 L1 概览，适用于目录。
+ L1 
 
-**参数**
+****
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| uri | str | 是 | - | Viking URI（必须是目录） |
+| uri | str |  | - | Viking URI |
 
 **Python SDK (Embedded / HTTP)**
 
@@ -106,7 +104,7 @@ curl -X GET "http://localhost:1933/api/v1/content/overview?uri=viking://resource
 openviking overview viking://resources/docs/
 ```
 
-**响应**
+****
 
 ```json
 {
@@ -120,20 +118,20 @@ openviking overview viking://resources/docs/
 
 ### read()
 
-读取 L2 完整内容。
+ L2 
 
-**参数**
+****
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| uri | str | 是 | - | Viking URI |
-| offset | int | 否 | 0 | 起始行号（0 开始） |
-| limit | int | 否 | -1 | 读取的行数，`-1` 表示读到结尾 |
+| uri | str |  | - | Viking URI |
+| offset | int |  | 0 | 0  |
+| limit | int |  | -1 | `-1`  |
 
-**说明**
+****
 
-- `read()` 只接受文件 URI。传入已存在的目录 URI 时返回 `INVALID_ARGUMENT`（`400`），而不是 `NOT_FOUND`。
-- 公开 URI 参数只接受 `resources`、`user`、`agent`、`session` 作用域。`temp`、`queue` 等内部作用域会返回 `INVALID_URI`。
+- `read()`  URI URI  `INVALID_ARGUMENT``400` `NOT_FOUND`
+-  URI  `resources``user``agent``session` `temp``queue`  `INVALID_URI`
 
 **Python SDK (Embedded / HTTP)**
 
@@ -159,7 +157,7 @@ curl -X GET "http://localhost:1933/api/v1/content/read?uri=viking://resources/do
 openviking read viking://resources/docs/api.md
 ```
 
-**响应**
+****
 
 ```json
 {
@@ -173,25 +171,25 @@ openviking read viking://resources/docs/api.md
 
 ### write()
 
-修改一个已存在的文件，或在 `mode="create"` 时创建新文件，并自动刷新相关语义与向量。
+ `mode="create"` 
 
-**参数**
+****
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| uri | str | 是 | - | 已存在文件的 URI |
-| content | str | 是 | - | 要写入的新内容 |
-| mode | str | 否 | `replace` | `replace`、`append` 或 `create` |
-| wait | bool | 否 | `false` | 是否等待后台语义/向量刷新完成 |
-| timeout | float | 否 | `null` | 当 `wait=true` 时的超时时间（秒） |
+| uri | str |  | - |  URI |
+| content | str |  | - |  |
+| mode | str |  | `replace` | `replace``append`  `create` |
+| wait | bool |  | `false` | / |
+| timeout | float |  | `null` |  `wait=true`  |
 
-**说明**
+****
 
-- `replace` 和 `append` 要求文件已存在；`create` 仅用于创建新文件，目标路径已存在时返回 `409 Conflict`。目录始终会被拒绝。
-- `create` 只允许以下文本类扩展名：`.md`、`.txt`、`.json`、`.yaml`、`.yml`、`.toml`、`.py`、`.js`、`.ts`。父目录会自动创建。
-- 不允许直接写入派生语义文件：`.abstract.md`、`.overview.md`、`.relations.json`。
-- 文件内容会在 API 返回前完成更新；`wait` 只控制是否等待语义/向量刷新完成。
-- 公共 API 已不再接受 `regenerate_semantics` 或 `revectorize`；写入后一定会自动刷新相关语义与向量。
+- `replace`  `append` `create`  `409 Conflict`
+- `create` `.md``.txt``.json``.yaml``.yml``.toml``.py``.js``.ts`
+- `.abstract.md``.overview.md``.relations.json`
+-  API `wait` /
+-  API  `regenerate_semantics`  `revectorize`
 
 **Python SDK (Embedded / HTTP)**
 
@@ -231,7 +229,7 @@ openviking write viking://resources/docs/api.md \
   --wait
 ```
 
-**响应**
+****
 
 ```json
 {
@@ -265,32 +263,32 @@ openviking write viking://resources/docs/api.md \
 
 ### ls()
 
-列出目录内容。
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+****
+
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| uri | str | 是 | - | Viking URI |
-| simple | bool | 否 | False | 仅返回相对路径 |
-| recursive | bool | 否 | False | 递归列出所有子目录 |
-| output | str | 否 | `agent` | 输出格式：`agent` 或 `original` |
-| abs_limit | int | 否 | 256 | `agent` 输出中的摘要长度限制 |
-| show_all_hidden | bool | 否 | False | 像 `-a` 一样包含隐藏文件 |
-| node_limit | int | 否 | 1000 | 最大返回节点数 |
-| limit | int | 否 | None | `node_limit` 的别名 |
+| uri | str |  | - | Viking URI |
+| simple | bool |  | False |  |
+| recursive | bool |  | False |  |
+| output | str |  | `agent` | `agent`  `original` |
+| abs_limit | int |  | 256 | `agent`  |
+| show_all_hidden | bool |  | False |  `-a`  |
+| node_limit | int |  | 1000 |  |
+| limit | int |  | None | `node_limit`  |
 
-**条目结构**
+****
 
 ```python
 {
-    "name": "docs",           # 文件/目录名称
-    "size": 4096,             # 大小（字节）
-    "mode": 16877,            # 文件模式
-    "modTime": "2024-01-01T00:00:00Z",  # ISO 时间戳
-    "isDir": True,            # 如果是目录则为 True
+    "name": "docs",
+    "size": 4096,
+    "mode": 16877,
+    "modTime": "2024-01-01T00:00:00Z",
+    "isDir": True,
     "uri": "viking://resources/docs/",  # Viking URI
-    "meta": {}                # 可选元数据
+    "meta": {}
 }
 ```
 
@@ -310,15 +308,12 @@ GET /api/v1/fs/ls?uri={uri}&simple={bool}&recursive={bool}
 ```
 
 ```bash
-# 基本列表
 curl -X GET "http://localhost:1933/api/v1/fs/ls?uri=viking://resources/" \
   -H "X-API-Key: your-key"
 
-# 简单路径列表
 curl -X GET "http://localhost:1933/api/v1/fs/ls?uri=viking://resources/&simple=true" \
   -H "X-API-Key: your-key"
 
-# 递归列表
 curl -X GET "http://localhost:1933/api/v1/fs/ls?uri=viking://resources/&recursive=true" \
   -H "X-API-Key: your-key"
 ```
@@ -329,7 +324,7 @@ curl -X GET "http://localhost:1933/api/v1/fs/ls?uri=viking://resources/&recursiv
 openviking ls viking://resources/ [--simple] [--recursive]
 ```
 
-**响应**
+****
 
 ```json
 {
@@ -352,19 +347,19 @@ openviking ls viking://resources/ [--simple] [--recursive]
 
 ### tree()
 
-获取目录树结构。
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+****
+
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| uri | str | 是 | - | Viking URI |
-| output | str | 否 | `agent` | 输出格式：`agent` 或 `original` |
-| abs_limit | int | 否 | 256 | `agent` 输出中的摘要长度限制 |
-| show_all_hidden | bool | 否 | False | 像 `-a` 一样包含隐藏文件 |
-| node_limit | int | 否 | 1000 | 最大返回节点数 |
-| limit | int | 否 | None | `node_limit` 的别名 |
-| level_limit | int | 否 | 3 | 最大目录遍历深度 |
+| uri | str |  | - | Viking URI |
+| output | str |  | `agent` | `agent`  `original` |
+| abs_limit | int |  | 256 | `agent`  |
+| show_all_hidden | bool |  | False |  `-a`  |
+| node_limit | int |  | 1000 |  |
+| limit | int |  | None | `node_limit`  |
+| level_limit | int |  | 3 |  |
 
 **Python SDK (Embedded / HTTP)**
 
@@ -392,7 +387,7 @@ curl -X GET "http://localhost:1933/api/v1/fs/tree?uri=viking://resources/" \
 openviking tree viking://resources/my-project/
 ```
 
-**响应**
+****
 
 ```json
 {
@@ -421,13 +416,13 @@ openviking tree viking://resources/my-project/
 
 ### stat()
 
-获取文件或目录的状态信息。
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+****
+
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| uri | str | 是 | - | Viking URI |
+| uri | str |  | - | Viking URI |
 
 **Python SDK (Embedded / HTTP)**
 
@@ -454,7 +449,7 @@ curl -X GET "http://localhost:1933/api/v1/fs/stat?uri=viking://resources/docs/ap
 openviking stat viking://resources/my-project/docs/api.md
 ```
 
-**响应**
+****
 
 ```json
 {
@@ -475,20 +470,20 @@ openviking stat viking://resources/my-project/docs/api.md
 
 ### mkdir()
 
-创建目录。
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+****
+
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| uri | str | 是 | - | 新目录的 Viking URI |
-| description | str | 否 | `null` | 目录初始说明。传入后会写入 `.abstract.md`，并进入目录 L0 向量化队列。 |
+| uri | str |  | - |  Viking URI |
+| description | str |  | `null` |  `.abstract.md` L0  |
 
 **Python SDK (Embedded / HTTP)**
 
 ```python
 client.mkdir("viking://resources/new-project/")
-client.mkdir("viking://resources/new-project/", description="接口文档目录")
+client.mkdir("viking:
 ```
 
 **HTTP API**
@@ -503,7 +498,7 @@ curl -X POST http://localhost:1933/api/v1/fs/mkdir \
   -H "X-API-Key: your-key" \
   -d '{
     "uri": "viking://resources/new-project/",
-    "description": "接口文档目录"
+    "description": ""
   }'
 ```
 
@@ -511,10 +506,10 @@ curl -X POST http://localhost:1933/api/v1/fs/mkdir \
 
 ```bash
 openviking mkdir viking://resources/new-project/
-openviking mkdir viking://resources/new-project/ --description "接口文档目录"
+openviking mkdir viking:
 ```
 
-**响应**
+****
 
 ```json
 {
@@ -530,25 +525,23 @@ openviking mkdir viking://resources/new-project/ --description "接口文档目�
 
 ### rm()
 
-删除文件或目录。
 
-`rm` 是幂等操作：删除一个合法但不存在的 URI 仍会成功。
-URI 格式非法、scheme 不支持或使用非公开作用域时返回 `INVALID_URI`。
 
-**参数**
+`rm`  URI 
+URI scheme  `INVALID_URI`
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+****
+
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| uri | str | 是 | - | 要删除的 Viking URI |
-| recursive | bool | 否 | False | 递归删除目录 |
+| uri | str |  | - |  Viking URI |
+| recursive | bool |  | False |  |
 
 **Python SDK (Embedded / HTTP)**
 
 ```python
-# 删除单个文件
 client.rm("viking://resources/docs/old.md")
 
-# 递归删除目录
 client.rm("viking://resources/old-project/", recursive=True)
 ```
 
@@ -559,11 +552,9 @@ DELETE /api/v1/fs?uri={uri}&recursive={bool}
 ```
 
 ```bash
-# 删除单个文件
 curl -X DELETE "http://localhost:1933/api/v1/fs?uri=viking://resources/docs/old.md" \
   -H "X-API-Key: your-key"
 
-# 递归删除目录
 curl -X DELETE "http://localhost:1933/api/v1/fs?uri=viking://resources/old-project/&recursive=true" \
   -H "X-API-Key: your-key"
 ```
@@ -574,7 +565,7 @@ curl -X DELETE "http://localhost:1933/api/v1/fs?uri=viking://resources/old-proje
 openviking rm viking://resources/old.md [--recursive]
 ```
 
-**响应**
+****
 
 ```json
 {
@@ -590,14 +581,14 @@ openviking rm viking://resources/old.md [--recursive]
 
 ### mv()
 
-移动文件或目录。
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+****
+
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| from_uri | str | 是 | - | 源 Viking URI |
-| to_uri | str | 是 | - | 目标 Viking URI |
+| from_uri | str |  | - |  Viking URI |
+| to_uri | str |  | - |  Viking URI |
 
 **Python SDK (Embedded / HTTP)**
 
@@ -630,7 +621,7 @@ curl -X POST http://localhost:1933/api/v1/fs/mv \
 openviking mv viking://resources/old-name/ viking://resources/new-name/
 ```
 
-**响应**
+****
 
 ```json
 {
@@ -647,18 +638,18 @@ openviking mv viking://resources/old-name/ viking://resources/new-name/
 
 ### grep()
 
-按模式搜索内容。
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+****
+
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| uri | str | 是 | - | 要搜索的 Viking URI |
-| pattern | str | 是 | - | 搜索模式（正则表达式） |
-| case_insensitive | bool | 否 | False | 忽略大小写 |
-| exclude_uri | str | 否 | None | 搜索时要排除的 URI 前缀 |
-| node_limit | int | 否 | None | 最大搜索节点数 |
-| level_limit | int | 否 | 5 | 最大目录遍历深度 |
+| uri | str |  | - |  Viking URI |
+| pattern | str |  | - |  |
+| case_insensitive | bool |  | False |  |
+| exclude_uri | str |  | None |  URI  |
+| node_limit | int |  | None |  |
+| level_limit | int |  | 5 |  |
 
 **Python SDK (Embedded / HTTP)**
 
@@ -698,7 +689,7 @@ curl -X POST http://localhost:1933/api/v1/search/grep \
 openviking grep viking://resources/ "authentication" [--ignore-case]
 ```
 
-**响应**
+****
 
 ```json
 {
@@ -721,26 +712,21 @@ openviking grep viking://resources/ "authentication" [--ignore-case]
 
 ### glob()
 
-按模式匹配文件。
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
+****
+
+|  |  |  |  |  |
 |------|------|------|--------|------|
-| pattern | str | 是 | - | Glob 模式（例如 `**/*.md`） |
-| uri | str | 否 | "viking://" | 起始 URI |
-| node_limit | int | 否 | None | 最大返回匹配数 |
 
 **Python SDK (Embedded / HTTP)**
 
 ```python
-# 查找所有 Markdown 文件
 results = client.glob("**/*.md", "viking://resources/")
 print(f"Found {results['count']} markdown files:")
 for uri in results['matches']:
     print(f"  {uri}")
 
-# 查找所有 Python 文件
 results = client.glob("**/*.py", "viking://resources/")
 print(f"Found {results['count']} Python files")
 ```
@@ -767,7 +753,6 @@ curl -X POST http://localhost:1933/api/v1/search/glob \
 openviking glob "**/*.md" [--uri viking://resources/]
 ```
 
-**响应**
 
 ```json
 {
@@ -787,27 +772,19 @@ openviking glob "**/*.md" [--uri viking://resources/]
 
 ### link()
 
-创建资源之间的关联。
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |------|------|------|--------|------|
-| from_uri | str | 是 | - | 源 URI |
-| to_uris | str 或 List[str] | 是 | - | 目标 URI |
-| reason | str | 否 | "" | 关联原因 |
 
 **Python SDK (Embedded / HTTP)**
 
 ```python
-# 单个关联
 client.link(
     "viking://resources/docs/auth/",
     "viking://resources/docs/security/",
     reason="Security best practices for authentication"
 )
 
-# 多个关联
 client.link(
     "viking://resources/docs/api/",
     [
@@ -825,7 +802,6 @@ POST /api/v1/relations/link
 ```
 
 ```bash
-# 单个关联
 curl -X POST http://localhost:1933/api/v1/relations/link \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-key" \
@@ -835,7 +811,6 @@ curl -X POST http://localhost:1933/api/v1/relations/link \
     "reason": "Security best practices for authentication"
   }'
 
-# 多个关联
 curl -X POST http://localhost:1933/api/v1/relations/link \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-key" \
@@ -852,7 +827,6 @@ curl -X POST http://localhost:1933/api/v1/relations/link \
 openviking link viking://resources/docs/auth/ viking://resources/docs/security/ --reason "Security best practices"
 ```
 
-**响应**
 
 ```json
 {
@@ -869,13 +843,9 @@ openviking link viking://resources/docs/auth/ viking://resources/docs/security/ 
 
 ### relations()
 
-获取资源的关联关系。
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |------|------|------|--------|------|
-| uri | str | 是 | - | Viking URI |
 
 **Python SDK (Embedded / HTTP)**
 
@@ -903,7 +873,6 @@ curl -X GET "http://localhost:1933/api/v1/relations?uri=viking://resources/docs/
 openviking relations viking://resources/docs/auth/
 ```
 
-**响应**
 
 ```json
 {
@@ -920,14 +889,9 @@ openviking relations viking://resources/docs/auth/
 
 ### unlink()
 
-移除关联关系。
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |------|------|------|--------|------|
-| from_uri | str | 是 | - | 源 URI |
-| to_uri | str | 是 | - | 要取消关联的目标 URI |
 
 **Python SDK (Embedded / HTTP)**
 
@@ -960,7 +924,6 @@ curl -X DELETE http://localhost:1933/api/v1/relations/link \
 openviking unlink viking://resources/docs/auth/ viking://resources/docs/security/
 ```
 
-**响应**
 
 ```json
 {
@@ -977,34 +940,16 @@ openviking unlink viking://resources/docs/auth/ viking://resources/docs/security
 
 ### export_ovpack
 
-将资源树导出为 `.ovpack` 文件。
 
-#### 1. API 实现介绍
 
-将指定 URI 下的所有资源打包成 `.ovpack` 格式文件，用于备份或迁移。需要 ROOT 或 ADMIN 权限。
 
-**处理流程**：
-1. 验证用户权限
-2. 遍历指定 URI 下的资源
-3. 打包成 zip 格式（.ovpack）
-4. 以文件流形式返回
 
-**代码入口**：
-- `openviking/server/routers/pack.py:export_ovpack` - HTTP 路由
-- `openviking/service/pack_service.py` - 核心服务实现
-- `crates/ov_cli/src/handlers.rs:handle_export` - CLI 处理
 
-#### 2. 接口和参数说明
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |------|------|------|--------|------|
-| uri | string | 是 | - | 要导出的 Viking URI |
 
-**权限要求**：ROOT 或 ADMIN
 
-#### 3. 使用示例
 
 **HTTP API**
 
@@ -1031,56 +976,30 @@ import openviking as ov
 client = ov.SyncHTTPClient(url="http://localhost:1933", api_key="your-admin-key")
 client.initialize()
 
-# 导出到本地文件（HTTP SDK 会自动处理下载）
-# 注意：导出功能主要通过 CLI 使用
 ```
 
 **CLI**
 
 ```bash
-# 导出资源
 ov export viking://resources/my-project/ ./exports/my-project.ovpack
 ```
 
-**响应示例**
 
-此接口直接返回文件流（`Content-Type: application/zip`），不返回 JSON 包装体。
 
 ---
 
 ### import_ovpack
 
-导入 `.ovpack` 文件。
 
-#### 1. API 实现介绍
 
-将 `.ovpack` 文件导入到指定位置，用于恢复或迁移数据。需要 ROOT 或 ADMIN 权限。
 
-**处理流程**：
-1. 验证用户权限
-2. 解析上传的 `.ovpack` 文件
-3. 导入资源到目标位置
-4. 可选地触发向量化
 
-**代码入口**：
-- `openviking/server/routers/pack.py:import_ovpack` - HTTP 路由
-- `openviking/service/pack_service.py` - 核心服务实现
-- `crates/ov_cli/src/handlers.rs:handle_import` - CLI 处理
 
-#### 2. 接口和参数说明
 
-**参数**
 
-| 参数 | 类型 | 必填 | 默认值 | 说明 |
 |------|------|------|--------|------|
-| temp_file_id | string | 是 | - | 临时上传文件 ID（通过 [temp_upload](02-resources.md#temp_upload) 获取） |
-| parent | string | 是 | - | 目标父级 URI（导入到此处） |
-| force | bool | 否 | False | 是否覆盖已有资源 |
-| vectorize | bool | 否 | True | 是否触发向量化 |
 
-**权限要求**：ROOT 或 ADMIN
 
-#### 3. 使用示例
 
 **HTTP API**
 
@@ -1090,7 +1009,6 @@ Content-Type: application/json
 ```
 
 ```bash
-# 第一步：上传 .ovpack 文件
 TEMP_FILE_ID=$(
   curl -s -X POST http://localhost:1933/api/v1/resources/temp_upload \
     -H "X-API-Key: your-admin-key" \
@@ -1098,7 +1016,6 @@ TEMP_FILE_ID=$(
   | jq -r '.result.temp_file_id'
 )
 
-# 第二步：导入
 curl -X POST http://localhost:1933/api/v1/pack/import \
   -H "Content-Type: application/json" \
   -H "X-API-Key: your-admin-key" \
@@ -1118,24 +1035,18 @@ import openviking as ov
 client = ov.SyncHTTPClient(url="http://localhost:1933", api_key="your-admin-key")
 client.initialize()
 
-# 导入 .ovpack 文件（HTTP SDK 会自动处理上传）
-# 注意：导入功能主要通过 CLI 使用
 ```
 
 **CLI**
 
 ```bash
-# 导入 .ovpack 文件
 ov import ./exports/my-project.ovpack viking://resources/imported/
 
-# 强制覆盖已有内容
 ov import ./exports/my-project.ovpack viking://resources/imported/ --force
 
-# 不进行向量化
 ov import ./exports/my-project.ovpack viking://resources/imported/ --no-vectorize
 ```
 
-**响应示例**
 
 ```json
 {
@@ -1151,8 +1062,5 @@ ov import ./exports/my-project.ovpack viking://resources/imported/ --no-vectoriz
 
 ---
 
-## 相关文档
 
-- [Viking URI](../concepts/04-viking-uri.md) - URI 规范
 - [Context Layers](../concepts/03-context-layers.md) - L0/L1/L2
-- [Resources](02-resources.md) - 资源管理

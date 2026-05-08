@@ -123,7 +123,7 @@ client = ov.SyncHTTPClient(
 client.initialize()
 ```
 
-⚠️ **Note**: The client will attempt to load the configuration file if any of the following conditions are met:
+ **Note**: The client will attempt to load the configuration file if any of the following conditions are met:
 - `url` is `None`
 - `api_key` is `None`
 - `timeout` equals `60.0` (default value)

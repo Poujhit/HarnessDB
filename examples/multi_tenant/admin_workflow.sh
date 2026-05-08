@@ -3,8 +3,8 @@
 # OpenViking Multi-Tenant Admin Workflow (CLI)
 #
 # This script demonstrates account and user management through the CLI.
-# It walks through a full lifecycle: create account → register users →
-# manage roles/keys → access data → cleanup.
+# It walks through a full lifecycle: create account  register users 
+# manage roles/keys  access data  cleanup.
 #
 # Prerequisites:
 #   1. Configure & start the server with root_api_key:
@@ -33,10 +33,10 @@ set -euo pipefail
 SERVER="${SERVER:-http://localhost:1933}"
 ROOT_KEY="${ROOT_KEY:-my-root-key}"
 
-section() { printf '\n\033[1;36m── %s ──\033[0m\n' "$1"; }
+section() { printf '\n\033[1;36m %s \033[0m\n' "$1"; }
 info()    { printf '  %s\n' "$1"; }
-ok()      { printf '  \033[32m✓ %s\033[0m\n' "$1"; }
-fail()    { printf '  \033[31m✗ %s\033[0m\n' "$1"; }
+ok()      { printf '  \033[32m %s\033[0m\n' "$1"; }
+fail()    { printf '  \033[31m %s\033[0m\n' "$1"; }
 
 # Helper: expect a command to fail (exit non-zero)
 expect_fail() {
@@ -49,7 +49,7 @@ expect_fail() {
   fi
 }
 
-# ── Temp config management ──
+#  Temp config management 
 # The CLI reads ovcli.conf for url/api_key. We create temp configs
 # to switch between different keys (root, alice, bob, etc.)
 TMPDIR=$(mktemp -d)
@@ -96,7 +96,7 @@ ALICE_KEY=$(echo "$RESULT" | jq_field "user_key")
 ok "Alice (ADMIN) key: ${ALICE_KEY:0:16}..."
 
 # ============================================================================
-# 3. Register User — as ROOT
+# 3. Register User  as ROOT
 # ============================================================================
 # openviking admin register-user <account_id> <user_id> [--role user|admin]
 #
@@ -109,7 +109,7 @@ BOB_KEY=$(echo "$RESULT" | jq_field "user_key")
 ok "Bob (USER) key: ${BOB_KEY:0:16}..."
 
 # ============================================================================
-# 4. Register User — as ADMIN
+# 4. Register User  as ADMIN
 # ============================================================================
 # ADMIN users can register new users within their own account.
 
@@ -180,14 +180,14 @@ ovcli "$BOB_KEY" ls viking://
 
 section "10. Error Handling & Permission Tests"
 
-# ── 10a. Invalid / missing key ──
+#  10a. Invalid / missing key 
 info "10a. Invalid & missing API key:"
 expect_fail "Random key rejected" \
   ovcli "this-is-not-a-valid-key-at-all" ls viking://
 expect_fail "Empty key rejected" \
   ovcli "" ls viking://
 
-# ── 10b. USER cannot do admin operations ──
+#  10b. USER cannot do admin operations 
 # Charlie is still a USER at this point
 info "10b. USER (charlie) cannot do admin operations:"
 expect_fail "USER cannot list-accounts" \
@@ -205,7 +205,7 @@ expect_fail "USER cannot remove-user" \
 expect_fail "USER cannot regenerate-key" \
   ovcli "$NEW_CHARLIE_KEY" admin regenerate-key acme bob
 
-# ── 10c. ADMIN cannot do ROOT-only operations ──
+#  10c. ADMIN cannot do ROOT-only operations 
 # Alice is ADMIN of acme
 info "10c. ADMIN (alice) cannot do ROOT-only operations:"
 expect_fail "ADMIN cannot list-accounts" \
@@ -217,19 +217,19 @@ expect_fail "ADMIN cannot delete-account" \
 expect_fail "ADMIN cannot set-role" \
   ovcli "$ALICE_KEY" admin set-role acme charlie admin
 
-# ── 10d. Duplicate account / user ──
+#  10d. Duplicate account / user 
 info "10d. Duplicate creation rejected:"
 expect_fail "Duplicate account rejected" \
   ovcli "$ROOT_KEY" admin create-account acme --admin alice2
 expect_fail "Duplicate user rejected" \
   ovcli "$ROOT_KEY" admin register-user acme alice --role admin
 
-# ── 10e. Old key after regeneration ──
+#  10e. Old key after regeneration 
 info "10e. Old key after regeneration:"
 expect_fail "Charlie's old key rejected" \
   ovcli "$CHARLIE_KEY" ls viking://
 
-# ── 10f. ADMIN cross-account isolation ──
+#  10f. ADMIN cross-account isolation 
 # Create a second account to test that ADMIN of one account cannot manage another
 info "10f. ADMIN cross-account isolation:"
 RESULT=$(ovcli "$ROOT_KEY" -o json admin create-account beta --admin beta_admin)
@@ -251,7 +251,7 @@ expect_fail "ADMIN (beta) cannot register-user in acme" \
 ovcli "$ROOT_KEY" admin delete-account beta >/dev/null 2>&1
 ok "Cleaned up account 'beta'"
 
-# ── 10g. Non-existent account / user ──
+#  10g. Non-existent account / user 
 info "10g. Non-existent account / user:"
 expect_fail "Register user in non-existent account" \
   ovcli "$ROOT_KEY" admin register-user nonexistent dave --role user

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """
-Provider Registry — single source of truth for canonical LLM provider metadata.
+Provider Registry  single source of truth for canonical LLM provider metadata.
 """
 
 from __future__ import annotations

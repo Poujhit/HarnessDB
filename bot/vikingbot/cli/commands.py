@@ -89,7 +89,7 @@ def _abort_if_port_in_use(port: int, label: str) -> None:
     """Exit with a clear message if anything is already listening on ``port``.
 
     Without this check, a stale process holding the port keeps serving
-    traffic while a freshly-started gateway silently fails to bind — the
+    traffic while a freshly-started gateway silently fails to bind  the
     operator believes they upgraded but the old (potentially unpatched)
     binary is still answering requests.
     """
@@ -103,7 +103,7 @@ def _abort_if_port_in_use(port: int, label: str) -> None:
     if in_use:
         print(
             f"Error: {label} port {port} is already in use.\n"
-            f"  A previous process is still bound — refusing to start a duplicate.\n"
+            f"  A previous process is still bound  refusing to start a duplicate.\n"
             f"  Identify it:  lsof -nP -iTCP:{port} -sTCP:LISTEN\n"
             f"  Kill it, then retry.",
             file=sys.stderr,
@@ -488,7 +488,7 @@ def prepare_channel(
         logger.info(f"OpenAPI channel enabled on port {openapi_port}")
 
     if channels.enabled_channels:
-        console.print(f"[green]✓[/green] Channels enabled: {', '.join(channels.enabled_channels)}")
+        console.print(f"[green][/green] Channels enabled: {', '.join(channels.enabled_channels)}")
     else:
         console.print("[yellow]Warning: No channels enabled[/yellow]")
     return channels
@@ -517,9 +517,9 @@ def prepare_heartbeat(config, agent_loop, session_manager) -> HeartbeatService:
     )
 
     console.print(
-        f"[green]✓[/green] Heartbeat: every {config.heartbeat.interval_seconds}s"
+        f"[green][/green] Heartbeat: every {config.heartbeat.interval_seconds}s"
         if config.heartbeat.enabled
-        else "[yellow]✗[/yellow] Heartbeat: disabled"
+        else "[yellow][/yellow] Heartbeat: disabled"
     )
     return heartbeat
 
@@ -539,7 +539,7 @@ async def start_console(console_port):
 
         thread = threading.Thread(target=run_in_thread, daemon=True)
         thread.start()
-        console.print(f"[green]✓[/green] Console: http://localhost:{console_port}")
+        console.print(f"[green][/green] Console: http://localhost:{console_port}")
     except Exception as e:
         console.print(f"[yellow]Warning: Console not available ({e})[/yellow]")
 
@@ -746,7 +746,7 @@ def channels_status():
             config_info = "socket" if channel.app_token and channel.bot_token else ""
 
         table.add_row(
-            channel_type, channel_id, "✓" if channel.enabled else "✗", config_info or "[dim]—[/dim]"
+            channel_type, channel_id, "" if channel.enabled else "", config_info or "[dim][/dim]"
         )
 
     if not all_channels:
@@ -803,7 +803,7 @@ def _get_bridge_dir() -> Path:
         console.print("  Building...")
         subprocess.run(["npm", "run", "build"], cwd=user_bridge, check=True, capture_output=True)
 
-        console.print("[green]✓[/green] Bridge ready\n")
+        console.print("[green][/green] Bridge ready\n")
     except subprocess.CalledProcessError as e:
         console.print(f"[red]Build failed: {e}[/red]")
         if e.stderr:
@@ -941,7 +941,7 @@ def cron_add(
         session_key=session_key,
     )
 
-    console.print(f"[green]✓[/green] Added job '{job.name}' ({job.id})")
+    console.print(f"[green][/green] Added job '{job.name}' ({job.id})")
 
 
 @cron_app.command("remove")
@@ -956,7 +956,7 @@ def cron_remove(
     service = CronService(store_path)
 
     if service.remove_job(job_id):
-        console.print(f"[green]✓[/green] Removed job {job_id}")
+        console.print(f"[green][/green] Removed job {job_id}")
     else:
         console.print(f"[red]Job {job_id} not found[/red]")
 
@@ -976,7 +976,7 @@ def cron_enable(
     job = service.enable_job(job_id, enabled=not disable)
     if job:
         status = "disabled" if disable else "enabled"
-        console.print(f"[green]✓[/green] Job '{job.name}' {status}")
+        console.print(f"[green][/green] Job '{job.name}' {status}")
     else:
         console.print(f"[red]Job {job_id} not found[/red]")
 
@@ -997,7 +997,7 @@ def cron_run(
         return await service.run_job(job_id, force=force)
 
     if asyncio.run(run()):
-        console.print("[green]✓[/green] Job executed")
+        console.print("[green][/green] Job executed")
     else:
         console.print(f"[red]Failed to run job {job_id}[/red]")
 
@@ -1018,10 +1018,10 @@ def status():
     console.print(f"{__logo__} vikingbot Status\n")
 
     console.print(
-        f"Config: {config_path} {'[green]✓[/green]' if config_path.exists() else '[red]✗[/red]'}"
+        f"Config: {config_path} {'[green][/green]' if config_path.exists() else '[red][/red]'}"
     )
     console.print(
-        f"Workspace: {workspace} {'[green]✓[/green]' if workspace.exists() else '[red]✗[/red]'}"
+        f"Workspace: {workspace} {'[green][/green]' if workspace.exists() else '[red][/red]'}"
     )
 
     if config_path.exists():
@@ -1037,13 +1037,13 @@ def status():
             if spec.is_local:
                 # Local deployments show api_base instead of api_key
                 if p.api_base:
-                    console.print(f"{spec.label}: [green]✓ {p.api_base}[/green]")
+                    console.print(f"{spec.label}: [green] {p.api_base}[/green]")
                 else:
                     console.print(f"{spec.label}: [dim]not set[/dim]")
             else:
                 has_key = bool(p.api_key)
                 console.print(
-                    f"{spec.label}: {'[green]✓[/green]' if has_key else '[dim]not set[/dim]'}"
+                    f"{spec.label}: {'[green][/green]' if has_key else '[dim]not set[/dim]'}"
                 )
 
 

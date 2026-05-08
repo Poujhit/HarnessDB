@@ -149,7 +149,7 @@ class TestQuickStartLite(unittest.TestCase):
                 # Extract filename if possible
                 import re
 
-                match = re.search(r"【File Name】\s+(.+)", prompt)
+                match = re.search(r"File Name\s+(.+)", prompt)
                 filename = match.group(1).strip() if match else "unknown_file"
 
                 return (
@@ -172,8 +172,8 @@ class TestQuickStartLite(unittest.TestCase):
                     f"This directory serves as a container for {dirname} related resources. "
                     f"It includes several files and subdirectories.\n\n"
                     f"## Quick Navigation\n"
-                    f"- To learn basics → [1]\n"
-                    f"- To see configuration → [2]\n"
+                    f"- To learn basics  [1]\n"
+                    f"- To see configuration  [2]\n"
                 )
 
             # 3. Image Understanding Task (if any)

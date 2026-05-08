@@ -27,10 +27,10 @@ template: |
 
   Please generate a summary for the following file:
 
-  【File Name】
+  File Name
   {{ file_name }}
 
-  【File Content】
+  File Content
   {{ content }}
 
   Output requirements:

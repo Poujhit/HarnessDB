@@ -78,7 +78,6 @@ async def read(
             raise NotFoundError(uri, "file")
         raise
 
-    # 清理MEMORY_FIELDS隐藏注释（v2记忆加工过程中的临时内部数据，不暴露给外部用户）
     if isinstance(result, bytes):
         text = result.decode("utf-8")
     elif isinstance(result, str):

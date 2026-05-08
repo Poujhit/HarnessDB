@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 #
-# OpenViking Memory Plugin for Claude Code — interactive installer.
+# OpenViking Memory Plugin for Claude Code  interactive installer.
 #
 # One-liner:
 #   bash <(curl -fsSL https://raw.githubusercontent.com/volcengine/OpenViking/main/examples/claude-code-memory-plugin/setup-helper/install.sh)
 #
-# Steps (each is idempotent — re-running is safe):
+# Steps (each is idempotent  re-running is safe):
 #   1. Check OS (macOS / Linux only) and required tools.
-#   2. Set up ~/.openviking/ovcli.conf — reuse if present, prompt otherwise.
+#   2. Set up ~/.openviking/ovcli.conf  reuse if present, prompt otherwise.
 #   3. Clone (or refresh) the OpenViking repo to ~/.openviking/openviking-repo.
 #   4. Add a `claude` shell function to your rc that injects creds at invocation.
 #   5. Install the plugin. On Claude Code >= 2.0 (with `claude plugin` support) we
-#      use marketplace + plugin install. On older builds — or if marketplace is
-#      unavailable — we fall back to legacy mode: `claude mcp add` + a merge into
+#      use marketplace + plugin install. On older builds  or if marketplace is
+#      unavailable  we fall back to legacy mode: `claude mcp add` + a merge into
 #      ~/.claude/settings.json.
 #
 # Env overrides:
@@ -29,7 +29,7 @@ OV_HOME="${OPENVIKING_HOME:-$HOME/.openviking}"
 REPO_DIR="${OPENVIKING_REPO_DIR:-$OV_HOME/openviking-repo}"
 REPO_URL="${OPENVIKING_REPO_URL:-https://github.com/volcengine/OpenViking.git}"
 REPO_BRANCH="${OPENVIKING_REPO_BRANCH:-main}"
-# Honor OPENVIKING_CLI_CONFIG_FILE (the env var the `ov` CLI itself reads —
+# Honor OPENVIKING_CLI_CONFIG_FILE (the env var the `ov` CLI itself reads 
 # crates/ov_cli/src/config.rs:6) so this installer matches CLI behavior.
 OVCLI_CONF="${OPENVIKING_CLI_CONFIG_FILE:-$OV_HOME/ovcli.conf}"
 
@@ -90,7 +90,7 @@ if [ -f "$OVCLI_CONF" ]; then
     key_preview=$(printf '%s' "$CURRENT_KEY" | cut -c1-8)
     info "Existing config found:"
     info "  url     = $CURRENT_URL"
-    info "  api_key = ${key_preview}…"
+    info "  api_key = ${key_preview}"
     ask 'Reuse these values? [Y/n] '
     read -r reply || reply=""
     case "$reply" in
@@ -132,7 +132,7 @@ if [ -z "$CURRENT_URL" ] || [ -z "$CURRENT_KEY" ]; then
   if [ -f "$OVCLI_CONF" ]; then
     backup="$OVCLI_CONF.bak.$(date +%s)"
     cp "$OVCLI_CONF" "$backup"
-    info "Backed up existing config → $backup"
+    info "Backed up existing config  $backup"
   fi
   jq -n --arg url "$CURRENT_URL" --arg key "$CURRENT_KEY" \
     '{url: $url, api_key: $key}' > "$OVCLI_CONF"
@@ -160,7 +160,7 @@ fi
 
 # ----- 4. Shell rc wrapper -----
 
-heading '4. Shell rc — claude function wrapper'
+heading '4. Shell rc  claude function wrapper'
 
 case "${SHELL:-}" in
   */zsh)  RC="$HOME/.zshrc" ;;
@@ -173,12 +173,12 @@ case "${SHELL:-}" in
 esac
 
 if [ -z "$RC" ]; then
-  warn 'Could not detect shell rc. Add the function wrapper manually — see:'
+  warn 'Could not detect shell rc. Add the function wrapper manually  see:'
   warn '  https://github.com/volcengine/OpenViking/blob/main/examples/claude-code-memory-plugin/README.md'
 else
   touch "$RC"
   if grep -qF "$MARKER_BEGIN" "$RC"; then
-    info "Existing wrapper detected in $RC — replacing in place"
+    info "Existing wrapper detected in $RC  replacing in place"
     awk -v b="$MARKER_BEGIN" -v e="$MARKER_END" '
       $0 == b {skip=1; next}
       $0 == e {skip=0; next}
@@ -263,13 +263,13 @@ install_legacy() {
   cp -p "$settings" "$settings.bak.$ts"
   info "Backup: $settings.bak.$ts"
 
-  # mktemp instead of `$$` — predictable PID-based names are vulnerable to
+  # mktemp instead of `$$`  predictable PID-based names are vulnerable to
   # symlink races on shared /tmp.
   local tmp_h tmp_s
   tmp_h=$(mktemp "${TMPDIR:-/tmp}/ov-hooks.XXXXXX") || { err 'mktemp failed'; return 1; }
   tmp_s=$(mktemp "${TMPDIR:-/tmp}/ov-settings.XXXXXX") || { err 'mktemp failed'; rm -f "$tmp_h"; return 1; }
 
-  # Replace ${CLAUDE_PLUGIN_ROOT} via jq, not sed — $plugin_dir comes from a
+  # Replace ${CLAUDE_PLUGIN_ROOT} via jq, not sed  $plugin_dir comes from a
   # user-configurable env var and may contain &, |, or \ which would corrupt
   # sed substitution.
   if ! jq --arg root "$plugin_dir" \
@@ -280,7 +280,7 @@ install_legacy() {
     return 1
   fi
 
-  # Shallow merge — keep user's other hook events; same-event keys get overwritten.
+  # Shallow merge  keep user's other hook events; same-event keys get overwritten.
   # Explicit error branch so a malformed settings.json doesn't kill the whole
   # script via `set -e` and skip our cleanup.
   if ! jq --slurpfile h "$tmp_h" '.hooks = ((.hooks // {}) * $h[0].hooks)' \
@@ -299,10 +299,10 @@ install_modern() {
   # breaks older 2.0.x builds that don't recognize the flag.
   info 'claude plugin marketplace add'
   ( cd "$REPO_DIR" && claude plugin marketplace add "$REPO_DIR/examples" ) || \
-    warn 'marketplace add returned non-zero (likely already added) — continuing'
+    warn 'marketplace add returned non-zero (likely already added)  continuing'
   info 'claude plugin install'
   ( cd "$REPO_DIR" && claude plugin install claude-code-memory-plugin@openviking-plugins-local ) || {
-    warn 'plugin install failed — falling back to legacy mode'
+    warn 'plugin install failed  falling back to legacy mode'
     install_legacy
     return $?
   }
@@ -324,7 +324,7 @@ register_statusline() {
 
   heading 'Statusline (optional)'
   info 'OpenViking can show a one-line server/recall status under the input box.'
-  info 'Sample: "OV ✓ │ ↩ 6 mem (0.92) · 50ms │ ✎ 573/20k · 2 arch │ +3 today"'
+  info 'Sample: "OV    6 mem (0.92)  50ms   573/20k  2 arch  +3 today"'
 
   mkdir -p "$HOME/.claude"
   [ -f "$settings" ] || echo '{}' > "$settings"
@@ -404,11 +404,11 @@ fi
 
 # ----- Done -----
 #
-# We can't auto-source the rc into the user's shell — this script runs in a
+# We can't auto-source the rc into the user's shell  this script runs in a
 # subshell (e.g. `bash <(curl ...)`), so any export/source we do here dies
 # when the script exits. The user has to run `source` themselves, hence the
 # bold callout below. (`source <(curl ...)` would work but is unsafe to
-# recommend — it pipes remote code straight into the user's interactive shell.)
+# recommend  it pipes remote code straight into the user's interactive shell.)
 
 heading 'Done!'
 info "Source:    $REPO_DIR"
@@ -416,7 +416,7 @@ info "Config:    $OVCLI_CONF"
 [ -n "$RC" ] && info "Shell rc:  $RC"
 printf '\n'
 if [ -n "$RC" ]; then
-  printf '%s%sNext — run this in your shell to pick up the wrapper:%s\n' "$BOLD" "$YELLOW" "$RESET"
+  printf '%s%sNext  run this in your shell to pick up the wrapper:%s\n' "$BOLD" "$YELLOW" "$RESET"
   printf '    %s%ssource %s%s\n' "$BOLD" "$CYAN" "$RC" "$RESET"
   printf '  (or just open a new terminal window)\n\n'
 fi

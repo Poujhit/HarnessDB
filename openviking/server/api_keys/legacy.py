@@ -574,8 +574,8 @@ class LegacyAPIKeyManager:
         The "stored value" is whatever is persisted in ``user_info["key"]``:
         either the plaintext API key (when hashing is disabled) or its
         Argon2id hash (when hashing is enabled). Both are stable per
-        key-generation — they are written once on create / regenerate and
-        never mutate in place — so the fingerprint is stable as long as the
+        key-generation  they are written once on create / regenerate and
+        never mutate in place  so the fingerprint is stable as long as the
         key is unchanged, and changes the moment ``regenerate_key`` runs.
 
         Used by OAuth to bind issued tokens to the API key that authorized

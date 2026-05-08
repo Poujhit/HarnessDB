@@ -14,7 +14,7 @@ import pytest_asyncio
 from openviking import AsyncOpenViking
 
 
-# ── Workaround: local .so may lack AGFS_Grep symbol (new in latest source) ──
+#  Workaround: local .so may lack AGFS_Grep symbol (new in latest source) 
 def _patch_agfs_grep_if_missing():
     """Wrap _setup_functions to catch missing AGFS_Grep and skip its binding."""
     try:

@@ -115,7 +115,7 @@ class TestLongFilenames:
     def test_very_long_filename_with_cjk(self):
         """Test extremely long filename with CJK characters (3 bytes per char in UTF-8)."""
         # Each CJK character is 3 bytes in UTF-8
-        cjk_chars = "测试文件名" * 30  # ~450 bytes
+        cjk_chars = "" * 30  # ~450 bytes
         filename = f"{cjk_chars}.py"
 
         assert len(filename.encode("utf-8")) > 400
@@ -251,7 +251,7 @@ class TestDuplicateFilenameHandling:
     def test_unicode_normalization_differences(self):
         """Test filenames with different Unicode normalizations (NFC vs NFD)."""
         # Same logical character represented differently
-        filename_nfc = "café.txt"  # NFC: é is a single codepoint
+        filename_nfc = "caf.txt"  # NFC:  is a single codepoint
         filename_nfd = "cafe\u0301.txt"  # NFD: e + combining acute accent
 
         # These look the same but have different byte representations
@@ -360,14 +360,14 @@ class TestUnicodeEdgeCases:
     def test_rtl_text_filenames(self):
         """Test right-to-left text in filenames."""
         # Arabic/Hebrew filename
-        rtl_filename = "ملف_اختبار.txt"  # Arabic for "test file"
+        rtl_filename = "_.txt"  # Arabic for "test file"
 
         sanitized = _sanitize_rel_path(rtl_filename)
         assert sanitized is not None
         assert len(sanitized) > 0
 
         # Should preserve RTL characters
-        assert "ملف" in sanitized
+        assert "" in sanitized
 
     def test_combining_characters(self):
         """Test filenames with combining characters."""
@@ -381,7 +381,7 @@ class TestUnicodeEdgeCases:
     def test_surrogate_pairs(self):
         """Test filenames with surrogate pairs (emoji, etc)."""
         # Emoji that require surrogate pairs in UTF-16
-        filename = "test🏴󠁧󠁢󠁥󠁮󠁧󠁿🧑‍💻👨‍👩‍👧‍👦.txt"  # Flag, person, family
+        filename = "test.txt"  # Flag, person, family
 
         sanitized = _sanitize_rel_path(filename)
         assert sanitized is not None

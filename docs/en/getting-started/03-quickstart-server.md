@@ -22,10 +22,10 @@ openviking-server doctor
 `openviking-server doctor` validates that the configured local setup is usable, including provider-specific auth when required.
 
 ```bash
-# Config file at default path ~/.openviking/ov.conf — just start
+# Config file at default path ~/.openviking/ov.conf  just start
 openviking-server
 
-# Config file at a different location — specify with --config
+# Config file at a different location  specify with --config
 openviking-server --config /path/to/ov.conf
 
 # Override host/port
@@ -61,7 +61,7 @@ When authentication is enabled, pass an API key. OpenViking uses a two-tier key 
 
 **Regular data access: use a `user_key` (recommended)**
 
-For most scenarios, use a `user_key` — it directly works with tenant-scoped APIs like `add_resource`, `find`, and `ls`:
+For most scenarios, use a `user_key`  it directly works with tenant-scoped APIs like `add_resource`, `find`, and `ls`:
 
 ```python
 import openviking as ov
@@ -90,7 +90,7 @@ client = ov.SyncHTTPClient(
 )
 ```
 
-> ⚠️ Using `root_key` for `add_resource`, `find`, etc. without `account`/`user` will return:
+>  Using `root_key` for `add_resource`, `find`, etc. without `account`/`user` will return:
 > `ROOT requests to tenant-scoped APIs must include X-OpenViking-Account and X-OpenViking-User headers`
 
 See [Authentication](../guides/04-authentication.md) for details (trusted mode, CLI config, etc.).
@@ -178,7 +178,7 @@ curl -X POST http://localhost:1933/api/v1/search/find \
 
 ## Recommended Cloud Deployment: Volcengine ECS
 
-To achieve high-performance and scalable Context Memory—providing your Agents with a robust "long-term memory"—we recommend deploying on **Volcengine Elastic Compute Service (ECS)** using the **veLinux** operating system.
+To achieve high-performance and scalable Context Memoryproviding your Agents with a robust "long-term memory"we recommend deploying on **Volcengine Elastic Compute Service (ECS)** using the **veLinux** operating system.
 
 ### 1. Instance Provisioning & Configuration
 

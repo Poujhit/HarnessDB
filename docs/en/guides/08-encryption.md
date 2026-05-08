@@ -6,10 +6,10 @@ This guide describes how to enable and use at-rest data encryption in OpenViking
 
 OpenViking provides transparent at-rest data encryption to ensure data security and isolation in multi-tenant environments:
 
-- ✅ **Transparent encryption**: No API changes, application layer unaware
-- ✅ **Multi-tenant isolation**: Different accounts use independent keys
-- ✅ **Three key providers**: Local, Vault, Volcengine KMS
-- ✅ **Backward compatible**: Unencrypted old files still readable
+-  **Transparent encryption**: No API changes, application layer unaware
+-  **Multi-tenant isolation**: Different accounts use independent keys
+-  **Three key providers**: Local, Vault, Volcengine KMS
+-  **Backward compatible**: Unencrypted old files still readable
 
 See [Data Encryption](../concepts/10-encryption.md) for conceptual explanations.
 
@@ -72,12 +72,12 @@ OpenViking provides two layers of encryption protection:
 
 | Encryption Layer | Config | Algorithm | Reversible | Description |
 |------------------|--------|-----------|------------|-------------|
-| **File Layer** | `encryption.enabled` | AES-GCM | ✅ Yes | Protects entire storage files |
-| **API Key Field Layer** | `encryption.api_key_hashing.enabled` | Argon2id | ❌ No | Protects API keys themselves |
+| **File Layer** | `encryption.enabled` | AES-GCM |  Yes | Protects entire storage files |
+| **API Key Field Layer** | `encryption.api_key_hashing.enabled` | Argon2id |  No | Protects API keys themselves |
 
-### ⚠️ Breaking Change Notice
+###  Breaking Change Notice
 
-**Version Change**: OpenViking v0.3.12 → later versions
+**Version Change**: OpenViking v0.3.12  later versions
 
 **Behavior Change**:
 - **Before**: `encryption.enabled = true` implicitly enabled API key Argon2id hashing
@@ -168,13 +168,13 @@ ov system crypto init-key -o ~/.openviking/master.key
 
 **Output example**:
 ```
-✓ Root key generated successfully
-✓ Saved to: /Users/you/.openviking/master.key
+ Root key generated successfully
+ Saved to: /Users/you/.openviking/master.key
 ```
 
 ### Security Tips
 
-- ⚠️ Keep `master.key` safe
+-  Keep `master.key` safe
 - Recommend setting file permissions to `600` (owner-only read/write)
 - Regularly back up the key file
 - Don't commit the key file to version control
@@ -361,7 +361,7 @@ hexdump -C ./data/agfs/your-file | head -1
 
 ### Method 2: Cross-Provider Verification
 
-Try decrypting with different providers — it should fail (this is normal security behavior):
+Try decrypting with different providers  it should fail (this is normal security behavior):
 
 ```python
 # Encrypt with Provider A
@@ -370,9 +370,9 @@ encrypted = await provider_a.encrypt_file_key(plaintext, "test-account")
 # Try decrypting with Provider B (should fail)
 try:
     await provider_b.decrypt_file_key(encrypted, "test-account")
-    print("❌ Security vulnerability: Cross-provider decryption succeeded!")
+    print(" Security vulnerability: Cross-provider decryption succeeded!")
 except Exception as e:
-    print("✓ Secure: Cross-provider decryption failed as expected")
+    print(" Secure: Cross-provider decryption failed as expected")
 ```
 
 ---

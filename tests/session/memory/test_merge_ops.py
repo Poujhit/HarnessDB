@@ -82,8 +82,8 @@ class TestSumOp:
     def test_get_output_schema_description(self):
         """Description should have 'add for' format."""
         op = SumOp()
-        desc = op.get_output_schema_description("打分合")
-        assert desc == "add for '打分合'"
+        desc = op.get_output_schema_description("")
+        assert desc == "add for ''"
 
     def test_apply_both_int(self):
         """Sum of two ints."""

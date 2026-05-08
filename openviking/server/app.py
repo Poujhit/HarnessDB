@@ -584,7 +584,7 @@ def create_app(
     for _route, (_fname, _mime) in _favicon_files.items():
         app.add_api_route(_route, _make_favicon_handler(_fname, _mime), include_in_schema=False)
 
-    # MCP endpoint — serves 5 tools (search, read, store, forget, health)
+    # MCP endpoint  serves 5 tools (search, read, store, forget, health)
     # via streamable HTTP for Claude Code and other MCP clients.
     from starlette.routing import Route
 

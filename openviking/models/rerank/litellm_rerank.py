@@ -93,7 +93,7 @@ class LiteLLMRerankClient(RerankBase):
                     )
                     return None
 
-            # Results may not be in original order — sort by index
+            # Results may not be in original order  sort by index
             sorted_results = sorted(results, key=lambda x: x.index)
             scores = [getattr(item, "relevance_score", 0.0) for item in sorted_results]
 

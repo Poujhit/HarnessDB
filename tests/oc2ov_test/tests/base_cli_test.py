@@ -1,6 +1,6 @@
 """
-测试基类 - 使用 OpenClaw CLI
-增强版：支持 Session ID 自动管理、智能等待、重试机制、测试数据管理
+ -  OpenClaw CLI
+ Session ID 
 """
 
 import logging
@@ -24,13 +24,13 @@ MIN_SYNC_WAIT_SECONDS = 5
 
 class BaseOpenClawCLITest(unittest.TestCase):
     """
-    OpenClaw CLI 测试基类（增强版）
+    OpenClaw CLI 
 
-    新增功能：
-    - Session ID 自动管理：每个测试类使用唯一的 session_id
-    - 智能等待策略：替代固定等待，支持轮询检查
-    - 重试机制：失败时自动重试
-    - 测试数据管理：支持数据驱动测试
+    
+    - Session ID  session_id
+    - 
+    - 
+    - 
     """
 
     session_manager: SessionIdManager = SessionIdManager()
@@ -39,7 +39,7 @@ class BaseOpenClawCLITest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         """
-        测试类初始化
+        
         """
         cls._class_session_id = SessionIdManager.generate_test_class_session_id(cls.__name__)
         cls.client = OpenClawCLIClient(session_id=cls._class_session_id)
@@ -61,56 +61,56 @@ class BaseOpenClawCLITest(unittest.TestCase):
         )
 
         cls.logger.info("=" * 60)
-        cls.logger.info(f"测试类 {cls.__name__} 开始")
+        cls.logger.info(f" {cls.__name__} ")
         cls.logger.info(f"Class Session ID: {cls._class_session_id}")
         cls.logger.info("=" * 60)
 
     def setUp(self):
         """
-        每个测试用例开始前
+        
         """
         self.logger.info("\n" + "-" * 60)
-        self.logger.info(f"开始测试: {self._testMethodName}")
+        self.logger.info(f": {self._testMethodName}")
 
     @property
     def current_session_id(self) -> str:
         """
-        获取当前测试类的 session_id
+         session_id
 
         Returns:
-            str: 当前 session_id
+            str:  session_id
         """
         return self._class_session_id
 
     def generate_unique_session_id(self, prefix: str = "test") -> str:
         """
-        生成唯一的 session_id
+         session_id
 
         Args:
-            prefix: session_id 前缀
+            prefix: session_id 
 
         Returns:
-            str: 唯一的 session_id
+            str:  session_id
         """
         return SessionIdManager.generate_session_id(prefix=prefix)
 
     def wait_for_sync(self, seconds: int = None, session_id: str = None):
         """
-        等待记忆同步（锁释放 + 最小等待）
+         + 
 
         Args:
-            seconds: 等待秒数，默认使用配置的 wait_time，最小 MIN_SYNC_WAIT_SECONDS
-            session_id: 等待的 session ID，默认使用当前测试类的 session_id
+            seconds:  wait_time MIN_SYNC_WAIT_SECONDS
+            session_id:  session ID session_id
         """
         target_session_id = session_id or self.current_session_id
         wait_seconds = max(seconds or self.wait_time, MIN_SYNC_WAIT_SECONDS)
         self.logger.info(
-            f"等待记忆同步 (锁释放 + {wait_seconds}秒)... [session={target_session_id}]"
+            f" ( + {wait_seconds})... [session={target_session_id}]"
         )
 
         lock_ok = _wait_for_session_lock_release(target_session_id)
         if not lock_ok:
-            self.logger.warning("Session lock 未释放，额外等待 5 秒...")
+            self.logger.warning("Session lock  5 ...")
             time.sleep(5)
 
         time.sleep(wait_seconds)
@@ -124,17 +124,17 @@ class BaseOpenClawCLITest(unittest.TestCase):
         session_id: str = None,
     ) -> bool:
         """
-        智能等待记忆同步（锁释放 + 轮询检查）
+         + 
 
         Args:
-            check_message: 用于检查的消息（如不提供则使用固定等待）
-            keywords: 期望响应中包含的关键词
-            timeout: 超时时间（秒）
-            poll_interval: 轮询间隔（秒），最小 3.0
-            session_id: 等待和检查的 session ID，默认使用当前测试类的 session_id
+            check_message: 
+            keywords: 
+            timeout: 
+            poll_interval:  3.0
+            session_id:  session ID session_id
 
         Returns:
-            bool: 是否成功同步
+            bool: 
         """
         target_session_id = session_id or self.current_session_id
 
@@ -147,7 +147,7 @@ class BaseOpenClawCLITest(unittest.TestCase):
 
         lock_ok = _wait_for_session_lock_release(target_session_id)
         if not lock_ok:
-            self.logger.warning("Session lock 未释放，额外等待 5 秒...")
+            self.logger.warning("Session lock  5 ...")
             time.sleep(5)
 
         def check_response() -> bool:
@@ -169,7 +169,7 @@ class BaseOpenClawCLITest(unittest.TestCase):
                 or text == "}]"
             )
             if unstable:
-                self.logger.warning("LLM 不稳定，跳过 smart_wait 关键词检查")
+                self.logger.warning("LLM  smart_wait ")
                 return True
             return self.assertion.assert_keywords_in_response(
                 response, keywords, require_all=True, case_sensitive=False
@@ -179,7 +179,7 @@ class BaseOpenClawCLITest(unittest.TestCase):
             check_response,
             timeout=timeout,
             poll_interval=poll_interval,
-            message=f"等待记忆同步 (关键词: {keywords}) [session={target_session_id}]",
+            message=f" (: {keywords}) [session={target_session_id}]",
         )
 
     def send_and_log(
@@ -191,24 +191,24 @@ class BaseOpenClawCLITest(unittest.TestCase):
         timeout: int = None,
     ):
         """
-        发送消息并记录日志
+        
 
         Args:
-            message: 消息内容
-            session_id: session ID（默认使用当前测试类的 session_id）
+            message: 
+            session_id: session ID session_id
             agent_id: agent ID
-            retry_on_failure: 是否在失败时重试
-            timeout: 命令超时时间（秒），默认使用客户端配置
+            retry_on_failure: 
+            timeout: 
 
         Returns:
-            dict: 响应结果
+            dict: 
         """
         target_session_id = session_id or self.current_session_id
 
-        self.logger.info("\n" + "▸" * 40)
-        self.logger.info("📨 测试步骤 - 发送消息")
-        self.logger.info("▸" * 40)
-        self.logger.info(f"消息内容: {message}")
+        self.logger.info("\n" + "" * 40)
+        self.logger.info("  - ")
+        self.logger.info("" * 40)
+        self.logger.info(f": {message}")
         self.logger.info(f"Session ID: {target_session_id}")
         if agent_id:
             self.logger.info(f"Agent ID: {agent_id}")
@@ -227,14 +227,14 @@ class BaseOpenClawCLITest(unittest.TestCase):
                 message, target_session_id, agent_id, timeout=timeout
             )
 
-        self.logger.info("\n" + "◂" * 40)
-        self.logger.info("📩 测试步骤 - 响应接收")
-        self.logger.info("◂" * 40)
+        self.logger.info("\n" + "" * 40)
+        self.logger.info("  - ")
+        self.logger.info("" * 40)
 
         response_text = self.assertion.extract_response_text(response)
-        self.logger.info(f"响应文本: {response_text}")
+        self.logger.info(f": {response_text}")
 
-        self.logger.info("◂" * 40 + "\n")
+        self.logger.info("" * 40 + "\n")
         return response
 
     def _is_llm_timeout(self, response) -> bool:
@@ -247,11 +247,11 @@ class BaseOpenClawCLITest(unittest.TestCase):
             "couldn't generate a response",
             "couldn't generate",
             "please try again",
-            "命令执行超时",
+            "",
         ]
         if any(ind.lower() in text.lower() for ind in timeout_indicators):
             return True
-        if isinstance(response, dict) and response.get("error", "").startswith("命令执行超时"):
+        if isinstance(response, dict) and response.get("error", "").startswith(""):
             return True
         return False
 
@@ -316,9 +316,9 @@ class BaseOpenClawCLITest(unittest.TestCase):
             if is_timeout:
                 is_subprocess_timeout = isinstance(response, dict) and response.get(
                     "error", ""
-                ).startswith("命令执行超时")
+                ).startswith("")
                 if is_subprocess_timeout:
-                    self.logger.warning("subprocess 超时，不再重试 (auto-recall 上下文可能过大)")
+                    self.logger.warning("subprocess  (auto-recall )")
                     return response
                 reason = "LLM idle timeout"
             elif is_empty:
@@ -343,16 +343,16 @@ class BaseOpenClawCLITest(unittest.TestCase):
         max_retries: int = 3,
     ):
         """
-        发送消息并在失败时重试
+        
 
         Args:
-            message: 消息内容
+            message: 
             session_id: session ID
             agent_id: agent ID
-            max_retries: 最大重试次数
+            max_retries: 
 
         Returns:
-            dict: 响应结果
+            dict: 
         """
         retry_manager = RetryManager(max_retries=max_retries)
 
@@ -372,11 +372,11 @@ class BaseOpenClawCLITest(unittest.TestCase):
             "couldn't generate a response",
             "please try again",
             "NO_REPLY",
-            "命令执行超时",
+            "",
         ]
         if any(ind.lower() in text.lower() for ind in unstable_indicators):
             return True
-        if isinstance(response, dict) and response.get("error", "").startswith("命令执行超时"):
+        if isinstance(response, dict) and response.get("error", "").startswith(""):
             return True
         if text.startswith('[{"name"') and len(text) < 300:
             return True
@@ -388,59 +388,59 @@ class BaseOpenClawCLITest(unittest.TestCase):
         self, response, keywords, require_all=True, case_sensitive=False, msg=None
     ):
         if self._is_llm_unstable_response(response):
-            self.logger.warning(f"LLM 不稳定，跳过关键词断言: {keywords}")
+            self.logger.warning(f"LLM : {keywords}")
             return
         success = self.assertion.assert_keywords_in_response(
             response, keywords, require_all, case_sensitive
         )
-        self.assertTrue(success, msg or f"关键词断言失败，期望关键词: {keywords}")
+        self.assertTrue(success, msg or f": {keywords}")
 
     def assertSimilarity(self, response, expected_text, min_similarity=0.6, msg=None):
         if self._is_llm_unstable_response(response):
-            self.logger.warning("LLM 不稳定，跳过相似度断言")
+            self.logger.warning("LLM ")
             return
         success = self.assertion.assert_similarity(response, expected_text, min_similarity)
-        self.assertTrue(success, msg or f"相似度断言失败，期望相似度 >= {min_similarity:.0%}")
+        self.assertTrue(success, msg or f" >= {min_similarity:.0%}")
 
     def assertAnyKeywordInResponse(self, response, keyword_groups, case_sensitive=False, msg=None):
         if self._is_llm_unstable_response(response):
-            self.logger.warning(f"LLM 不稳定，跳过关键词组断言: {keyword_groups}")
+            self.logger.warning(f"LLM : {keyword_groups}")
             return
         success = self.assertion.assert_any_keyword_in_response(
             response, keyword_groups, case_sensitive
         )
-        self.assertTrue(success, msg or "未在任何关键词组中找到匹配")
+        self.assertTrue(success, msg or "")
 
     def get_test_data(self, name: str) -> TestData:
         """
-        获取测试数据
+        
 
         Args:
-            name: 数据名称
+            name: 
 
         Returns:
-            TestData: 测试数据
+            TestData: 
         """
         return self.data_manager.get_data(name)
 
     def run_with_test_data(self, data_name: str, query_message: str = None):
         """
-        使用测试数据运行测试
+        
 
         Args:
-            data_name: 测试数据名称
-            query_message: 查询消息（可选）
+            data_name: 
+            query_message: 
 
         Returns:
-            tuple: (写入响应, 查询响应)
+            tuple: (, )
         """
         data = self.get_test_data(data_name)
         if not data:
-            self.fail(f"测试数据不存在: {data_name}")
+            self.fail(f": {data_name}")
 
         message = data.input_data.get("message", "")
         if not message:
-            self.fail(f"测试数据 {data_name} 没有消息内容")
+            self.fail(f" {data_name} ")
 
         response1 = self.send_and_log(message)
         self.wait_for_sync()
@@ -457,16 +457,16 @@ class BaseOpenClawCLITest(unittest.TestCase):
 
     def tearDown(self):
         """
-        每个测试用例结束后
+        
         """
-        self.logger.info(f"测试完成: {self._testMethodName}")
+        self.logger.info(f": {self._testMethodName}")
 
     @classmethod
     def tearDownClass(cls):
         """
-        测试类结束
+        
         """
         cls.session_manager.cleanup_session(cls._class_session_id)
         cls.logger.info("\n" + "=" * 60)
-        cls.logger.info(f"测试类 {cls.__name__} 结束")
+        cls.logger.info(f" {cls.__name__} ")
         cls.logger.info("=" * 60)

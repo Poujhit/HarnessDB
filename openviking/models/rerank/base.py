@@ -46,7 +46,7 @@ class RerankBase:
         self._token_tracker = _get_token_tracker()
 
     def _estimate_tokens(self, text: str) -> int:
-        """Estimate token count for text (rough approximation: 1 token ≈ 4 characters)."""
+        """Estimate token count for text (rough approximation: 1 token  4 characters)."""
         return max(1, len(text) // 4)
 
     def update_token_usage(

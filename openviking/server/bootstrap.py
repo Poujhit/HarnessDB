@@ -52,7 +52,7 @@ def _abort_if_port_in_use(port: int, label: str) -> None:
     """Exit with a clear message if anything is already listening on ``port``.
 
     Without this, ``--with-bot`` would spawn a vikingbot subprocess that
-    silently fails to bind while a stale process keeps serving traffic —
+    silently fails to bind while a stale process keeps serving traffic 
     the operator believes they upgraded but the old binary still answers.
     """
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
@@ -65,7 +65,7 @@ def _abort_if_port_in_use(port: int, label: str) -> None:
     if in_use:
         print(
             f"Error: {label} port {port} is already in use.\n"
-            f"  A previous process is still bound — refusing to start a duplicate.\n"
+            f"  A previous process is still bound  refusing to start a duplicate.\n"
             f"  Identify it:  lsof -nP -iTCP:{port} -sTCP:LISTEN\n"
             f"  Kill it, then retry.",
             file=sys.stderr,

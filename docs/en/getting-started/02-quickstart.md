@@ -25,7 +25,7 @@ pip install openviking --upgrade --force-reinstall
 If you prefer to run OpenViking as a standalone service, Docker is recommended.
 
 1. **Prepare Configuration Directory**
-   Create the OpenViking directory on your host and prepare the `ov.conf` configuration file (see the "Configuration" section below for details). All persistent state — config and workspace data — lives under this single directory:
+   Create the OpenViking directory on your host and prepare the `ov.conf` configuration file (see the "Configuration" section below for details). All persistent state  config and workspace data  lives under this single directory:
    ```bash
    mkdir -p ~/.openviking
    touch ~/.openviking/ov.conf
@@ -54,7 +54,7 @@ If you prefer to run OpenViking as a standalone service, Docker is recommended.
 
    On platforms that don't allow bind mounts, set `OPENVIKING_CONF_CONTENT` to the full config JSON to bootstrap on first start, or `docker exec` in and run `openviking-server init` after the container is up. See [Deployment Guide](../guides/03-deployment.md#when-docker--v-is-not-available) for details.
 
-> **💡 Mac Local Network Access Tip (Connection reset error):**
+> ** Mac Local Network Access Tip (Connection reset error):**
 >
 > By default, OpenViking only listens to `127.0.0.1` for security reasons. If you are using Docker on a Mac, your host machine may not be able to access it directly via `localhost:1933`.
 > 
@@ -126,7 +126,7 @@ For first-time setup, `openviking-server init` is the recommended path. It helps
 
 ### Environment Variables
 
-When the config file is at the default path `~/.openviking/ov.conf`, no additional setup is needed — OpenViking loads it automatically.
+When the config file is at the default path `~/.openviking/ov.conf`, no additional setup is needed  OpenViking loads it automatically.
 
 If the config file is at a different location, specify it via environment variable:
 

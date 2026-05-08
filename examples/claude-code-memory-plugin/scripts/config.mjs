@@ -1,10 +1,10 @@
 /**
  * Shared configuration loader for the Claude Code OpenViking memory plugin.
  *
- * Resolution priority (highest → lowest):
+ * Resolution priority (highest  lowest):
  *   1. Environment variables (OPENVIKING_*)
- *   2. ovcli.conf (CLI client config: url, api_key, account, user, agent_id) — connection only
- *   3. ov.conf fields (server section + claude_code section) — legacy; new deployments should
+ *   2. ovcli.conf (CLI client config: url, api_key, account, user, agent_id)  connection only
+ *   3. ov.conf fields (server section + claude_code section)  legacy; new deployments should
  *      prefer env vars. Tuning fields under claude_code.* are still honored for backward compat.
  *   4. Built-in defaults
  *
@@ -109,7 +109,7 @@ export function isPluginEnabled() {
     return true;
   }
 
-  // No ov.conf — check if ovcli.conf exists (sufficient for connection info)
+  // No ov.conf  check if ovcli.conf exists (sufficient for connection info)
   const cliConf = tryLoadJsonFile("OPENVIKING_CLI_CONFIG_FILE", DEFAULT_OVCLI_CONF_PATH);
   if (cliConf) return true;
 
@@ -119,7 +119,7 @@ export function isPluginEnabled() {
 /**
  * Load the full plugin configuration.
  *
- * Resolution: env vars → ovcli.conf → ov.conf → defaults.
+ * Resolution: env vars  ovcli.conf  ov.conf  defaults.
  */
 export function loadConfig() {
   const ovConf = tryLoadJsonFile("OPENVIKING_CONFIG_FILE", DEFAULT_OV_CONF_PATH);
@@ -132,7 +132,7 @@ export function loadConfig() {
   const server = ovFile.server || {};
   const cc = ovFile.claude_code || {};
 
-  // baseUrl: env → ovcli.url → ov.server.url → http://{host}:{port}
+  // baseUrl: env  ovcli.url  ov.server.url  http://{host}:{port}
   const envUrl = str(process.env.OPENVIKING_URL, null) || str(process.env.OPENVIKING_BASE_URL, null);
   let baseUrl;
   if (envUrl) {
@@ -147,7 +147,7 @@ export function loadConfig() {
     baseUrl = `http://${host}:${port}`;
   }
 
-  // apiKey: env → ovcli.api_key → cc.apiKey → server.root_api_key
+  // apiKey: env  ovcli.api_key  cc.apiKey  server.root_api_key
   // Accepts OPENVIKING_BEARER_TOKEN or OPENVIKING_API_KEY (sent as Bearer either way).
   const apiKey = str(process.env.OPENVIKING_BEARER_TOKEN, null)
     || str(process.env.OPENVIKING_API_KEY, null)
@@ -155,17 +155,17 @@ export function loadConfig() {
     || str(cc.apiKey, null)
     || str(server.root_api_key, "");
 
-  // agentId: env → ovcli.agent_id → cc.agentId → "claude-code"
+  // agentId: env  ovcli.agent_id  cc.agentId  "claude-code"
   const agentId = str(process.env.OPENVIKING_AGENT_ID, null)
     || str(cliFile.agent_id, null)
     || str(cc.agentId, "claude-code");
 
-  // accountId: env → ovcli.account → cc.accountId → ""
+  // accountId: env  ovcli.account  cc.accountId  ""
   const accountId = str(process.env.OPENVIKING_ACCOUNT, null)
     || str(cliFile.account, null)
     || str(cc.accountId, "");
 
-  // userId: env → ovcli.user → cc.userId → ""
+  // userId: env  ovcli.user  cc.userId  ""
   const userId = str(process.env.OPENVIKING_USER, null)
     || str(cliFile.user, null)
     || str(cc.userId, "");
@@ -188,7 +188,7 @@ export function loadConfig() {
     num(cc.captureTimeoutMs, Math.max(timeoutMs * 2, 30000)),
   )));
 
-  // captureMode whitelist: env or cc, only "keyword" flips it; anything else → "semantic"
+  // captureMode whitelist: env or cc, only "keyword" flips it; anything else  "semantic"
   const captureModeRaw = str(process.env.OPENVIKING_CAPTURE_MODE, str(cc.captureMode, "semantic"));
   const captureMode = captureModeRaw === "keyword" ? "keyword" : "semantic";
 
@@ -273,7 +273,7 @@ export function loadConfig() {
       num(cc.profileTokenBudget, 10000),
     ))),
 
-    // P1-15: bypass patterns (glob) — when the CC session_id or cwd matches,
+    // P1-15: bypass patterns (glob)  when the CC session_id or cwd matches,
     // skip capture/recall entirely. Useful for one-off scratch sessions that
     // should not contaminate OV.
     bypassSessionPatterns,
@@ -282,7 +282,7 @@ export function loadConfig() {
     // Write-path async: auto-capture / session-end / subagent-stop fire-and-
     // forget via a detached child process, so the hook returns to CC instantly.
     // pre-compact stays sync regardless (CC rewrites transcript right after).
-    // Default on — OV commit is already half-async server-side, so eventual
+    // Default on  OV commit is already half-async server-side, so eventual
     // consistency matches the sync path.
     writePathAsync: envBool("OPENVIKING_WRITE_PATH_ASYNC") ?? (cc.writePathAsync !== false),
 

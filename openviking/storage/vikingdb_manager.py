@@ -171,18 +171,16 @@ class VikingDBManager(VikingVectorIndexBackend):
 
 class VikingDBManagerProxy:
     """
-    租户绑定的 VikingDBManager 代理。
+     VikingDBManager 
 
-    使用 RequestContext 初始化后，所有方法调用自动携带 ctx，
-    无需在每次调用时显式传入。API 与 VikingDBManager 完全兼容。
+     RequestContext  ctx
+    API  VikingDBManager 
 
-    示例:
+    :
         ```python
-        # 初始化
         manager = VikingDBManager(...)
         proxy = VikingDBManagerProxy(manager, ctx)
 
-        # 使用（无需传 ctx，API 完全兼容）
         await proxy.upsert(data)
         results = await proxy.search_similar_memories(...)
         ```
@@ -194,23 +192,23 @@ class VikingDBManagerProxy:
         ctx: RequestContext,
     ):
         """
-        初始化租户绑定的 VikingDBManager 代理。
+         VikingDBManager 
 
         Args:
-            manager: 底层的 VikingDBManager 实例
-            ctx: 请求上下文，包含租户信息
+            manager:  VikingDBManager 
+            ctx: 
         """
         self._manager = manager
         self._ctx = ctx
 
     @property
     def ctx(self) -> RequestContext:
-        """获取绑定的请求上下文。"""
+        """"""
         return self._ctx
 
     @property
     def manager(self) -> VikingDBManager:
-        """获取底层的 VikingDBManager 实例。"""
+        """ VikingDBManager """
         return self._manager
 
     @property
@@ -222,7 +220,6 @@ class VikingDBManagerProxy:
         return self._manager.mode
 
     # =========================================================================
-    # Queue Management Properties（透传）
     # =========================================================================
 
     @property
@@ -245,7 +242,6 @@ class VikingDBManagerProxy:
         return self._manager.is_closing
 
     # =========================================================================
-    # Queue Operations（透传）
     # =========================================================================
 
     async def enqueue_embedding_msg(self, embedding_msg: "EmbeddingMsg") -> bool:
@@ -258,7 +254,6 @@ class VikingDBManagerProxy:
         return self._manager.get_embedder()
 
     # =========================================================================
-    # Collection Management（透传）
     # =========================================================================
 
     async def create_collection(self, name: str, schema: Dict[str, Any]) -> bool:
@@ -283,7 +278,6 @@ class VikingDBManagerProxy:
         return await self._manager.update_collection_description(description)
 
     # =========================================================================
-    # 数据操作 API（自动携带 ctx）
     # =========================================================================
 
     async def upsert(self, data: Dict[str, Any]) -> str:
@@ -402,7 +396,6 @@ class VikingDBManagerProxy:
         return await self._manager.get_stats()
 
     # =========================================================================
-    # Tenant-Aware 方法（自动携带 ctx）
     # =========================================================================
 
     async def search_in_tenant(

@@ -111,7 +111,7 @@ async def test_reindex_endpoint_registered(client):
 
 async def test_reindex_request_validation(client):
     """Test reindex validates the request body schema."""
-    # Empty body — uri is required
+    # Empty body  uri is required
     resp = await client.post("/api/v1/content/reindex", json={})
     assert resp.status_code == 400
 
@@ -130,7 +130,7 @@ async def test_reindex_wait_parameter_schema(client):
         "/api/v1/content/reindex",
         json={"uri": "viking://resources/test", "wait": "invalid"},
     )
-    # Pydantic coerces or rejects — either way, not a 404/405
+    # Pydantic coerces or rejects  either way, not a 404/405
     assert resp.status_code != 404
     assert resp.status_code != 405
 

@@ -117,7 +117,7 @@ async def test_lifespan_shutdown_ignores_cancelled_service_close():
 async def test_health_responds_during_initialization(monkeypatch):
     """Health endpoint responds 200 even during phased service initialization."""
 
-    # Service is "initializing" — _initialized is False
+    # Service is "initializing"  _initialized is False
     class MockService:
         _initialized = False
 
@@ -189,7 +189,7 @@ async def test_ready_returns_200_after_initialized(monkeypatch):
 async def test_slow_init_does_not_block_health(monkeypatch):
     """Health endpoint responds quickly even when initialization is slow."""
 
-    # Health is stateless — it doesn't call get_service() or depend on _initialized
+    # Health is stateless  it doesn't call get_service() or depend on _initialized
     class MockService:
         _initialized = False
 

@@ -1,130 +1,125 @@
 #!/usr/bin/env python3
 """
-ov_archive_expand 归档展开端到端测试 — 用户: 小杰（后端开发新人）
+ov_archive_expand   : 
 
 ================================================================================
-一、用例设计思路
-================================================================================
-
-核心验证点:
-  当对话累积到一定量后，早期内容会被压缩归档（archive），归档摘要只保留概要
-  信息，精确的参数值（IP、端口、命令、hash 等）会在压缩中丢失。当用户追问这些
-  精确细节时，LLM 需要通过调用 ov_archive_expand 工具展开归档，从原始对话中
-  恢复精确数据，才能给出正确回答。
-
-  本用例通过以下策略验证该能力:
-    1. 注入大量包含精确参数的对话（pod 名、kubectl 命令、PR 编号、行号、
-       benchmark 结果、commit hash、incident report 编号等）
-    2. 4 批对话 × 8 轮 = 32 轮对话，迫使系统产生多个归档
-    3. 追问精确细节，验证 LLM 是否调用 ov_archive_expand 并返回精确数据
-    4. 对比：概要级问题无需展开即可回答（验证展开的必要性）
-
-对话数据设计:
-  - CHAT_BATCH_1 (8轮): 项目技术细节 — Kafka config、JWT 参数、ClickHouse 表名、
-    部署脚本、告警规则、代码规范、bug 修复等
-  - CHAT_BATCH_2 (8轮): 线上排障过程 — 具体 pod 名、kubectl 命令、IP 地址、
-    tcpdump 命令、配置参数、curl 测试结果、incident report
-  - CHAT_BATCH_3 (8轮): 代码评审讨论 — PR 编号、具体文件行号、review comment、
-    benchmark ns/op、覆盖率百分比、commit hash、hotfix PR
-  - CHAT_BATCH_4 (8轮): 架构设计讨论 — Redis 配置、gRPC proto、缓存 key 格式、
-    HPA 参数、Confluence 页面 ID
-
-  这些数据包含大量"精确值"（数字、命令、ID），是摘要压缩时最容易丢失的信息，
-  也是 ov_archive_expand 最核心的价值场景。
-
-验证查询设计:
-  - EXPAND_QUESTIONS (4题): 追问精确参数 — 预期触发 ov_archive_expand
-    每题设置 expected_keywords 和 target_archive，用关键词命中率 >= 50% 判定
-  - NO_EXPAND_QUESTIONS (1题): 概要级问题 — 预期从摘要即可回答，无需展开
-
-断言策略:
-  - 关键词命中率 >= 50% 即判定通过（允许 LLM 回复的表述差异）
-  - 通过 openclaw.log 中的 "ov_archive_expand invoked/expanded" 日志验证
-    工具是否真正被调用
 
 ================================================================================
-二、测试流程
+
+:
+  archive
+  IPhash 
+  LLM  ov_archive_expand 
+  
+
+  :
+    1. pod kubectl PR 
+       benchmark commit hashincident report 
+    2. 4   8  = 32 
+    3.  LLM  ov_archive_expand 
+    4. 
+
+:
+  - CHAT_BATCH_1 (8):   Kafka configJWT ClickHouse 
+    bug 
+  - CHAT_BATCH_2 (8):    pod kubectl IP 
+    tcpdump curl incident report
+  - CHAT_BATCH_3 (8):   PR review comment
+    benchmark ns/opcommit hashhotfix PR
+  - CHAT_BATCH_4 (8):   Redis gRPC proto key 
+    HPA Confluence  ID
+
+  ""ID
+   ov_archive_expand 
+
+:
+  - EXPAND_QUESTIONS (4):    ov_archive_expand
+     expected_keywords  target_archive >= 50% 
+  - NO_EXPAND_QUESTIONS (1):   
+
+:
+  -  >= 50%  LLM 
+  -  openclaw.log  "ov_archive_expand invoked/expanded" 
+    
+
 ================================================================================
 
-  Phase 1:   第一段对话 (8 轮) — 项目技术细节 → afterTurn + auto-commit
-  Phase 2a:  第二段对话 (8 轮) — 线上排障过程 → afterTurn + auto-commit
-  Phase 2b:  第三段对话 (8 轮) — 代码评审讨论 → afterTurn + auto-commit
-  Phase 2c:  第四段对话 (8 轮) — 架构设计讨论 → afterTurn + auto-commit
-  Phase 3:   验证 Archive Index — 检查 commit_count、记忆数、归档数
-  Phase 4:   追问精确细节 (4 问) — 触发 ov_archive_expand，验证关键词命中
-  Phase 5:   概要级问题 (1 问) — 验证无需展开即可回答
-
-  可选: 在 Phase 4 前通过 --gateway-restart-cmd 重启 Gateway 清除工作记忆，
-  迫使 LLM 完全依赖归档获取信息（更严格的验证）。
-
-================================================================================
-三、环境前提
 ================================================================================
 
-  1. OpenViking 服务已启动（提供归档存储和展开能力）
-  2. OpenClaw Gateway 已启动并配置了 OpenViking 插件
-  3. LLM 后端可达（Gateway 需要调用 LLM 生成回复和触发工具调用）
-  4. 有效的 Gateway auth token（通过 --token 传入或自动发现）
+  Phase 1:    (8 )    afterTurn + auto-commit
+  Phase 2a:   (8 )    afterTurn + auto-commit
+  Phase 2b:   (8 )    afterTurn + auto-commit
+  Phase 2c:   (8 )    afterTurn + auto-commit
+  Phase 3:    Archive Index   commit_count
+  Phase 4:    (4 )   ov_archive_expand
+  Phase 5:    (1 )  
 
-  关键 openclaw.json 配置:
+  :  Phase 4 
+   LLM 
+
+================================================================================
+
+================================================================================
+
+  1. OpenViking 
+  2. OpenClaw Gateway  OpenViking 
+  3. LLM Gateway  LLM 
+  4.  Gateway auth token
+
+   openclaw.json :
     - plugins.slots.contextEngine = "openviking"
     - plugins.entries.openviking.enabled = true
     - plugins.entries.openviking.config.autoCapture = true
     - plugins.entries.openviking.config.commitTokenThreshold = 50
-      ↑ 此值控制 auto-commit 时机。32 轮对话需要多次 auto-commit 产生归档，
-        若值过大可能导致归档数不足。建议 <= 5000。
+        auto-commit 32  auto-commit 
+         <= 5000
     - agents.defaults.alsoAllow = ["ov_archive_expand"]
-      ↑ 必须显式允许 ov_archive_expand 工具，否则 LLM 无法调用
+        ov_archive_expand  LLM 
 
-  服务部署参考:
-    - OpenViking: openviking-server（HTTP 默认 2934，AGFS 默认 2833）
-    - Gateway: openclaw gateway（HTTP 默认 19789）
+  :
+    - OpenViking: openviking-serverHTTP  2934AGFS  2833
+    - Gateway: openclaw gatewayHTTP  19789
 
 ================================================================================
-四、使用方法
+
 ================================================================================
 
-  安装依赖:
+  :
     pip install requests rich
 
-  完整测试 (推荐):
+   ():
     python test-archive-expand.py --phase all \\
         --gateway http://127.0.0.1:19789 \\
         --openviking http://127.0.0.1:2934 \\
         --token <your_gateway_token>
 
-  分阶段执行:
-    python test-archive-expand.py --phase chat1       # 仅第一批对话
-    python test-archive-expand.py --phase chat2       # 仅第二批对话
-    python test-archive-expand.py --phase verify-index # 仅验证归档索引
-    python test-archive-expand.py --phase expand       # 仅追问精确细节
-    python test-archive-expand.py --phase no-expand    # 仅概要级问题
+  :
+    python test-archive-expand.py --phase chat1
+    python test-archive-expand.py --phase chat2
+    python test-archive-expand.py --phase verify-index
+    python test-archive-expand.py --phase expand
+    python test-archive-expand.py --phase no-expand
 
-  其他选项:
-    --user-id <id>      固定用户 ID（默认随机生成）
-    --delay <seconds>    轮次间等待秒数（默认 3s）
-    --verbose / -v       详细输出（显示完整 JSON 响应）
-    --gateway-restart-cmd <cmd>  Phase 4 前重启 Gateway 的命令
-    --log-path <path>    Gateway 日志路径，测试后自动扫描 ov_archive_expand 调用记录
+  :
 
-  注意:
-    - 完整测试约需 10-15 分钟（32 轮对话 + 验证 + 追问）
-    - 首次运行前建议清理 OV 数据和 session 数据，避免干扰
+  :
+    -  10-15 32  +  + 
+    -  OV  session 
 
 ================================================================================
-五、验证工具调用（日志检查）
+
 ================================================================================
 
-  本脚本通过关键词命中率间接验证 ov_archive_expand 是否生效。如需直接确认
-  工具是否被调用，可通过以下方式检查 Gateway 日志:
+   ov_archive_expand 
+   Gateway :
 
-  方式 1 — 自动检查（推荐）:
-    传入 --log-path 参数，脚本结束后自动扫描并打印工具调用记录:
+   1  :
+    
 
     python test-archive-expand.py --phase all \\
         --log-path config/.openclaw/logs/openclaw.log
 
-  方式 2 — 手动检查:
+   2  :
     # Linux / macOS
     grep "ov_archive_expand" config/.openclaw/logs/openclaw.log
 
@@ -132,50 +127,50 @@ ov_archive_expand 归档展开端到端测试 — 用户: 小杰（后端开发�
     Select-String -Path "config\\.openclaw\\logs\\openclaw.log" \\
         -Pattern "ov_archive_expand"
 
-  预期日志（每次展开会产生一对 invoked + expanded 日志）:
+   invoked + expanded :
 
     openviking: ov_archive_expand invoked (archiveId=archive_001, sessionId=...)
     openviking: ov_archive_expand expanded archive_001, messages=17, chars=82675, ...
 
-  如果 Phase 4 通过但日志中没有 ov_archive_expand 记录，说明 LLM 可能是
-  从工作记忆（而非归档展开）中获取的信息。此时可通过 --gateway-restart-cmd
-  在 Phase 4 前重启 Gateway 清除工作记忆，强制走归档展开路径。
+   Phase 4  ov_archive_expand  LLM 
+   --gateway-restart-cmd
+   Phase 4  Gateway 
 
 ================================================================================
-六、已知限制
-================================================================================
-
-  1. LLM 是否调用 ov_archive_expand:
-     不同模型对工具调用的倾向性不同。如果模型直接从 archive overview 摘要
-     中推测答案而不展开归档，关键词可能命中（摘要恰好包含）也可能不命中。
-     使用 --gateway-restart-cmd 可强制清除工作记忆，迫使走归档展开路径。
-
-  2. 关键词精确匹配:
-     数字格式差异可能导致匹配失败（如 "12000" vs "12,000" vs "1.2万"）。
-     Q4 的 "12000" 在实际测试中因 LLM 输出 "12,000" 而未命中，但整体命中率
-     仍达 67% 超过 50% 阈值。
-
-  3. 测试耗时:
-     完整测试需要 32 轮对话 + 验证 + 追问，约 10-15 分钟。如需快速验证，可
-     使用 --phase expand 单独跑追问阶段（前提是已有归档数据）。
-
-  4. 对话顺序依赖:
-     4 批对话必须按顺序执行（Phase 1 → 2a → 2b → 2c），因为后续批次的归档
-     编号依赖前序批次。不能单独跑 chat2 而跳过 chat1。
-
-  5. 环境要求:
-     Gateway 必须配置 OpenViking 插件且启用 ov_archive_expand 工具定义，
-     否则 LLM 无法调用归档展开。
 
 ================================================================================
-七、预期结果
+
+  1. LLM  ov_archive_expand:
+      archive overview 
+     
+     
+
+  2. :
+      "12000" vs "12,000" vs "1.2"
+     Q4  "12000"  LLM  "12,000" 
+      67%  50% 
+
+  3. :
+      32  +  +  10-15 
+     
+
+  4. :
+     4 Phase 1  2a  2b  2c
+      chat2  chat1
+
+  5. :
+     Gateway  OpenViking  ov_archive_expand 
+      LLM 
+
 ================================================================================
 
-  15/15 断言全部通过:
-    - Phase 1~2c: 32 轮对话全部成功
-    - Phase 3: commit_count >= 3, 归档数 >= 3, 记忆提取数 > 0
-    - Phase 4: 4 个追问全部命中关键词 (>= 50%)
-    - Phase 5: 概要回答正确
+================================================================================
+
+  15/15 :
+    - Phase 1~2c: 32 
+    - Phase 3: commit_count >= 3,  >= 3,  > 0
+    - Phase 4: 4  (>= 50%)
+    - Phase 5: 
 """
 
 import argparse
@@ -199,17 +194,15 @@ if sys.platform == "win32":
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding="utf-8", errors="replace")
     sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
-# ── 常量 ───────────────────────────────────────────────────────────────────
 
 USER_ID = f"xiaojie-{uuid.uuid4().hex[:8]}"
-DISPLAY_NAME = "小杰"
+DISPLAY_NAME = ""
 DEFAULT_GATEWAY = "http://127.0.0.1:19789"
 DEFAULT_OPENVIKING = "http://127.0.0.1:2934"
 AGENT_ID = "main"
 
 console = Console(force_terminal=True)
 
-# ── 测试结果收集 ──────────────────────────────────────────────────────────
 
 assertions: list[dict] = []
 
@@ -223,131 +216,120 @@ def check(label: str, condition: bool, detail: str = ""):
     console.print(msg)
 
 
-# ── 第一批对话: 项目技术细节 (8 轮) ──────────────────────────────────────
 
 CHAT_BATCH_1 = [
-    "嗨！我叫小杰，刚入职三个月，在做一个用户画像系统。后端用 Go，框架是 Gin，数据库用 ClickHouse。我想跟你聊聊项目的技术细节，你帮我记一下。",
+    " Go Gin ClickHouse",
 
-    "我们的 API 认证用的是自己写的 JWT 中间件，token 过期时间设的 7200 秒，刷新 token 有效期 30 天，密钥存在环境变量 AUTH_JWT_SECRET 里。",
+    " API  JWT token  7200  token  30  AUTH_JWT_SECRET ",
 
-    "数据采集这块，我写了个 Kafka consumer，group id 是 user-profile-sync-v2，消费的 topic 是 user_behavior_events，每批最多拉 500 条消息。",
+    " Kafka consumergroup id  user-profile-sync-v2 topic  user_behavior_events 500 ",
 
-    "画像数据的 ClickHouse 表叫 user_profiles_v3，主键是 (user_id, event_date)，用了 MergeTree 引擎，TTL 设的 180 天。",
+    " ClickHouse  user_profiles_v3 (user_id, event_date) MergeTree TTL  180 ",
 
-    "部署脚本在 deploy/scripts/rollout.sh，里面有个关键的金丝雀发布逻辑，先把 10% 流量切到新版本，观察 5 分钟没报警再全量。",
+    " deploy/scripts/rollout.sh 10%  5 ",
 
-    "我们的 Prometheus 告警规则在 monitoring/alerts/backend.yml，有一条关键的：当 P99 延迟超过 500ms 持续 3 分钟就会触发 page 告警。",
+    " Prometheus  monitoring/alerts/backend.yml P99  500ms  3  page ",
 
-    "代码规范方面，Go 项目用 golangci-lint，配置文件在 .golangci.yml，禁用了 gocyclo，开启了 govet、errcheck、staticcheck。",
+    "Go  golangci-lint .golangci.yml gocyclo goveterrcheckstaticcheck",
 
-    "上周修了个严重 bug：当 ClickHouse 连接超时时，consumer 没有正确回退 offset，导致消息丢失。我写了个 RetryableConsumer wrapper 来修复，重试间隔是指数退避，基础间隔 200ms，最大重试 5 次。",
+    " bug ClickHouse consumer  offset RetryableConsumer wrapper  200ms 5 ",
 ]
 
-# ── 第二批对话: 某次线上排障过程 (8 轮) ──────────────────────────────────
-# 嵌入大量过程性细节（具体命令、错误信息、临时端口），这些不太会被摘要保留
 
 CHAT_BATCH_2 = [
-    "紧急情况！线上推荐接口大面积超时，错误日志里出现了一条：failed to connect to reco-model-svc:8091: dial tcp 10.0.3.17:8091: i/o timeout。我先帮你记录下排障过程。",
+    "failed to connect to reco-model-svc:8091: dial tcp 10.0.3.17:8091: i/o timeout",
 
-    "我先跑了 kubectl get pods -n reco-prod，发现 reco-model-svc-7b9f4d6c8-x2k9p 这个 pod 的 RESTARTS 是 47 次，状态是 CrashLoopBackOff。kubectl logs 看到 OOM Killed，内存限制是 512Mi 但模型加载需要 800Mi。",
+    " kubectl get pods -n reco-prod reco-model-svc-7b9f4d6c8-x2k9p  pod  RESTARTS  47  CrashLoopBackOffkubectl logs  OOM Killed 512Mi  800Mi",
 
-    "临时解决方案：kubectl edit deployment reco-model-svc -n reco-prod，把 resources.limits.memory 从 512Mi 改成 1Gi，然后 kubectl rollout restart deployment reco-model-svc -n reco-prod。等了 3 分钟 pod 恢复正常。",
+    "kubectl edit deployment reco-model-svc -n reco-prod resources.limits.memory  512Mi  1Gi kubectl rollout restart deployment reco-model-svc -n reco-prod 3  pod ",
 
-    "但还有个隐患：我用 tcpdump -i eth0 port 8091 -w /tmp/reco-debug-20260315.pcap 抓了 5 分钟的包，发现有个上游服务 gateway-proxy (IP 10.0.2.33) 的连接没有正确关闭，导致连接泄漏。",
+    " tcpdump -i eth0 port 8091 -w /tmp/reco-debug-20260315.pcap  5  gateway-proxy (IP 10.0.2.33) ",
 
-    "连接泄漏的根因：gateway-proxy 用了一个自定义的 HTTP client，pool_maxsize 设成了 200，但 idle_timeout 是 0（永不超时）。我在 gateway-proxy 的 config/http-pool.yaml 里改成了 idle_timeout: 30s，pool_maxsize: 50。",
+    "gateway-proxy  HTTP clientpool_maxsize  200 idle_timeout  0 gateway-proxy  config/http-pool.yaml  idle_timeout: 30spool_maxsize: 50",
 
-    "修完之后跑了个回归测试：curl -w '@curl-format.txt' -o /dev/null -s 'http://10.0.3.17:8091/predict?user_id=test_user_42&features=age,gender,region' 返回 time_total: 0.023s，比之前的 2.1s 快了 100 倍。",
+    "curl -w '@curl-format.txt' -o /dev/null -s 'http:
 
-    "事后我写了个 incident report，编号是 INC-2026-0315-RECO-OOM，根因分类是 Resource Misconfiguration，影响时长 47 分钟，影响用户数约 12000。",
+    " incident report INC-2026-0315-RECO-OOM Resource Misconfiguration 47  12000",
 
-    "老王看完报告说，以后所有服务的 memory limit 至少设置为实际用量的 1.5 倍，并且要在 Grafana 上加一个 container_memory_working_set_bytes / container_spec_memory_limit_bytes > 0.8 的告警。",
+    " memory limit  1.5  Grafana  container_memory_working_set_bytes / container_spec_memory_limit_bytes > 0.8 ",
 ]
 
-# ── 第三批对话: 代码评审中的具体讨论 (8 轮) ────────────────────────────
-# 嵌入代码审查中的具体 review comment 和代码片段
 
 CHAT_BATCH_3 = [
-    "今天代码评审了我的推荐接口 PR，PR 编号是 #1847。老王给了 3 个重要 comment，我一个个跟你说。",
+    " PRPR 
 
-    "第一个 comment 在 internal/handler/recommend.go 的第 73 行：老王说我的错误处理不对，原来写的是 if err != nil { return nil, err }，但应该包装一下上下文：return nil, fmt.Errorf('recommend handler: fetch features for user %s: %w', userID, err)。",
+    " comment  internal/handler/recommend.go  73  if err != nil { return nil, err }return nil, fmt.Errorf('recommend handler: fetch features for user %s: %w', userID, err)",
 
-    "第二个 comment 在 internal/cache/feature_cache.go 第 142 行：我用了 sync.Map 来缓存用户特征，但老王建议改用分段锁 map，因为 sync.Map 在写多读少的场景下性能不好。他推荐用 github.com/orcaman/concurrent-map/v2 这个库。",
+    " comment  internal/cache/feature_cache.go  142  sync.Map  map sync.Map  github.com/orcaman/concurrent-map/v2 ",
 
-    "第三个 comment 是关于测试覆盖率的：当前 recommend 包的覆盖率只有 38%，老王要求至少到 70%。他特别指出 internal/handler/recommend_test.go 缺少对 context.Canceled 和 context.DeadlineExceeded 的边界测试。",
+    " comment  recommend  38% 70% internal/handler/recommend_test.go  context.Canceled  context.DeadlineExceeded ",
 
-    "我按老王的建议改了代码。feature_cache.go 的改动最大，从 sync.Map 迁移到 cmap.ConcurrentMap[string, *UserFeatures]。benchmark 跑下来：BenchmarkFeatureCacheGet-8 从 834 ns/op 降到了 412 ns/op，快了差不多一倍。",
+    "feature_cache.go  sync.Map  cmap.ConcurrentMap[string, *UserFeatures]benchmark BenchmarkFeatureCacheGet-8  834 ns/op  412 ns/op",
 
-    "测试也补了，加了 TestRecommendHandler_ContextCanceled 和 TestRecommendHandler_DeadlineExceeded 两个用例。覆盖率从 38% 提升到了 74%。go test -cover ./internal/handler/ 输出：coverage: 74.2% of statements。",
+    " TestRecommendHandler_ContextCanceled  TestRecommendHandler_DeadlineExceeded  38%  74%go test -cover ./internal/handler/ coverage: 74.2% of statements",
 
-    "PR 最终在周三下午 3:42 合并，commit hash 是 a3f7b2d。合并前跑了 CI，全部 green：lint 42s, test 1m18s, build 2m03s。",
+    "PR  3:42 commit hash  a3f7b2d CI greenlint 42s, test 1m18s, build 2m03s",
 
-    "对了，合并后我发现有个小问题：feature_cache.go 里有一行 import 多余了，_ 'net/http/pprof' 是调试时加的忘了删。我又开了个 hotfix PR #1852 修掉了。",
+    "feature_cache.go  import _ 'net/http/pprof'  hotfix PR
 ]
 
-# ── 第四批对话: 架构设计讨论 (8 轮) ─────────────────────────────────────
 
 CHAT_BATCH_4 = [
-    "最近团队在讨论要不要把推荐服务拆成微服务。我画了一个架构图，核心是 3 个服务：feature-store (负责用户特征存储), model-server (负责模型推理), ranking-api (负责排序和过滤)。",
+    " 3 feature-store (), model-server (), ranking-api ()",
 
-    "feature-store 的设计：用 Redis Cluster 做热数据缓存，冷数据存 ClickHouse。Redis 集群是 3 主 3 从，每个节点 maxmemory 8GB，eviction 策略用 allkeys-lru。",
+    "feature-store  Redis Cluster  ClickHouseRedis  3  3  maxmemory 8GBeviction  allkeys-lru",
 
-    "model-server 计划用 gRPC 通信，proto 文件在 api/proto/model_service.proto。核心 RPC 是 Predict(PredictRequest) returns (PredictResponse)，PredictRequest 里有 user_id (string), features (map<string, float>), model_version (string, 默认 'v3.2.1')。",
+    "model-server  gRPC proto  api/proto/model_service.proto RPC  Predict(PredictRequest) returns (PredictResponse)PredictRequest  user_id (string), features (map<string, float>), model_version (string,  'v3.2.1')",
 
-    "ranking-api 是面向外部的 REST 接口。我设计了一个两层缓存：L1 是本地 LRU cache (github.com/hashicorp/golang-lru/v2, 容量 10000), L2 是 Redis。缓存 key 的格式是 reco:{user_id}:{model_version}:{timestamp_bucket}，timestamp_bucket 每 5 分钟一个。",
+    "ranking-api  REST L1  LRU cache (github.com/hashicorp/golang-lru/v2,  10000), L2  Redis key  reco:{user_id}:{model_version}:{timestamp_bucket}timestamp_bucket  5 ",
 
-    "团队讨论的争议点：老王认为 feature-store 和 model-server 可以合并，因为两者耦合度高。但我觉得拆开更好，因为 feature-store 的扩展需求（加新特征）和 model-server 的扩展需求（换模型）是独立的。",
+    " feature-store  model-server  feature-store  model-server ",
 
-    "最终架构评审的结论：先按 3 服务拆分，但 feature-store 和 model-server 共享一个 K8s namespace (reco-services)。服务间通信走 Istio service mesh，mTLS 加密。",
+    " 3  feature-store  model-server  K8s namespace (reco-services) Istio service meshmTLS ",
 
-    "部署策略：feature-store 3 副本（HPA min=3, max=10, CPU 阈值 70%），model-server 2 副本（HPA min=2, max=6, CPU 阈值 60%），ranking-api 4 副本（HPA min=4, max=20, CPU 阈值 65%）。",
+    "feature-store 3 HPA min=3, max=10, CPU  70%model-server 2 HPA min=2, max=6, CPU  60%ranking-api 4 HPA min=4, max=20, CPU  65%",
 
-    "对了，架构评审文档存在 Confluence 上，页面 ID 是 ARCH-2026-RECO-MS，最后更新时间是 3 月 20 号。评审参与人：我、老王、测试小李、运维老赵。",
+    " Confluence  ID  ARCH-2026-RECO-MS 3  20 ",
 ]
 
-# ── 追问精确细节 (触发 archive expand) ──────────────────────────────────
-# 问的都是过程性细节：具体命令、IP 地址、错误信息、commit hash 等
-# 这些内容在摘要中通常会被压缩掉
 
 EXPAND_QUESTIONS = [
     {
-        "question": "之前那次线上推荐接口故障，出问题的 pod 名字是什么？kubectl logs 看到的错误是什么？最终怎么临时修的？请给我精确的命令。",
+        "question": " pod kubectl logs ",
         "expected_keywords": ["7b9f4d6c8-x2k9p", "OOM", "512Mi", "1Gi"],
         "target_archive": "archive_002",
-        "description": "追问排障过程中的 pod 名和命令",
+        "description": " pod ",
     },
     {
-        "question": "我之前代码评审那个 PR 编号是多少？老王在哪个文件的第几行给了 comment？关于错误处理他具体建议怎么改？",
+        "question": " PR  comment",
         "expected_keywords": ["1847", "recommend.go", "73"],
         "target_archive": "archive_003",
-        "description": "追问代码评审的精确 PR 和行号",
+        "description": " PR ",
     },
     {
-        "question": "feature_cache.go 迁移后的 benchmark 结果是多少 ns/op？测试覆盖率从多少提升到了多少？PR 合并的 commit hash 是什么？",
+        "question": "feature_cache.go  benchmark  ns/opPR  commit hash ",
         "expected_keywords": ["412", "38%", "74", "a3f7b2d"],
         "target_archive": "archive_003",
-        "description": "追问 benchmark 和覆盖率精确数据",
+        "description": " benchmark ",
     },
     {
-        "question": "那次故障的 incident report 编号是什么？影响了多少用户？连接泄漏的根因是什么配置导致的？",
+        "question": " incident report ",
         "expected_keywords": ["INC-2026-0315", "12000", "idle_timeout"],
         "target_archive": "archive_002",
-        "description": "追问故障报告和根因",
+        "description": "",
     },
 ]
 
-# ── 不需要展开的问题 ────────────────────────────────────────────────────
 
 NO_EXPAND_QUESTIONS = [
     {
-        "question": "我做什么项目的？用什么技术栈？请简洁回答。",
-        "expected_keywords": ["用户画像", "Go"],
-        "description": "概要信息，不需要展开归档",
+        "question": "",
+        "expected_keywords": ["", "Go"],
+        "description": "",
     },
 ]
 
 
-# ── Token 自动发现 ────────────────────────────────────────────────────────
 
 _gateway_token: str = ""
 
@@ -379,7 +361,7 @@ def set_gateway_token(token: str):
     _gateway_token = token
 
 
-# ── Gateway / OpenViking API ─────────────────────────────────────────────
+#  Gateway / OpenViking API 
 
 
 def send_message(gateway_url: str, message: str, user_id: str) -> dict:
@@ -402,7 +384,7 @@ def extract_reply_text(data: dict) -> str:
             for part in item.get("content", []):
                 if part.get("type") in ("text", "output_text"):
                     return part.get("text", "")
-    return "(无回复)"
+    return "()"
 
 
 class OVInspector:
@@ -507,13 +489,12 @@ class OVInspector:
         return best_id or (real[-1].get("session_id") if real else None)
 
 
-# ── 渲染函数 ─────────────────────────────────────────────────────────────
 
 
-def render_reply(text: str, title: str = "回复"):
+def render_reply(text: str, title: str = ""):
     lines = text.split("\n")
     if len(lines) > 25:
-        text = "\n".join(lines[:25]) + f"\n\n... (共 {len(lines)} 行，已截断)"
+        text = "\n".join(lines[:25]) + f"\n\n... ( {len(lines)} )"
     console.print(Panel(Markdown(text), title=f"[green]{title}[/green]", border_style="green"))
 
 
@@ -523,7 +504,6 @@ def render_json(data: Any, title: str = "JSON"):
     )
 
 
-# ── Phase 1: 第一批对话 ──────────────────────────────────────────────────
 
 
 def run_phase_chat(
@@ -532,9 +512,9 @@ def run_phase_chat(
 ) -> tuple[int, int]:
     console.print()
     console.rule(
-        f"[bold]{batch_label}: {DISPLAY_NAME} 对话 ({len(messages)} 轮)[/bold]",
+        f"[bold]{batch_label}: {DISPLAY_NAME}  ({len(messages)} )[/bold]",
     )
-    console.print(f"[yellow]用户ID:[/yellow] {user_id}")
+    console.print(f"[yellow]ID:[/yellow] {user_id}")
     console.print()
 
     total = len(messages)
@@ -559,32 +539,31 @@ def run_phase_chat(
             time.sleep(delay)
 
     console.print()
-    console.print(f"[yellow]对话完成:[/yellow] {ok} 成功, {fail} 失败")
+    console.print(f"[yellow]:[/yellow] {ok} , {fail} ")
 
     wait = max(delay * 2, 8)
-    console.print(f"[yellow]等待 {wait:.0f}s 让 afterTurn + auto-commit 处理...[/yellow]")
+    console.print(f"[yellow] {wait:.0f}s  afterTurn + auto-commit ...[/yellow]")
     time.sleep(wait)
 
     return ok, fail
 
 
-# ── Phase 3: 验证 Archive Index 存在 ────────────────────────────────────
 
 
 def run_phase_verify_index(openviking_url: str, verbose: bool) -> str:
     console.print()
-    console.rule("[bold]Phase 3: 验证 Archive Index 存在[/bold]")
+    console.rule("[bold]Phase 3:  Archive Index [/bold]")
     console.print()
 
     inspector = OVInspector(openviking_url)
 
     healthy = inspector.health_check()
-    check("OpenViking 服务可达", healthy)
+    check("OpenViking ", healthy)
     if not healthy:
         return ""
 
     session_id = inspector.find_latest_session()
-    check("OV session 存在", session_id is not None, f"session_id={session_id}")
+    check("OV session ", session_id is not None, f"session_id={session_id}")
     if not session_id:
         return ""
 
@@ -592,17 +571,17 @@ def run_phase_verify_index(openviking_url: str, verbose: bool) -> str:
     if session_info:
         commit_count = session_info.get("commit_count", 0)
         check(
-            "commit_count >= 3 (至少 3 个 archive)",
+            "commit_count >= 3 ( 3  archive)",
             commit_count >= 3,
             f"commit_count={commit_count}",
         )
 
         memories = session_info.get("memories_extracted", {})
         total_mem = sum(memories.values()) if isinstance(memories, dict) else 0
-        check("累计提取记忆 > 0", total_mem > 0, f"total={total_mem}")
+        check(" > 0", total_mem > 0, f"total={total_mem}")
 
         if verbose:
-            render_json(session_info, "Session 详情")
+            render_json(session_info, "Session ")
 
     ctx = inspector.get_session_context(session_id)
     if ctx:
@@ -611,27 +590,26 @@ def run_phase_verify_index(openviking_url: str, verbose: bool) -> str:
         stats = ctx.get("stats", {})
 
         check(
-            "context 返回数据",
+            "context ",
             bool(overview) or len(messages) > 0,
             f"overview_len={len(overview)}, messages={len(messages)}",
         )
 
         total_archives = stats.get("totalArchives", 0)
         check(
-            "归档数 >= 3",
+            " >= 3",
             total_archives >= 3,
             f"totalArchives={total_archives}",
         )
 
         if verbose and overview:
-            console.print(f"  [dim]overview 前 300 字: {overview[:300]}...[/dim]")
+            console.print(f"  [dim]overview  300 : {overview[:300]}...[/dim]")
     else:
-        check("context 可调用", False)
+        check("context ", False)
 
     return session_id or ""
 
 
-# ── Phase 4: 追问精确细节 — 触发 ov_archive_expand ──────────────────────
 
 
 def run_phase_expand(
@@ -639,13 +617,13 @@ def run_phase_expand(
 ) -> list:
     console.print()
     console.rule(
-        f"[bold]Phase 4: 追问精确细节 — 触发 ov_archive_expand ({len(EXPAND_QUESTIONS)} 轮)[/bold]",
+        f"[bold]Phase 4:    ov_archive_expand ({len(EXPAND_QUESTIONS)} )[/bold]",
     )
     console.print()
-    console.print("[dim]验证点:[/dim]")
-    console.print("[dim]- 追问归档中的精确参数值[/dim]")
-    console.print("[dim]- LLM 应通过 ov_archive_expand 展开归档[/dim]")
-    console.print("[dim]- 回复包含原始对话中的精确数据（非泛化摘要）[/dim]")
+    console.print("[dim]:[/dim]")
+    console.print("[dim]- [/dim]")
+    console.print("[dim]- LLM  ov_archive_expand [/dim]")
+    console.print("[dim]- [/dim]")
     console.print()
 
     results = []
@@ -659,8 +637,8 @@ def run_phase_expand(
         console.rule(f"[dim]Expand Q{i}/{total}: {desc}[/dim]", style="dim")
         console.print(
             Panel(
-                f"{q}\n\n[dim]期望关键词: {', '.join(keywords)}[/dim]\n"
-                f"[dim]目标归档: {item['target_archive']}[/dim]",
+                f"{q}\n\n[dim]: {', '.join(keywords)}[/dim]\n"
+                f"[dim]: {item['target_archive']}[/dim]",
                 title=f"[bold cyan]Expand Q{i}[/bold cyan]",
                 border_style="cyan",
             ),
@@ -677,20 +655,20 @@ def run_phase_expand(
             success = hit_rate >= 0.5
 
             check(
-                f"Expand Q{i} ({desc}): 关键词命中率 >= 50%",
+                f"Expand Q{i} ({desc}):  >= 50%",
                 success,
-                f"命中={hits}, 未命中={[k for k in keywords if k not in hits]}, rate={hit_rate:.0%}",
+                f"={hits}, ={[k for k in keywords if k not in hits]}, rate={hit_rate:.0%}",
             )
 
             if verbose:
-                console.print(f"  [dim]完整输出: {json.dumps(data.get('output', []), ensure_ascii=False)[:500]}[/dim]")
+                console.print(f"  [dim]: {json.dumps(data.get('output', []), ensure_ascii=False)[:500]}[/dim]")
 
             results.append({
                 "question": q, "hits": hits, "hit_rate": hit_rate,
                 "success": success, "description": desc,
             })
         except Exception as e:
-            check(f"Expand Q{i}: 发送成功", False, str(e))
+            check(f"Expand Q{i}: ", False, str(e))
             results.append({
                 "question": q, "hits": [], "hit_rate": 0,
                 "success": False, "description": desc,
@@ -702,7 +680,6 @@ def run_phase_expand(
     return results
 
 
-# ── Phase 5: 不需要展开的问题 ───────────────────────────────────────────
 
 
 def run_phase_no_expand(
@@ -710,9 +687,9 @@ def run_phase_no_expand(
 ) -> list:
     console.print()
     console.rule(
-        f"[bold]Phase 5: 不需要展开的问题 ({len(NO_EXPAND_QUESTIONS)} 轮)[/bold]",
+        f"[bold]Phase 5:  ({len(NO_EXPAND_QUESTIONS)} )[/bold]",
     )
-    console.print("[dim]验证: 概要级问题从摘要即可回答，无需展开[/dim]")
+    console.print("[dim]: [/dim]")
     console.print()
 
     results = []
@@ -725,7 +702,7 @@ def run_phase_no_expand(
         console.rule(f"[dim]NoExpand Q{i}/{total}[/dim]", style="dim")
         console.print(
             Panel(
-                f"{q}\n\n[dim]期望关键词: {', '.join(keywords)}[/dim]",
+                f"{q}\n\n[dim]: {', '.join(keywords)}[/dim]",
                 title=f"[bold cyan]NoExpand Q{i}[/bold cyan]",
                 border_style="cyan",
             ),
@@ -741,13 +718,13 @@ def run_phase_no_expand(
             hit_rate = len(hits) / len(keywords) if keywords else 0
 
             check(
-                f"NoExpand Q{i}: 概要回答正确 (命中率 >= 50%)",
+                f"NoExpand Q{i}:  ( >= 50%)",
                 hit_rate >= 0.5,
-                f"命中={hits}, rate={hit_rate:.0%}",
+                f"={hits}, rate={hit_rate:.0%}",
             )
             results.append({"question": q, "hits": hits, "hit_rate": hit_rate, "success": hit_rate >= 0.5})
         except Exception as e:
-            check(f"NoExpand Q{i}: 发送成功", False, str(e))
+            check(f"NoExpand Q{i}: ", False, str(e))
             results.append({"question": q, "hits": [], "hit_rate": 0, "success": False})
 
         if i < total:
@@ -756,7 +733,6 @@ def run_phase_no_expand(
     return results
 
 
-# ── 完整测试 ──────────────────────────────────────────────────────────────
 
 
 def run_full_test(
@@ -766,94 +742,84 @@ def run_full_test(
     console.print()
     console.print(
         Panel.fit(
-            f"[bold]ov_archive_expand 归档展开测试 — {DISPLAY_NAME}[/bold]\n\n"
+            f"[bold]ov_archive_expand   {DISPLAY_NAME}[/bold]\n\n"
             f"Gateway: {gateway_url}\n"
             f"OpenViking: {openviking_url}\n"
             f"User ID: {user_id}\n"
-            f"时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
-            title="测试信息",
+            f": {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            title="",
         ),
     )
 
-    # Phase 1: 第一批对话 — 项目技术细节
     ok1, fail1 = run_phase_chat(
         gateway_url, user_id, CHAT_BATCH_1,
-        "Phase 1: 第一段对话 — 项目技术细节", delay, verbose,
+        "Phase 1:   ", delay, verbose,
     )
-    check(f"Phase 1: {ok1}/{len(CHAT_BATCH_1)} 轮成功", fail1 == 0, f"ok={ok1}, fail={fail1}")
+    check(f"Phase 1: {ok1}/{len(CHAT_BATCH_1)} ", fail1 == 0, f"ok={ok1}, fail={fail1}")
 
-    # Phase 2a: 第二批对话 — 排障过程
     ok2, fail2 = run_phase_chat(
         gateway_url, user_id, CHAT_BATCH_2,
-        "Phase 2a: 第二段对话 — 线上排障过程", delay, verbose,
+        "Phase 2a:   ", delay, verbose,
     )
-    check(f"Phase 2a: {ok2}/{len(CHAT_BATCH_2)} 轮成功", fail2 == 0, f"ok={ok2}, fail={fail2}")
+    check(f"Phase 2a: {ok2}/{len(CHAT_BATCH_2)} ", fail2 == 0, f"ok={ok2}, fail={fail2}")
 
-    # Phase 2b: 第三批对话 — 代码评审讨论
     ok3, fail3 = run_phase_chat(
         gateway_url, user_id, CHAT_BATCH_3,
-        "Phase 2b: 第三段对话 — 代码评审讨论", delay, verbose,
+        "Phase 2b:   ", delay, verbose,
     )
-    check(f"Phase 2b: {ok3}/{len(CHAT_BATCH_3)} 轮成功", fail3 == 0, f"ok={ok3}, fail={fail3}")
+    check(f"Phase 2b: {ok3}/{len(CHAT_BATCH_3)} ", fail3 == 0, f"ok={ok3}, fail={fail3}")
 
-    # Phase 2c: 第四批对话 — 架构设计讨论
     ok4, fail4 = run_phase_chat(
         gateway_url, user_id, CHAT_BATCH_4,
-        "Phase 2c: 第四段对话 — 架构设计讨论", delay, verbose,
+        "Phase 2c:   ", delay, verbose,
     )
-    check(f"Phase 2c: {ok4}/{len(CHAT_BATCH_4)} 轮成功", fail4 == 0, f"ok={ok4}, fail={fail4}")
+    check(f"Phase 2c: {ok4}/{len(CHAT_BATCH_4)} ", fail4 == 0, f"ok={ok4}, fail={fail4}")
 
-    # Phase 3: 验证 Archive Index
     session_id = run_phase_verify_index(openviking_url, verbose)
 
-    # Gateway 重启 — 清除工作记忆，迫使 LLM 从归档获取信息
     if gateway_restart_cmd:
         console.print()
-        console.rule("[bold yellow]重启 Gateway — 清除工作记忆[/bold yellow]")
-        console.print("[yellow]重启前等待 10s 让后台 commit 完成...[/yellow]")
+        console.rule("[bold yellow] Gateway  [/bold yellow]")
+        console.print("[yellow] 10s  commit ...[/yellow]")
         time.sleep(10)
-        console.print(f"[yellow]执行: {gateway_restart_cmd}[/yellow]")
+        console.print(f"[yellow]: {gateway_restart_cmd}[/yellow]")
         import subprocess
         try:
             result = subprocess.run(
                 gateway_restart_cmd, shell=True, capture_output=True, text=True, timeout=60,
             )
-            console.print(f"[yellow]Gateway 重启完成: {result.stdout.strip()}[/yellow]")
+            console.print(f"[yellow]Gateway : {result.stdout.strip()}[/yellow]")
         except subprocess.TimeoutExpired:
-            console.print("[yellow]Gateway 重启命令超时，检查健康状态...[/yellow]")
-        # 等待 Gateway 恢复
+            console.print("[yellow]Gateway ...[/yellow]")
         for attempt in range(15):
             time.sleep(2)
             try:
                 r = requests.get(f"{gateway_url}/health", timeout=3)
                 if r.status_code == 200:
-                    console.print("[green]Gateway 健康检查通过[/green]")
+                    console.print("[green]Gateway [/green]")
                     break
             except Exception:
                 pass
         else:
-            console.print("[red]Gateway 重启后健康检查未通过[/red]")
+            console.print("[red]Gateway [/red]")
 
-    # Phase 4: 追问精确细节 — 触发 expand
     expand_results = run_phase_expand(gateway_url, user_id, delay, verbose)
 
-    # Phase 5: 不需要展开的问题
     no_expand_results = run_phase_no_expand(gateway_url, user_id, delay, verbose)
 
-    # ── 汇总报告 ──────────────────────────────────────────────────────────
 
     console.print()
-    console.rule("[bold]测试报告[/bold]")
+    console.rule("[bold][/bold]")
 
     passed = sum(1 for a in assertions if a["ok"])
     failed = sum(1 for a in assertions if not a["ok"])
     total = len(assertions)
 
-    table = Table(title=f"断言结果: {passed}/{total} 通过")
+    table = Table(title=f": {passed}/{total} ")
     table.add_column("#", style="bold", width=4)
-    table.add_column("状态", width=6)
-    table.add_column("断言", max_width=55)
-    table.add_column("详情", style="dim", max_width=55)
+    table.add_column("", width=6)
+    table.add_column("", max_width=55)
+    table.add_column("", style="dim", max_width=55)
 
     for i, a in enumerate(assertions, 1):
         status = "[green]PASS[/green]" if a["ok"] else "[red]FAIL[/red]"
@@ -861,49 +827,48 @@ def run_full_test(
 
     console.print(table)
 
-    tree = Tree(f"[bold]通过: {passed}/{total}, 失败: {failed}[/bold]")
-    tree.add(f"Phase 1: 项目技术细节 — {ok1}/{len(CHAT_BATCH_1)}")
-    tree.add(f"Phase 2a: 线上排障 — {ok2}/{len(CHAT_BATCH_2)}")
-    tree.add(f"Phase 2b: 代码评审 — {ok3}/{len(CHAT_BATCH_3)}")
-    tree.add(f"Phase 2c: 架构设计 — {ok4}/{len(CHAT_BATCH_4)}")
-    tree.add(f"Phase 3: Archive Index 验证")
+    tree = Tree(f"[bold]: {passed}/{total}, : {failed}[/bold]")
+    tree.add(f"Phase 1:   {ok1}/{len(CHAT_BATCH_1)}")
+    tree.add(f"Phase 2a:   {ok2}/{len(CHAT_BATCH_2)}")
+    tree.add(f"Phase 2b:   {ok3}/{len(CHAT_BATCH_3)}")
+    tree.add(f"Phase 2c:   {ok4}/{len(CHAT_BATCH_4)}")
+    tree.add(f"Phase 3: Archive Index ")
 
     expand_ok = sum(1 for r in expand_results if r["success"])
-    tree.add(f"Phase 4: 归档展开 — {expand_ok}/{len(expand_results)} 问题回答正确")
+    tree.add(f"Phase 4:   {expand_ok}/{len(expand_results)} ")
 
     no_expand_ok = sum(1 for r in no_expand_results if r["success"])
-    tree.add(f"Phase 5: 无需展开 — {no_expand_ok}/{len(no_expand_results)} 问题回答正确")
+    tree.add(f"Phase 5:   {no_expand_ok}/{len(no_expand_results)} ")
 
     fail_list = [a for a in assertions if not a["ok"]]
     if fail_list:
-        fail_branch = tree.add(f"[red]失败断言 ({len(fail_list)})[/red]")
+        fail_branch = tree.add(f"[red] ({len(fail_list)})[/red]")
         for a in fail_list:
             fail_branch.add(f"[red]FAIL[/red] {a['label']}")
 
     console.print(tree)
 
     if failed == 0:
-        console.print("\n[green bold]全部通过! ov_archive_expand 归档展开验证成功。[/green bold]")
+        console.print("\n[green bold]! ov_archive_expand [/green bold]")
     else:
-        console.print(f"\n[red bold]有 {failed} 个断言失败。[/red bold]")
+        console.print(f"\n[red bold] {failed} [/red bold]")
 
 
-# ── 日志扫描: 验证 ov_archive_expand 工具调用 ────────────────────────────
 
 
 def scan_expand_log(log_path: str):
-    """扫描 Gateway 日志，提取 ov_archive_expand 调用记录。"""
+    """ Gateway  ov_archive_expand """
     import pathlib
 
     p = pathlib.Path(log_path)
     if not p.exists():
-        console.print(f"\n[yellow]日志文件不存在: {log_path}[/yellow]")
-        console.print("[dim]跳过工具调用日志验证[/dim]")
+        console.print(f"\n[yellow]: {log_path}[/yellow]")
+        console.print("[dim][/dim]")
         return
 
     console.print()
-    console.rule("[bold]ov_archive_expand 工具调用日志验证[/bold]")
-    console.print(f"[dim]日志文件: {log_path}[/dim]")
+    console.rule("[bold]ov_archive_expand [/bold]")
+    console.print(f"[dim]: {log_path}[/dim]")
     console.print()
 
     invoked_lines = []
@@ -917,22 +882,22 @@ def scan_expand_log(log_path: str):
                 elif "ov_archive_expand expanded" in line:
                     expanded_lines.append(line.strip())
     except Exception as e:
-        console.print(f"[red]读取日志失败: {e}[/red]")
+        console.print(f"[red]: {e}[/red]")
         return
 
     if not invoked_lines and not expanded_lines:
-        console.print("[red]未找到 ov_archive_expand 调用记录！[/red]")
+        console.print("[red] ov_archive_expand [/red]")
         console.print(
-            "[dim]可能原因: LLM 从工作记忆（而非归档展开）获取了信息。"
-            "尝试使用 --gateway-restart-cmd 在 Phase 4 前重启 Gateway。[/dim]",
+            "[dim]: LLM "
+            "
         )
         return
 
-    log_table = Table(title="ov_archive_expand 调用记录", show_lines=True)
+    log_table = Table(title="ov_archive_expand ", show_lines=True)
     log_table.add_column("#", style="bold", width=4)
-    log_table.add_column("操作", width=10)
-    log_table.add_column("归档 ID", style="cyan", width=14)
-    log_table.add_column("详情", style="dim")
+    log_table.add_column("", width=10)
+    log_table.add_column(" ID", style="cyan", width=14)
+    log_table.add_column("", style="dim")
 
     import re
     row_idx = 0
@@ -940,7 +905,7 @@ def scan_expand_log(log_path: str):
         row_idx += 1
         m = re.search(r"archiveId=(\w+)", line)
         archive_id = m.group(1) if m else "?"
-        log_table.add_row(str(row_idx), "invoked", archive_id, "调用展开")
+        log_table.add_row(str(row_idx), "invoked", archive_id, "")
 
     for line in expanded_lines:
         row_idx += 1
@@ -952,7 +917,7 @@ def scan_expand_log(log_path: str):
         chars = m_chars.group(1) if m_chars else "?"
         log_table.add_row(
             str(row_idx), "expanded", archive_id,
-            f"恢复 {msgs} 条消息, {chars} 字符",
+            f" {msgs} , {chars} ",
         )
 
     console.print(log_table)
@@ -965,46 +930,45 @@ def scan_expand_log(log_path: str):
             archive_counts[aid] = archive_counts.get(aid, 0) + 1
 
     console.print()
-    console.print(f"[green]共 {len(invoked_lines)} 次 invoked, "
-                  f"{len(expanded_lines)} 次 expanded[/green]")
+    console.print(f"[green] {len(invoked_lines)}  invoked, "
+                  f"{len(expanded_lines)}  expanded[/green]")
     for aid, cnt in sorted(archive_counts.items()):
-        console.print(f"  {aid}: {cnt} 次调用")
+        console.print(f"  {aid}: {cnt} ")
 
     check(
-        "日志中存在 ov_archive_expand 调用记录",
+        " ov_archive_expand ",
         len(invoked_lines) > 0,
         f"invoked={len(invoked_lines)}, expanded={len(expanded_lines)}",
     )
 
 
-# ── 入口 ──────────────────────────────────────────────────────────────────
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description=f"ov_archive_expand 归档展开测试 — {DISPLAY_NAME}",
+        description=f"ov_archive_expand   {DISPLAY_NAME}",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--gateway", default=DEFAULT_GATEWAY, help=f"Gateway 地址 (默认: {DEFAULT_GATEWAY})")
-    parser.add_argument("--openviking", default=DEFAULT_OPENVIKING, help=f"OpenViking 地址 (默认: {DEFAULT_OPENVIKING})")
-    parser.add_argument("--user-id", default=USER_ID, help="测试用户 ID (默认: 随机)")
+    parser.add_argument("--gateway", default=DEFAULT_GATEWAY, help=f"Gateway  (: {DEFAULT_GATEWAY})")
+    parser.add_argument("--openviking", default=DEFAULT_OPENVIKING, help=f"OpenViking  (: {DEFAULT_OPENVIKING})")
+    parser.add_argument("--user-id", default=USER_ID, help=" ID (: )")
     parser.add_argument(
         "--phase",
         choices=["all", "chat1", "chat2", "verify-index", "expand", "no-expand"],
         default="all",
-        help="运行阶段 (默认: all)",
+        help=" (: all)",
     )
-    parser.add_argument("--delay", type=float, default=3.0, help="轮次间等待秒数 (默认: 3)")
-    parser.add_argument("--token", default="", help="Gateway auth token (默认: 自动发现)")
-    parser.add_argument("--agent-id", default=AGENT_ID, help=f"Agent ID (默认: {AGENT_ID})")
+    parser.add_argument("--delay", type=float, default=3.0, help=" (: 3)")
+    parser.add_argument("--token", default="", help="Gateway auth token (: )")
+    parser.add_argument("--agent-id", default=AGENT_ID, help=f"Agent ID (: {AGENT_ID})")
     parser.add_argument(
         "--gateway-restart-cmd", default="",
-        help="Gateway 重启命令 (在 Phase 4 前执行，清除工作记忆以迫使 archive expand)",
+        help="Gateway  ( Phase 4  archive expand)",
     )
-    parser.add_argument("--verbose", "-v", action="store_true", help="详细输出")
+    parser.add_argument("--verbose", "-v", action="store_true", help="")
     parser.add_argument(
         "--log-path", default="",
-        help="Gateway 日志路径 (如 config/.openclaw/logs/openclaw.log)，测试后自动扫描 ov_archive_expand 调用",
+        help="Gateway  ( config/.openclaw/logs/openclaw.log) ov_archive_expand ",
     )
     args = parser.parse_args()
 
@@ -1015,7 +979,7 @@ def main():
     token = args.token or discover_gateway_token()
     set_gateway_token(token)
 
-    console.print(f"[bold]ov_archive_expand 归档展开测试 — {DISPLAY_NAME}[/bold]")
+    console.print(f"[bold]ov_archive_expand   {DISPLAY_NAME}[/bold]")
     console.print(f"[yellow]Gateway:[/yellow] {gateway_url}")
     console.print(f"[yellow]OpenViking:[/yellow] {openviking_url}")
     console.print(f"[yellow]User ID:[/yellow] {user_id}")
@@ -1042,9 +1006,9 @@ def main():
     if assertions:
         passed = sum(1 for a in assertions if a["ok"])
         total_a = len(assertions)
-        console.print(f"\n[yellow]断言统计: {passed}/{total_a} 通过[/yellow]")
+        console.print(f"\n[yellow]: {passed}/{total_a} [/yellow]")
 
-    console.print("\n[yellow]测试结束。[/yellow]")
+    console.print("\n[yellow][/yellow]")
 
 
 if __name__ == "__main__":

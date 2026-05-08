@@ -145,9 +145,9 @@ function isLeafLikeMemory(item: FindResultItem): boolean {
   return item.level === 2;
 }
 
-const PREFERENCE_QUERY_RE = /prefer|preference|favorite|favourite|like|偏好|喜欢|爱好|更倾向/i;
+const PREFERENCE_QUERY_RE = /prefer|preference|favorite|favourite|like||||/i;
 const TEMPORAL_QUERY_RE =
-  /when|what time|date|day|month|year|yesterday|today|tomorrow|last|next|什么时候|何时|哪天|几月|几年|昨天|今天|明天|上周|下周|上个月|下个月|去年|明年/i;
+  /when|what time|date|day|month|year|yesterday|today|tomorrow|last|next||||||||||||||/i;
 const QUERY_TOKEN_RE = /[a-z0-9]{2,}/gi;
 const QUERY_TOKEN_STOPWORDS = new Set([
   "what",

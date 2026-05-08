@@ -8,7 +8,7 @@
 python examples/openclaw-plugin/ov-healthcheck.py
 ```
 
-No extra dependencies — standard library only. Addresses and tokens are auto-discovered from `openclaw.json`.
+No extra dependencies  standard library only. Addresses and tokens are auto-discovered from `openclaw.json`.
 
 ## Prerequisites
 
@@ -92,7 +92,7 @@ PASS=20 WARN=0 FAIL=0 SKIP=0
 Healthcheck passed.
 ```
 
-Phase 3 waits for the async commit to finish (up to 300s by default). This is normal — commit involves LLM calls for archiving and memory extraction.
+Phase 3 waits for the async commit to finish (up to 300s by default). This is normal  commit involves LLM calls for archiving and memory extraction.
 
 All test messages are prefixed with `[OPENVIKING-HEALTHCHECK]` and carry a unique probe marker, but the body of the conversation is written like normal memory-bearing user dialogue. The seeded Kafka topic, callback host, and debug tag are also derived from that probe so the run creates uniquely identifiable artifacts. By default the script deletes the synthetic sessions and only the probe-scoped leaf memories from the current run. Shared summary files such as `profile.md`, preferences, or abstract files are intentionally left alone even if they contain synthetic facts, to avoid deleting mixed real user memory. Use `--keep-artifacts` only when you explicitly want to inspect the leftovers for debugging.
 
@@ -100,33 +100,33 @@ All test messages are prefixed with `[OPENVIKING-HEALTHCHECK]` and carry a uniqu
 
 The script validates the plugin by injecting a controlled conversation and tracing its effects through the system.
 
-**Probe marker** — Each run generates a unique random marker (e.g. `probe-a1b2c3d4`). This marker is embedded in the first message and later used to locate the exact session in OpenViking, ensuring the script never confuses its own test session with real user data.
+**Probe marker**  Each run generates a unique random marker (e.g. `probe-a1b2c3d4`). This marker is embedded in the first message and later used to locate the exact session in OpenViking, ensuring the script never confuses its own test session with real user data.
 
-**Phase 1: Conversation injection** — The script sends 4 probe-tagged messages through the Gateway `/v1/responses` endpoint, simulating a real user conversation. The messages contain known facts (tech stack, Kafka topic, service address, etc.) that serve as verification anchors later. The `[OPENVIKING-HEALTHCHECK]` prefix and the probe marker identify the run, while the body remains normal conversation content so memory extraction is exercised realistically.
+**Phase 1: Conversation injection**  The script sends 4 probe-tagged messages through the Gateway `/v1/responses` endpoint, simulating a real user conversation. The messages contain known facts (tech stack, Kafka topic, service address, etc.) that serve as verification anchors later. The `[OPENVIKING-HEALTHCHECK]` prefix and the probe marker identify the run, while the body remains normal conversation content so memory extraction is exercised realistically.
 
-**Phase 2: Capture verification** — After a short wait (`--capture-wait`), the script queries the OpenViking sessions API and scans each session's context for the probe marker. Finding the marker proves that the plugin's `afterTurn` hook successfully captured the conversation from Gateway into OpenViking.
+**Phase 2: Capture verification**  After a short wait (`--capture-wait`), the script queries the OpenViking sessions API and scans each session's context for the probe marker. Finding the marker proves that the plugin's `afterTurn` hook successfully captured the conversation from Gateway into OpenViking.
 
-**Phase 3: Commit and memory verification** — The script triggers a commit via the OpenViking API, then polls (up to `--commit-wait` seconds) until three conditions are all met:
-- `commit_count > 0` — the commit completed
-- `latest_archive_overview` exists — the conversation was archived
-- `memories_extracted > 0` — memory extraction produced results
+**Phase 3: Commit and memory verification**  The script triggers a commit via the OpenViking API, then polls (up to `--commit-wait` seconds) until three conditions are all met:
+- `commit_count > 0`  the commit completed
+- `latest_archive_overview` exists  the conversation was archived
+- `memories_extracted > 0`  memory extraction produced results
 
 This confirms the full async pipeline: conversation archiving, overview generation, and memory extraction.
 
-**Phase 4: Recall verification** — Two final questions are sent through Gateway:
+**Phase 4: Recall verification**  Two final questions are sent through Gateway:
 1. A same-session follow-up asking about facts from the earlier turns. The reply is checked for keywords (`go`, `postgresql`, `redis`, `70`). This verifies context continuity within a session.
 2. A fresh-session question (new user ID) asking about facts that should only be available through memory recall. The reply is checked for the run-specific Kafka topic and callback host derived from the probe. This verifies that `autoRecall` is injecting stored memories into new sessions.
 
-**Phase 5: Cleanup** — Unless `--keep-artifacts` is set, the script deletes the synthetic OpenViking sessions it created and removes synthetic memories only when they match the current run's probe-derived facts under the same user space. The memory root is resolved from the current runtime user space. This keeps repeated healthcheck runs from polluting the shared memory space without risking unrelated memories.
+**Phase 5: Cleanup**  Unless `--keep-artifacts` is set, the script deletes the synthetic OpenViking sessions it created and removes synthetic memories only when they match the current run's probe-derived facts under the same user space. The memory root is resolved from the current runtime user space. This keeps repeated healthcheck runs from polluting the shared memory space without risking unrelated memories.
 
-**Keyword matching** — The script does not require exact reproduction. It lowercases the model's reply and checks whether at least 2 out of 4 (or 2 out of 2) target keywords appear. This tolerates paraphrasing while still catching complete recall failures.
+**Keyword matching**  The script does not require exact reproduction. It lowercases the model's reply and checks whether at least 2 out of 4 (or 2 out of 2) target keywords appear. This tolerates paraphrasing while still catching complete recall failures.
 
 ## Output Meaning
 
-- `PASS` — verified working
-- `INFO` — extra context, not a failure
-- `WARN` — core path up, but this check was inconclusive
-- `FAIL` — clear issue, script exits non-zero
+- `PASS`  verified working
+- `INFO`  extra context, not a failure
+- `WARN`  core path up, but this check was inconclusive
+- `FAIL`  clear issue, script exits non-zero
 
 ## Flags
 
@@ -147,7 +147,7 @@ This confirms the full async pipeline: conversation archiving, overview generati
 | `--insecure` | off | Skip SSL certificate verification (self-signed certs) |
 | `--keep-artifacts` | off | Preserve the synthetic sessions and memories created by this run |
 | `--strict-warnings` | off | Exit non-zero on warnings |
-| `--json-out <path>` | — | Write JSON report to file |
+| `--json-out <path>` |  | Write JSON report to file |
 | `--verbose` / `-v` | off | Print extra debug output |
 
 ## Troubleshooting

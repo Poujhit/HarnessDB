@@ -39,11 +39,11 @@ echo ""
 # Show summary
 if [ $TEST_EXIT_CODE -eq 0 ]; then
     echo "=========================================="
-    echo "✅ All tests passed!"
+    echo " All tests passed!"
     echo "=========================================="
 else
     echo "=========================================="
-    echo "❌ Some tests failed (exit code: $TEST_EXIT_CODE)"
+    echo " Some tests failed (exit code: $TEST_EXIT_CODE)"
     echo "=========================================="
 fi
 

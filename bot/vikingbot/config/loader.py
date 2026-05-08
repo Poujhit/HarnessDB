@@ -55,7 +55,7 @@ def ensure_config(config_path: Path | None = None) -> Config:
         # Create default config with empty bot section
         default_config = Config()
         save_config(default_config, config_path, include_defaults=True)
-        logger.info(f"[green]✓[/green] Created default config at {config_path}")
+        logger.info(f"[green][/green] Created default config at {config_path}")
 
     config = load_config()
     return config

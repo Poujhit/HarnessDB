@@ -66,7 +66,7 @@ class TestToolSkillCalibration:
     def test_suffix_like_weather_usage_does_not_match_weather(self):
         compressor = SessionCompressor.__new__(SessionCompressor)
         tool_parts = [ToolPart(skill_uri="viking://agent/skills/weather", tool_status="completed")]
-        candidate = _candidate(MemoryCategory.SKILLS, skill_name="weather使用")
+        candidate = _candidate(MemoryCategory.SKILLS, skill_name="weather")
         tool_name, skill_name, status = compressor._get_tool_skill_info(candidate, tool_parts)
         assert (tool_name, skill_name, status) == ("", "weather", "completed")
 

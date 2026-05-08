@@ -90,8 +90,8 @@ def _resolve_ov_conf_path() -> Path:
     default_path = str(resolved) if resolved is not None else str(Path.home() / ".openviking" / "ov.conf")
 
     if _is_interactive():
-        _log_info(f"OpenViking 配置默认路径: {default_path}")
-        chosen = _prompt_text("直接回车使用默认，或输入新路径", default=default_path)
+        _log_info(f"OpenViking : {default_path}")
+        chosen = _prompt_text("", default=default_path)
     else:
         chosen = default_path
     return Path(chosen).expanduser()
@@ -103,17 +103,17 @@ def _ensure_server_root_api_key(ov_data: dict) -> tuple[bool, bool]:
     if root_key:
         return True, False
 
-    _log_warn("server.root_api_key 未配置。")
+    _log_warn("server.root_api_key ")
     if not _is_interactive():
-        _log_error("非交互模式下无法录入 root_api_key，请先配置后重试。")
+        _log_error(" root_api_key")
         return False, False
 
     while True:
-        key = _prompt_text("请输入 OpenViking root_api_key")
+        key = _prompt_text(" OpenViking root_api_key")
         if key:
             server["root_api_key"] = key
             return True, True
-        _log_warn("root_api_key 不能为空，请重新输入。")
+        _log_warn("root_api_key ")
 
 
 def _check_bot_root_key(ov_data: dict) -> tuple[bool, bool]:
@@ -125,18 +125,18 @@ def _check_bot_root_key(ov_data: dict) -> tuple[bool, bool]:
     if not bot_root_key or bot_root_key == server_root_key:
         return True, False
 
-    _log_warn("bot.ov_server.root_api_key 与 server.root_api_key 不一致。")
-    _log_warn("vikingbot 必须使用 OpenViking 的 root 级 API key。")
+    _log_warn("bot.ov_server.root_api_key  server.root_api_key ")
+    _log_warn("vikingbot  OpenViking  root  API key")
 
     if not _is_interactive():
-        _log_error("非交互模式下不会自动修改，请先修复配置后重试。")
+        _log_error("")
         return False, False
 
-    if _prompt_confirm("是否自动调整为 server.root_api_key", default=True):
+    if _prompt_confirm(" server.root_api_key", default=True):
         ov_server["root_api_key"] = server_root_key
         return True, True
 
-    _log_error("已取消自动调整。")
+    _log_error("")
     return False, False
 
 
@@ -164,12 +164,12 @@ def _check_ovcli_keys_and_account(server_root_key: str, ov_data: dict) -> tuple[
     changed_ov = False
 
     if not ovcli_path.exists():
-        _log_warn(f"未找到 ovcli.conf: {ovcli_path}")
+        _log_warn(f" ovcli.conf: {ovcli_path}")
         if not _is_interactive():
-            _log_error("非交互模式下不会创建 ovcli.conf。")
+            _log_error(" ovcli.conf")
             return False, False, "default"
-        if not _prompt_confirm("是否创建并写入 root key", default=True):
-            _log_error("已取消创建 ovcli.conf。")
+        if not _prompt_confirm(" root key", default=True):
+            _log_error(" ovcli.conf")
             return False, False, "default"
         ovcli_data = {
             "url": "http://localhost:1933",
@@ -183,7 +183,7 @@ def _check_ovcli_keys_and_account(server_root_key: str, ov_data: dict) -> tuple[
         try:
             ovcli_data = _load_json(ovcli_path)
         except Exception as exc:
-            _log_error(f"读取 ovcli.conf 失败: {exc}")
+            _log_error(f" ovcli.conf : {exc}")
             return False, False, "default"
 
     needs_key_update = False
@@ -197,59 +197,59 @@ def _check_ovcli_keys_and_account(server_root_key: str, ov_data: dict) -> tuple[
         needs_key_update = True
 
     if needs_key_update:
-        _log_warn("ovcli.conf 的 key 与 server.root_api_key 不一致。")
+        _log_warn("ovcli.conf  key  server.root_api_key ")
         if not _is_interactive():
-            _log_error("非交互模式下不会自动修改 ovcli.conf。")
+            _log_error(" ovcli.conf")
             return False, False, "default"
-        if not _prompt_confirm("是否自动更改为 server.root_api_key", default=True):
-            _log_error("已取消自动更改 ovcli.conf。")
+        if not _prompt_confirm(" server.root_api_key", default=True):
+            _log_error(" ovcli.conf")
             return False, False, "default"
         ovcli_data["api_key"] = server_root_key
         if has_root_key_field:
             ovcli_data["root_api_key"] = server_root_key
         changed_ovcli = True
-        _log_ok("ovcli.conf key 已同步为 server.root_api_key")
+        _log_ok("ovcli.conf key  server.root_api_key")
 
     selected_account = str(ovcli_data.get("account") or "").strip()
     if selected_account:
         if _is_interactive():
             use_current = _prompt_confirm(
-                f"检测到 ovcli.conf.account={selected_account}，是否使用该 account",
+                f" ovcli.conf.account={selected_account} account",
                 default=True,
             )
             if not use_current:
-                candidate = _prompt_text("请输入新的 account", default=selected_account).strip()
+                candidate = _prompt_text(" account", default=selected_account).strip()
                 if candidate:
                     selected_account = candidate
                 ovcli_data["account"] = selected_account
                 changed_ovcli = True
-                _log_ok(f"ovcli.conf account 已更新为: {selected_account}")
-        _log_info(f"导入与评测将使用 account: {selected_account}")
+                _log_ok(f"ovcli.conf account : {selected_account}")
+        _log_info(f" account: {selected_account}")
     else:
-        _log_warn("ovcli.conf 的 account 为空。")
+        _log_warn("ovcli.conf  account ")
         if _is_interactive():
             selected_account = _prompt_text(
-                "将使用默认 Account=default；回车确认，或输入新 account",
+                " Account=default account",
                 default="default",
             ).strip()
             if not selected_account:
                 selected_account = "default"
         else:
             selected_account = "default"
-            _log_info("将使用默认 Account=default 导入 OpenViking 数据和 Vikingbot 评测。")
+            _log_info(" Account=default  OpenViking  Vikingbot ")
 
         if selected_account != "default":
             ovcli_data["account"] = selected_account
             changed_ovcli = True
-            _log_ok(f"ovcli.conf account 已更新为: {selected_account}")
+            _log_ok(f"ovcli.conf account : {selected_account}")
 
     if _set_bot_account_id(ov_data, selected_account):
         changed_ov = True
-        _log_ok(f"bot.ov_server.account_id 已同步为: {selected_account}")
+        _log_ok(f"bot.ov_server.account_id : {selected_account}")
 
     if changed_ovcli:
         _backup_and_write_json(ovcli_path, ovcli_data)
-        _log_ok(f"已更新 {ovcli_path}")
+        _log_ok(f" {ovcli_path}")
 
     return True, changed_ov, selected_account
 
@@ -258,13 +258,13 @@ def main() -> int:
     try:
         ov_conf_path = _resolve_ov_conf_path()
         if not ov_conf_path.exists():
-            _log_error(f"ov.conf 不存在: {ov_conf_path}")
+            _log_error(f"ov.conf : {ov_conf_path}")
             return 1
 
         try:
             ov_data = _load_json(ov_conf_path)
         except Exception as exc:
-            _log_error(f"读取 ov.conf 失败: {exc}")
+            _log_error(f" ov.conf : {exc}")
             return 1
 
         ok, changed_server = _ensure_server_root_api_key(ov_data)
@@ -277,11 +277,11 @@ def main() -> int:
 
         if changed_server or changed_bot:
             _backup_and_write_json(ov_conf_path, ov_data)
-            _log_ok(f"已更新 {ov_conf_path}")
+            _log_ok(f" {ov_conf_path}")
 
         if changed_server:
-            _log_warn("检测到 server.root_api_key 刚完成配置，请先重启 openviking-server。")
-            _log_info("重启完成后请重新执行一键评测脚本。")
+            _log_warn(" server.root_api_key  openviking-server")
+            _log_info("")
             return 2
 
         server_root_key = str(ov_data.get("server", {}).get("root_api_key") or "").strip()
@@ -291,12 +291,12 @@ def main() -> int:
 
         if changed_ov_account:
             _backup_and_write_json(ov_conf_path, ov_data)
-            _log_ok(f"已更新 {ov_conf_path}")
+            _log_ok(f" {ov_conf_path}")
 
-        _log_ok("配置检查通过。")
+        _log_ok("")
         return 0
     except KeyboardInterrupt:
-        _log_error("用户取消。")
+        _log_error("")
         return 1
 
 

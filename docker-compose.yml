@@ -4,7 +4,7 @@ version: "3.8"
 # when you need public HTTPS (OAuth, MCP clients on the internet).
 #
 #   .env example for local-only (leave unset or empty):
-#     # no .env needed — just `docker compose up -d`
+#     # no .env needed  just `docker compose up -d`
 #
 #   .env example for public HTTPS:
 #     OPENVIKING_PUBLIC_BASE_URL=https://ov.your-domain.com
@@ -16,7 +16,7 @@ services:
   openviking:
     image: ghcr.io/volcengine/openviking:latest
     container_name: openviking
-    # Direct access to individual services (optional — caddy:1934 is the
+    # Direct access to individual services (optional  caddy:1934 is the
     # recommended single entry point). Comment these out once Caddy is your
     # only ingress.
     ports:
@@ -34,7 +34,7 @@ services:
       start_period: 30s
     restart: unless-stopped
 
-  # Aggregated reverse proxy — merges API (1933) + Console (8020) on port
+  # Aggregated reverse proxy  merges API (1933) + Console (8020) on port
   # 1934 under one origin. Always enabled, plain HTTP by default.
   #
   # For public HTTPS: edit the Caddyfile to add a domain block, set

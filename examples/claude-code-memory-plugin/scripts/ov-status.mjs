@@ -1,15 +1,15 @@
 #!/usr/bin/env node
 
 /**
- * Status report for the OpenViking memory plugin — invoked by the `/ov`
+ * Status report for the OpenViking memory plugin  invoked by the `/ov`
  * slash command. Prints a tight human-readable summary covering:
  *   - Server URL + /health probe
  *   - Resolved identity (account/user/agent)
  *   - Last session-start injection (size, age, audit path)
  *   - Last auto-recall (item count, top score, token budget use)
  *   - Toggle state for the three injection paths
- *   - Auth source — which file/env actually drove url + api_key, mirroring
- *     config.mjs's priority chain (env → ovcli.conf → ov.conf → default)
+ *   - Auth source  which file/env actually drove url + api_key, mirroring
+ *     config.mjs's priority chain (env  ovcli.conf  ov.conf  default)
  *
  * Reads the same state files the statusline uses (~/.openviking/state/)
  * plus the audit file written by session-start.mjs.
@@ -70,7 +70,7 @@ async function main() {
   const t0 = Date.now();
   const health = await fetchJSON("/health");
   const latency = Date.now() - t0;
-  console.log(`OpenViking — ${cfg.baseUrl}  (${health.ok ? "✓" : "✗"} /health ${latency}ms)`);
+  console.log(`OpenViking  ${cfg.baseUrl}  (${health.ok ? "" : ""} /health ${latency}ms)`);
   console.log(
     `Identity: account=${cfg.accountId || "(unset)"}  ` +
     `user=${cfg.userId || "(server-resolved)"}  agent=${cfg.agentId}`,
@@ -98,7 +98,7 @@ async function main() {
     const used = recall.tokens_used ?? 0;
     const budget = recall.tokens_budget ?? 0;
     console.log(
-      `Last auto-recall: ${fmtAge(recall.ts)} — ${recall.count ?? 0} items, ` +
+      `Last auto-recall: ${fmtAge(recall.ts)}  ${recall.count ?? 0} items, ` +
       `top ${top}, ${used}/${budget} tokens (${recall.reason || "ok"})`,
     );
   } else {
@@ -111,14 +111,14 @@ async function main() {
   console.log(`  auto-inject:  ${cfg.noAutoInject ? "OFF" : "on"}  (profile budget=${cfg.profileTokenBudget})`);
   console.log(`  auto-recall:  ${cfg.autoRecall ? "on" : "OFF"}  (recall budget=${cfg.recallTokenBudget})`);
   console.log(`  auto-capture: ${cfg.autoCapture ? "on" : "OFF"}`);
-  if (cfg.bypassSession) console.log(`  ⚠ session bypass: GLOBAL ON`);
+  if (cfg.bypassSession) console.log(`   session bypass: GLOBAL ON`);
   if (cfg.bypassSessionPatterns?.length) {
     console.log(`  bypass patterns: ${cfg.bypassSessionPatterns.join(", ")}`);
   }
   console.log("");
 
-  // 5. Auth source — which file/env actually drove each value, mirroring
-  // config.mjs's priority chain (env → ovcli.conf → ov.conf → default).
+  // 5. Auth source  which file/env actually drove each value, mirroring
+  // config.mjs's priority chain (env  ovcli.conf  ov.conf  default).
   // Computed rather than file-listed so we never advertise a source that
   // isn't actually in play.
   const cliConfPath = expandHome(process.env.OPENVIKING_CLI_CONFIG_FILE

@@ -583,18 +583,18 @@ impl ChatCommand {
         if let Some(paren_idx) = content.find('(') {
             let tool_name = &content[..paren_idx];
             let args = &content[paren_idx..];
-            print!("  \x1b[2m├─ Calling: \x1b[0m");
+            print!("  \x1b[2m Calling: \x1b[0m");
             print!("\x1b[1m{}\x1b[0m", tool_name);
             println!("\x1b[2m{}\x1b[0m", args);
         } else {
             // Fallback if format doesn't match
-            println!("  \x1b[2m├─ Calling: {}\x1b[0m", content);
+            println!("  \x1b[2m Calling: {}\x1b[0m", content);
         }
     }
 
     /// Print a tool_result with formatted styling
     fn print_tool_result(content: &str) {
-        println!("  \x1b[2m└─ Result: {}\x1b[0m", content);
+        println!("  \x1b[2m Result: {}\x1b[0m", content);
     }
 
     /// Print thinking/events (for non-streaming mode)

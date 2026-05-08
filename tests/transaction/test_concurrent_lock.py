@@ -11,7 +11,7 @@ from openviking.storage.transaction.path_lock import PathLock
 
 class TestConcurrentLock:
     async def test_point_mutual_exclusion_same_path(self, agfs_client, test_dir):
-        """两个任务竞争同一路径的 POINT 锁，均最终成功（串行执行）。"""
+        """ POINT """
         lock = PathLock(agfs_client)
 
         results = {}
@@ -34,7 +34,7 @@ class TestConcurrentLock:
         assert results["tx-conc-2"] is True
 
     async def test_subtree_blocks_concurrent_point_child(self, agfs_client, test_dir):
-        """SUBTREE on parent 持锁期间，子目录的 POINT 被阻塞，释放后成功。"""
+        """SUBTREE on parent  POINT """
         child = f"{test_dir}/child-{uuid.uuid4().hex}"
         agfs_client.mkdir(child)
 
@@ -69,7 +69,7 @@ class TestConcurrentLock:
         assert child_result["after_release"] is True
 
     async def test_point_child_blocks_concurrent_subtree_parent(self, agfs_client, test_dir):
-        """POINT on child 持锁期间，父目录的 SUBTREE 被阻塞，释放后成功。"""
+        """POINT on child  SUBTREE """
         child = f"{test_dir}/child-{uuid.uuid4().hex}"
         agfs_client.mkdir(child)
 

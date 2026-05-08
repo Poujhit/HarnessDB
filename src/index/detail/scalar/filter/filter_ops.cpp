@@ -541,7 +541,6 @@ int RangeOp::load_json_doc(const JsonValue& json_doc) {
     if (center_val.IsArray()) {
       center_.resize(center_val.Size());
       if (center_.size() <= 0UL) {
-        // 要求至少有一个
         // not valid");
         return -3;
       }
@@ -852,7 +851,6 @@ BitmapPtr MustNotOp::calc_bitmap(FieldBitmapGroupSetPtr field_group_set_ptr,
     } else if (on_res_op == "or") {
       BitmapPtr temp = calc_self_bitmap(field_group_set_ptr);
       if (temp) {
-        // or 计算一个空条件，返回原结果
         pres->Union(temp.get());
       }
     } else {

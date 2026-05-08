@@ -1,8 +1,8 @@
 """
-OpenViking FUSE 文件系统
+OpenViking FUSE 
 
-实现真正的 FUSE 文件系统挂载，允许使用标准文件系统 API（os、pathlib 等）
-直接操作 OpenViking 数据。
+ FUSE  APIospathlib 
+ OpenViking 
 """
 
 from __future__ import annotations
@@ -11,27 +11,23 @@ import sys
 from pathlib import Path
 from typing import Any, Dict
 
-# 添加OpenViking项目到路径
 sys.path.insert(0, str(Path(__file__).parent.parent.parent.parent))
 
 from loguru import logger
 
 from .mount import MountConfig, OpenVikingMount
 
-# 尝试导入fusepy
 try:
     from fuse import FUSE, FuseOSError, Operations
 
     FUSE_AVAILABLE = True
 except (ImportError, OSError):
     FUSE_AVAILABLE = False
-    # 创建占位符
     Operations = object
     FUSE = None
     FuseOSError = Exception
 
 
-# 只有当 FUSE 可用时才定义完整的实现
 if FUSE_AVAILABLE:
     import errno
     import os
@@ -40,18 +36,18 @@ if FUSE_AVAILABLE:
 
     class OpenVikingFUSE(Operations):
         """
-        OpenViking FUSE 操作类
+        OpenViking FUSE 
 
-        实现 FUSE 文件系统操作，将 OpenViking 的虚拟文件系统
-        暴露为标准的 POSIX 文件系统。
+         FUSE  OpenViking 
+         POSIX 
         """
 
         def __init__(self, mount: OpenVikingMount):
             """
-            初始化 FUSE 操作
+             FUSE 
 
             Args:
-                mount: OpenVikingMount 实例
+                mount: OpenVikingMount 
             """
             self.mount = mount
             self._fd = 0
@@ -63,10 +59,10 @@ if FUSE_AVAILABLE:
 
         def _path_to_uri(self, path: str) -> str:
             """
-            将 FUSE 路径转换为 OpenViking URI
+             FUSE  OpenViking URI
 
             Args:
-                path: FUSE 路径 (如 /resources/foo)
+                path: FUSE  ( /resources/foo)
 
             Returns:
                 OpenViking URI
@@ -83,14 +79,14 @@ if FUSE_AVAILABLE:
 
         def getattr(self, path: str, fh: int = None) -> Dict[str, Any]:
             """
-            获取文件/目录属性
+            /
 
             Args:
-                path: 文件路径
-                fh: 文件描述符
+                path: 
+                fh: 
 
             Returns:
-                属性字典
+                
             """
             logger.debug(f"getattr: {path}")
 
@@ -153,14 +149,14 @@ if FUSE_AVAILABLE:
 
         def readdir(self, path: str, fh: int) -> list:
             """
-            读取目录内容
+            
 
             Args:
-                path: 目录路径
-                fh: 文件描述符
+                path: 
+                fh: 
 
             Returns:
-                目录项列表
+                
             """
             logger.debug(f"readdir: {path}")
 
@@ -187,14 +183,14 @@ if FUSE_AVAILABLE:
 
         def open(self, path: str, flags: int) -> int:
             """
-            打开文件
+            
 
             Args:
-                path: 文件路径
-                flags: 打开标志
+                path: 
+                flags: 
 
             Returns:
-                文件描述符
+                
             """
             logger.debug(f"open: {path} (flags={flags})")
 
@@ -219,16 +215,16 @@ if FUSE_AVAILABLE:
 
         def read(self, path: str, size: int, offset: int, fh: int) -> bytes:
             """
-            读取文件内容
+            
 
             Args:
-                path: 文件路径
-                size: 读取大小
-                offset: 偏移量
-                fh: 文件描述符
+                path: 
+                size: 
+                offset: 
+                fh: 
 
             Returns:
-                读取的字节
+                
             """
             logger.debug(f"read: {path} (size={size}, offset={offset})")
 
@@ -252,16 +248,16 @@ if FUSE_AVAILABLE:
 
         def write(self, path: str, data: bytes, offset: int, fh: int) -> int:
             """
-            写入文件内容
+            
 
             Args:
-                path: 文件路径
-                data: 要写入的数据
-                offset: 偏移量
-                fh: 文件描述符
+                path: 
+                data: 
+                offset: 
+                fh: 
 
             Returns:
-                写入的字节数
+                
             """
             logger.debug(f"write: {path} (size={len(data)}, offset={offset})")
 
@@ -285,11 +281,11 @@ if FUSE_AVAILABLE:
 
         def release(self, path: str, fh: int) -> None:
             """
-            关闭文件
+            
 
             Args:
-                path: 文件路径
-                fh: 文件描述符
+                path: 
+                fh: 
             """
             logger.debug(f"release: {path}")
 
@@ -300,11 +296,11 @@ if FUSE_AVAILABLE:
 
         def mkdir(self, path: str, mode: int) -> None:
             """
-            创建目录
+            
 
             Args:
-                path: 目录路径
-                mode: 权限模式
+                path: 
+                mode: 
             """
             logger.debug(f"mkdir: {path}")
 
@@ -319,10 +315,10 @@ if FUSE_AVAILABLE:
 
         def rmdir(self, path: str) -> None:
             """
-            删除目录
+            
 
             Args:
-                path: 目录路径
+                path: 
             """
             logger.debug(f"rmdir: {path}")
 
@@ -337,10 +333,10 @@ if FUSE_AVAILABLE:
 
         def unlink(self, path: str) -> None:
             """
-            删除文件
+            
 
             Args:
-                path: 文件路径
+                path: 
             """
             logger.debug(f"unlink: {path}")
 
@@ -355,12 +351,12 @@ if FUSE_AVAILABLE:
 
         def truncate(self, path: str, length: int, fh: int = None) -> None:
             """
-            截断文件
+            
 
             Args:
-                path: 文件路径
-                length: 截断长度
-                fh: 文件描述符
+                path: 
+                length: 
+                fh: 
             """
             logger.debug(f"truncate: {path} (length={length})")
 
@@ -376,11 +372,11 @@ if FUSE_AVAILABLE:
 
         def utimens(self, path: str, times: tuple = None) -> None:
             """
-            更新文件时间戳
+            
 
             Args:
-                path: 文件路径
-                times: (atime, mtime) 元组
+                path: 
+                times: (atime, mtime) 
             """
             logger.debug(f"utimens: {path}")
 
@@ -388,12 +384,12 @@ if FUSE_AVAILABLE:
         config: MountConfig, foreground: bool = False, allow_other: bool = False
     ) -> None:
         """
-        挂载 OpenViking FUSE 文件系统
+         OpenViking FUSE 
 
         Args:
-            config: 挂载配置
-            foreground: 是否在前台运行
-            allow_other: 是否允许其他用户访问
+            config: 
+            foreground: 
+            allow_other: 
         """
         mount = OpenVikingMount(config)
         operations = OpenVikingFUSE(mount)
@@ -423,9 +419,9 @@ if FUSE_AVAILABLE:
 
     class FUSEMountManager:
         """
-        FUSE 挂载管理器
+        FUSE 
 
-        管理 FUSE 挂载进程的生命周期
+         FUSE 
         """
 
         def __init__(self):
@@ -433,12 +429,12 @@ if FUSE_AVAILABLE:
 
         def mount(self, mount_id: str, config: MountConfig, background: bool = True) -> None:
             """
-            挂载 FUSE 文件系统
+             FUSE 
 
             Args:
-                mount_id: 挂载 ID
-                config: 挂载配置
-                background: 是否在后台运行
+                mount_id:  ID
+                config: 
+                background: 
             """
             if background:
                 import multiprocessing
@@ -455,10 +451,10 @@ if FUSE_AVAILABLE:
 
         def unmount(self, mount_id: str) -> None:
             """
-            卸载 FUSE 文件系统
+             FUSE 
 
             Args:
-                mount_id: 挂载 ID
+                mount_id:  ID
             """
             if mount_id in self._mounts:
                 process = self._mounts.pop(mount_id)
@@ -467,12 +463,11 @@ if FUSE_AVAILABLE:
                 logger.info(f"Unmounted {mount_id}")
 
         def unmount_all(self) -> None:
-            """卸载所有 FUSE 文件系统"""
+            """ FUSE """
             for mount_id in list(self._mounts.keys()):
                 self.unmount(mount_id)
 
 else:
-    # FUSE 不可用时的占位符
     OpenVikingFUSE = None
 
     def mount_fuse(*args, **kwargs):
@@ -481,7 +476,7 @@ else:
         )
 
     class FUSEMountManager:
-        """FUSE 挂载管理器（占位符）"""
+        """FUSE """
 
         def __init__(self):
             self._mounts: Dict[str, Any] = {}

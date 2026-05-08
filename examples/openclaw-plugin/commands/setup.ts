@@ -93,17 +93,17 @@ async function askAgentPrefix(
 ): Promise<string> {
   while (true) {
     const value = (await q(
-      tr(zh, "Agent Prefix (optional)", "Agent Prefix（可选）"),
+      tr(zh, "Agent Prefix (optional)", "Agent Prefix"),
       defaultValue,
     )).trim();
     if (isValidAgentPrefixInput(value)) {
       return value;
     }
     console.log(
-      `  ✗ ${tr(
+      `   ${tr(
         zh,
         "Agent Prefix may only contain letters, digits, underscores, and hyphens, or be empty.",
-        "Agent Prefix 只能包含字母、数字、下划线和连字符，或留空。",
+        "Agent Prefix ",
       )}`,
     );
   }
@@ -503,7 +503,7 @@ export function registerSetupCli(api: any): void {
           }
 
           console.log("");
-          console.log(`🦣 ${tr(zh, "OpenViking Plugin Setup", "OpenViking 插件配置向导")}`);
+          console.log(` ${tr(zh, "OpenViking Plugin Setup", "OpenViking ")}`);
           console.log("");
 
           const config = readOpenClawConfig(configPath);
@@ -518,18 +518,18 @@ export function registerSetupCli(api: any): void {
                 console.log(tr(
                   zh,
                   "Existing configuration uses local mode, which is no longer supported.",
-                  "当前配置为本地模式，已不再支持。",
+                  "",
                 ));
                 console.log(tr(
                   zh,
                   "Run `openclaw openviking setup --reconfigure` to configure a remote OpenViking server.",
-                  "请运行 `openclaw openviking setup --reconfigure` 以配置远程 OpenViking 服务。",
+                  " `openclaw openviking setup
                 ));
                 console.log("");
                 return;
               }
 
-              console.log(tr(zh, "Existing configuration found:", "已找到现有配置："));
+              console.log(tr(zh, "Existing configuration found:", ""));
               console.log(`  mode:    ${existing.mode}`);
               console.log(`  baseUrl: ${existing.baseUrl ?? DEFAULT_REMOTE_URL}`);
               if (existing.apiKey) console.log(`  apiKey:  ${maskKey(String(existing.apiKey))}`);
@@ -538,10 +538,10 @@ export function registerSetupCli(api: any): void {
               console.log(tr(
                 zh,
                 "Press Enter to keep existing values, or use --reconfigure to change.",
-                "按 Enter 保留现有配置，或使用 --reconfigure 重新配置。",
+                " Enter 
               ));
               console.log("");
-              console.log(tr(zh, "✓ Using existing configuration", "✓ 使用现有配置"));
+              console.log(tr(zh, " Using existing configuration", " "));
               console.log("");
 
               await runRemoteCheck(zh, existing);
@@ -550,19 +550,19 @@ export function registerSetupCli(api: any): void {
               printSlotResult(zh, slotResult);
 
               console.log(tr(zh,
-                "✓ Plugin is ready. Run `openclaw gateway --force` to activate.",
-                "✓ 插件已就绪。运行 `openclaw gateway --force` 以激活。",
+                " Plugin is ready. Run `openclaw gateway --force` to activate.",
+                "  `openclaw gateway
               ));
               console.log("");
               return;
             }
 
             if (existing && options.reconfigure) {
-              console.log(tr(zh, "Existing configuration found:", "已找到现有配置："));
+              console.log(tr(zh, "Existing configuration found:", ""));
               if (isLegacyLocalMode(existing)) {
                 console.log(tr(zh,
                   "(Previous local-mode settings will be replaced with remote settings.)",
-                  "（将用远程模式设置替换此前的本地模式配置。）",
+                  "",
                 ));
               } else {
                 console.log(`  mode:    ${existing.mode}`);
@@ -570,12 +570,12 @@ export function registerSetupCli(api: any): void {
                 if (existing.apiKey) console.log(`  apiKey:  ${maskKey(String(existing.apiKey))}`);
               }
               console.log("");
-              console.log(tr(zh, "Reconfiguring...", "重新配置中..."));
+              console.log(tr(zh, "Reconfiguring...", "..."));
               console.log("");
             } else {
               console.log(tr(zh,
                 "No existing configuration found. Starting setup wizard.",
-                "未找到现有配置，开始配置向导。",
+                "",
               ));
               console.log("");
             }
@@ -614,19 +614,19 @@ export function registerSetupCli(api: any): void {
 
 function printCompatibilityWarning(zh: boolean, health: HealthResult): void {
   if (health.compatibility === "server_too_old") {
-    console.log(`  ⚠ ${tr(zh,
+    console.log(`   ${tr(zh,
       `Server version ${health.version} is older than recommended (${health.compatRange}). Some features may not work. Please upgrade OpenViking server.`,
-      `服务端版本 ${health.version} 低于推荐范围（${health.compatRange}）。部分功能可能不可用，请升级 OpenViking 服务端。`,
+      ` ${health.version} ${health.compatRange} OpenViking `,
     )}`);
   } else if (health.compatibility === "server_too_new") {
-    console.log(`  ⚠ ${tr(zh,
+    console.log(`   ${tr(zh,
       `Server version ${health.version} is newer than supported (${health.compatRange}). Please upgrade the OpenViking plugin.`,
-      `服务端版本 ${health.version} 高于插件支持范围（${health.compatRange}）。请升级 OpenViking 插件。`,
+      ` ${health.version} ${health.compatRange} OpenViking `,
     )}`);
   } else if (health.compatibility === "unknown" && health.ok) {
-    console.log(`  ⚠ ${tr(zh,
+    console.log(`   ${tr(zh,
       "Could not determine server version. Compatibility check skipped.",
-      "无法获取服务端版本，已跳过兼容性检查。",
+      "",
     )}`);
   }
 }
@@ -637,14 +637,14 @@ async function runRemoteCheck(
 ): Promise<void> {
   const baseUrl = String(existing.baseUrl ?? DEFAULT_REMOTE_URL);
   const apiKey = existing.apiKey ? String(existing.apiKey) : undefined;
-  console.log(tr(zh, `Testing connectivity to ${baseUrl}...`, `正在测试连接 ${baseUrl}...`));
+  console.log(tr(zh, `Testing connectivity to ${baseUrl}...`, ` ${baseUrl}...`));
   const health = await checkServiceHealth(baseUrl, apiKey);
   if (health.ok) {
     const ver = health.version ? ` (version: ${health.version})` : "";
-    console.log(`  ✓ ${tr(zh, `Connected successfully${ver}`, `连接成功${ver}`)}`);
+    console.log(`   ${tr(zh, `Connected successfully${ver}`, `${ver}`)}`);
     printCompatibilityWarning(zh, health);
   } else {
-    console.log(`  ✗ ${tr(zh, `Connection failed: ${health.error}`, `连接失败: ${health.error}`)}`);
+    console.log(`   ${tr(zh, `Connection failed: ${health.error}`, `: ${health.error}`)}`);
   }
   console.log("");
 }
@@ -748,7 +748,7 @@ async function setupNonInteractive(
 function printSetupResult(zh: boolean, result: SetupResult): void {
   console.log("");
   if (result.success) {
-    console.log(`🦣 ${tr(zh, "OpenViking Plugin Setup Complete", "OpenViking 插件配置完成")}`);
+    console.log(` ${tr(zh, "OpenViking Plugin Setup Complete", "OpenViking ")}`);
     console.log("");
     if (result.config) {
       console.log(`  mode:    ${result.config.mode}`);
@@ -761,10 +761,10 @@ function printSetupResult(zh: boolean, result: SetupResult): void {
     console.log("");
     if (result.health?.ok) {
       const ver = result.health.version ? ` (version: ${result.health.version})` : "";
-      console.log(`  ✓ ${tr(zh, `Connected successfully${ver}`, `连接成功${ver}`)}`);
+      console.log(`   ${tr(zh, `Connected successfully${ver}`, `${ver}`)}`);
       printCompatibilityWarning(zh, result.health);
     } else if (result.health) {
-      console.log(`  ✗ ${tr(zh, `Connection failed: ${result.health.error}`, `连接失败: ${result.health.error}`)}`);
+      console.log(`   ${tr(zh, `Connection failed: ${result.health.error}`, `: ${result.health.error}`)}`);
     }
     if (result.keyProbe) {
       printKeyProbeWarning(zh, result.keyProbe);
@@ -773,10 +773,10 @@ function printSetupResult(zh: boolean, result: SetupResult): void {
     console.log("");
     console.log(tr(zh,
       "Run `openclaw gateway --force` to activate the plugin.",
-      "运行 `openclaw gateway --force` 以激活插件。",
+      " `openclaw gateway
     ));
   } else {
-    console.log(`✗ ${tr(zh, "Setup failed", "配置失败")}: ${result.error}`);
+    console.log(` ${tr(zh, "Setup failed", "")}: ${result.error}`);
     if (result.keyProbe?.keyType === "root_key") {
       printKeyProbeWarning(zh, result.keyProbe);
     }
@@ -817,36 +817,36 @@ async function getStatus(configPath: string): Promise<StatusResult> {
 
 function printSlotResult(zh: boolean, slot: SlotActivationResult): void {
   if (slot.activated && slot.replaced) {
-    console.log(`  ⚠ ${tr(zh,
-      `Replaced context-engine slot: ${slot.previousOwner} → openviking`,
-      `已替换 context-engine 插槽: ${slot.previousOwner} → openviking`,
+    console.log(`   ${tr(zh,
+      `Replaced context-engine slot: ${slot.previousOwner}  openviking`,
+      ` context-engine : ${slot.previousOwner}  openviking`,
     )}`);
   } else if (slot.activated) {
-    console.log(`  ✓ ${tr(zh, "Activated context-engine slot: openviking", "已激活 context-engine 插槽: openviking")}`);
+    console.log(`   ${tr(zh, "Activated context-engine slot: openviking", " context-engine : openviking")}`);
   } else if (slot.previousOwner && slot.previousOwner !== "openviking") {
-    console.log(`  ⚠ ${tr(zh,
+    console.log(`   ${tr(zh,
       `Context-engine slot is owned by "${slot.previousOwner}". Run: openclaw config set plugins.slots.contextEngine openviking`,
-      `context-engine 插槽当前由 "${slot.previousOwner}" 占用。运行: openclaw config set plugins.slots.contextEngine openviking`,
+      `context-engine  "${slot.previousOwner}" : openclaw config set plugins.slots.contextEngine openviking`,
     )}`);
   }
 }
 
 function printKeyProbeWarning(zh: boolean, probe: ApiKeyProbeResult): void {
   if (probe.keyType === "root_key") {
-    console.log(`  ⚠ ${tr(zh,
+    console.log(`   ${tr(zh,
       "Root API key detected. accountId and userId are required for this key type.",
-      "检测到 Root API Key，此类型密钥需要提供 accountId 和 userId。",
+      " Root API Key accountId  userId",
     )}`);
     if (probe.needsAccountId) {
       console.log(`    ${tr(zh,
-        "→ Missing: accountId (use --account-id or set in config)",
-        "→ 缺少: accountId（使用 --account-id 或在配置中设置）",
+        " Missing: accountId (use --account-id or set in config)",
+        " : accountId
       )}`);
     }
     if (probe.needsUserId) {
       console.log(`    ${tr(zh,
-        "→ Missing: userId (use --user-id or set in config)",
-        "→ 缺少: userId（使用 --user-id 或在配置中设置）",
+        " Missing: userId (use --user-id or set in config)",
+        " : userId
       )}`);
     }
   }
@@ -854,17 +854,17 @@ function printKeyProbeWarning(zh: boolean, probe: ApiKeyProbeResult): void {
 
 function printStatus(zh: boolean, result: StatusResult): void {
   console.log("");
-  console.log(`🦣 ${tr(zh, "OpenViking Plugin Status", "OpenViking 插件状态")}`);
+  console.log(` ${tr(zh, "OpenViking Plugin Status", "OpenViking ")}`);
   console.log("");
 
   if (!result.configured) {
-    console.log(`  ${tr(zh, "Status: Not configured", "状态: 未配置")}`);
-    console.log(`  ${tr(zh, "Run `openclaw openviking setup` to configure.", "运行 `openclaw openviking setup` 进行配置。")}`);
+    console.log(`  ${tr(zh, "Status: Not configured", ": ")}`);
+    console.log(`  ${tr(zh, "Run `openclaw openviking setup` to configure.", " `openclaw openviking setup` ")}`);
     console.log("");
     return;
   }
 
-  console.log(`  ${tr(zh, "Status: Configured", "状态: 已配置")}`);
+  console.log(`  ${tr(zh, "Status: Configured", ": ")}`);
   if (result.config) {
     console.log(`  mode:      ${result.config.mode}`);
     console.log(`  baseUrl:   ${result.config.baseUrl}`);
@@ -878,10 +878,10 @@ function printStatus(zh: boolean, result: StatusResult): void {
 
   if (result.health?.ok) {
     const ver = result.health.version ? ` (version: ${result.health.version})` : "";
-    console.log(`  ✓ ${tr(zh, `Server reachable${ver}`, `服务器可达${ver}`)}`);
+    console.log(`   ${tr(zh, `Server reachable${ver}`, `${ver}`)}`);
     printCompatibilityWarning(zh, result.health);
   } else if (result.health) {
-    console.log(`  ✗ ${tr(zh, `Server unreachable: ${result.health.error}`, `服务器不可达: ${result.health.error}`)}`);
+    console.log(`   ${tr(zh, `Server unreachable: ${result.health.error}`, `: ${result.health.error}`)}`);
   }
 
   if (result.keyProbe) {
@@ -897,7 +897,7 @@ async function setupRemote(
   q: (prompt: string, def?: string) => Promise<string>,
 ): Promise<void> {
   console.log("");
-  console.log(tr(zh, "── Remote Mode Configuration ──", "── 远程模式配置 ──"));
+  console.log(tr(zh, " Remote Mode Configuration ", "  "));
   console.log("");
 
   const defaultUrl = existing?.baseUrl && String(existing.baseUrl).trim()
@@ -906,24 +906,24 @@ async function setupRemote(
   const defaultApiKey = existing?.apiKey ? String(existing.apiKey) : "";
   const defaultAgentPrefix = existing?.agent_prefix ? String(existing.agent_prefix) : "";
 
-  const baseUrl = await q(tr(zh, "OpenViking server URL", "OpenViking 服务器地址"), defaultUrl);
-  const apiKey = await q(tr(zh, "API Key (optional)", "API Key（可选）"), defaultApiKey);
+  const baseUrl = await q(tr(zh, "OpenViking server URL", "OpenViking "), defaultUrl);
+  const apiKey = await q(tr(zh, "API Key (optional)", "API Key"), defaultApiKey);
 
   let accountId = existing?.accountId ? String(existing.accountId) : "";
   let userId = existing?.userId ? String(existing.userId) : "";
 
   if (apiKey) {
-    console.log(tr(zh, "  Detecting API key type...", "  正在检测 API Key 类型..."));
+    console.log(tr(zh, "  Detecting API key type...", "   API Key ..."));
     const probe = await probeApiKeyType(baseUrl, apiKey);
     if (probe.keyType === "root_key") {
       console.log(tr(zh,
-        "  ⚠ Root API key detected. accountId and userId are required.",
-        "  ⚠ 检测到 Root API Key，需要提供 accountId 和 userId。",
+        "   Root API key detected. accountId and userId are required.",
+        "    Root API Key accountId  userId",
       ));
-      accountId = await q(tr(zh, "Account ID (required for root key)", "Account ID（root key 必填）"), accountId);
-      userId = await q(tr(zh, "User ID (required for root key)", "User ID（root key 必填）"), userId);
+      accountId = await q(tr(zh, "Account ID (required for root key)", "Account IDroot key "), accountId);
+      userId = await q(tr(zh, "User ID (required for root key)", "User IDroot key "), userId);
     } else if (probe.keyType === "user_key") {
-      console.log(tr(zh, "  ✓ User key verified", "  ✓ User key 已验证"));
+      console.log(tr(zh, "   User key verified", "   User key "));
     }
   }
 
@@ -931,18 +931,18 @@ async function setupRemote(
 
   console.log("");
 
-  console.log(tr(zh, `Testing connectivity to ${baseUrl}...`, `正在测试连接 ${baseUrl}...`));
+  console.log(tr(zh, `Testing connectivity to ${baseUrl}...`, ` ${baseUrl}...`));
   const health = await checkServiceHealth(baseUrl, apiKey || undefined);
   if (health.ok) {
     const ver = health.version ? ` (version: ${health.version})` : "";
-    console.log(`  ✓ ${tr(zh, `Connected successfully${ver}`, `连接成功${ver}`)}`);
+    console.log(`   ${tr(zh, `Connected successfully${ver}`, `${ver}`)}`);
     printCompatibilityWarning(zh, health);
   } else {
-    console.log(`  ✗ ${tr(zh, `Connection failed: ${health.error}`, `连接失败: ${health.error}`)}`);
+    console.log(`   ${tr(zh, `Connection failed: ${health.error}`, `: ${health.error}`)}`);
     console.log("");
     console.log(tr(zh,
       "  The configuration will still be saved. Make sure the server is reachable\n  before starting the gateway.",
-      "  配置仍会保存。请确保服务器在启动 gateway 前可达。",
+      "   gateway ",
     ));
   }
   console.log("");
@@ -968,7 +968,7 @@ async function setupRemote(
   const slotResult = activateContextEngineSlot(configPath);
 
   console.log("");
-  console.log(`  ${tr(zh, "mode:", "模式:")}    remote`);
+  console.log(`  ${tr(zh, "mode:", ":")}    remote`);
   console.log(`  baseUrl: ${baseUrl}`);
   if (apiKey) console.log(`  apiKey:  ${maskKey(apiKey)}`);
   if (agentPrefix) console.log(`  agent_prefix: ${agentPrefix}`);
@@ -978,7 +978,7 @@ async function setupRemote(
   console.log("");
   console.log(tr(zh,
     "Run `openclaw gateway --force` to activate the plugin.",
-    "运行 `openclaw gateway --force` 以激活插件。",
+    " `openclaw gateway
   ));
   console.log("");
 }

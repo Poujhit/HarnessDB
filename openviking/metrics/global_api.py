@@ -100,7 +100,7 @@ def configure_metric_account_dimension(
     """
     Configure the process-global account-dimension runtime used by collector write helpers.
 
-    This function is a thin façade over `account_dimension.configure_metric_account_dimension`
+    This function is a thin faade over `account_dimension.configure_metric_account_dimension`
     so callers do not need to import policy internals directly from the metrics package.
     """
     _configure_metric_account_dimension_runtime(

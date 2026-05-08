@@ -1,3 +1,3 @@
-"""Vikingbot Console - Web管理界面"""
+"""Vikingbot Console - Web"""
 
 __version__ = "1.0.0"

@@ -12,12 +12,12 @@ try:
     print(f"  type(root_api_key): {type(config.root_api_key)}")
 
     if config.root_api_key:
-        print("\n✅ root_api_key is present!")
+        print("\n root_api_key is present!")
     else:
-        print("\n❌ root_api_key is NOT present!")
+        print("\n root_api_key is NOT present!")
 
 except Exception as e:
-    print(f"\n❌ Error: {e}")
+    print(f"\n Error: {e}")
     import traceback
 
     traceback.print_exc()

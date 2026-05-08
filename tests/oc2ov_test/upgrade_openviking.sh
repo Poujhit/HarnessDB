@@ -70,7 +70,7 @@ log "========================================="
 log "[0/8] Checking disk space..."
 AVAILABLE_GB=$(df -BG / | tail -1 | awk '{print $4}' | tr -d 'G')
 if [ "$AVAILABLE_GB" -lt 3 ]; then
-    log "⚠️  Low disk space: ${AVAILABLE_GB}GB available, cleaning up caches..."
+    log "  Low disk space: ${AVAILABLE_GB}GB available, cleaning up caches..."
     rm -rf /root/.cache/uv 2>/dev/null || true
     rm -rf /root/.cache/go-build 2>/dev/null || true
     rm -rf /root/.npm/_cacache 2>/dev/null || true
@@ -94,20 +94,20 @@ if [ -d "$VENV_DIR" ]; then
     # Activate virtual environment
     if [ -f "$VENV_DIR/bin/activate" ]; then
         source "$VENV_DIR/bin/activate"
-        log "✅ Virtual environment activated"
+        log " Virtual environment activated"
         
         # Verify Python is from venv
         PYTHON_PATH=$(which python3 || which python)
         log "Using Python: $PYTHON_PATH"
         
         if [[ "$PYTHON_PATH" != *"$VENV_DIR"* ]]; then
-            log "⚠️  Warning: Python is not from the virtual environment"
+            log "  Warning: Python is not from the virtual environment"
         fi
     else
-        log "⚠️  Virtual environment found but activate script missing"
+        log "  Virtual environment found but activate script missing"
     fi
 else
-    log "⚠️  OpenViking virtual environment not found at $VENV_DIR"
+    log "  OpenViking virtual environment not found at $VENV_DIR"
     log "Using system Python"
 fi
 
@@ -141,11 +141,11 @@ log "Current remote URL: $CURRENT_REMOTE"
 if [[ "$CURRENT_REMOTE" == *"github.com"* ]] && [[ "$CURRENT_REMOTE" != *"git@github.com"* ]]; then
     log "Switching from HTTPS to SSH for GitHub access..."
     git remote set-url origin git@github.com:volcengine/OpenViking.git
-    log "✅ Remote URL updated to: git@github.com:volcengine/OpenViking.git"
+    log " Remote URL updated to: git@github.com:volcengine/OpenViking.git"
 elif [[ "$CURRENT_REMOTE" != *"github.com"* ]]; then
     log "Setting correct remote URL..."
     git remote set-url origin git@github.com:volcengine/OpenViking.git
-    log "✅ Remote URL set to: git@github.com:volcengine/OpenViking.git"
+    log " Remote URL set to: git@github.com:volcengine/OpenViking.git"
 fi
 
 git fetch origin
@@ -162,16 +162,16 @@ INSTALL_MODE=$(python -c "import openviking; import os; path = openviking.__file
 log "Current installation mode: $INSTALL_MODE"
 
 if [ "$INSTALL_MODE" = "site-packages" ]; then
-    log "⚠️  OpenViking is installed in site-packages mode"
+    log "  OpenViking is installed in site-packages mode"
     log "Uninstalling to switch to development mode..."
     pip uninstall -y openviking 2>&1 | tee -a "$LOG_FILE" || true
-    log "✅ Uninstalled site-packages version"
+    log " Uninstalled site-packages version"
 fi
 
 log "[5/8] Configuring Go proxy for China network..."
 export GOPROXY=https://goproxy.cn,direct
 export GOSUMDB=off
-log "✅ Go proxy configured: $GOPROXY"
+log " Go proxy configured: $GOPROXY"
 
 log "[5.5/8] Checking Rust toolchain..."
 RUST_OK=false
@@ -179,7 +179,7 @@ RUST_OK=false
 if command -v rustc &> /dev/null; then
     RUST_VERSION=$(rustc --version 2>/dev/null | awk '{print $2}' || echo "")
     if [ -n "$RUST_VERSION" ]; then
-        log "✅ Rust is already installed and working: $RUST_VERSION"
+        log " Rust is already installed and working: $RUST_VERSION"
         RUST_OK=true
     fi
 fi
@@ -191,14 +191,14 @@ if [ "$RUST_OK" = false ]; then
         log "Found rustup, trying to install stable toolchain..."
         
         if rustup install stable 2>&1 | tee -a "$LOG_FILE"; then
-            log "✅ Stable toolchain installed"
+            log " Stable toolchain installed"
             
             if rustup default stable 2>&1 | tee -a "$LOG_FILE"; then
-                log "✅ Stable set as default"
+                log " Stable set as default"
                 RUST_OK=true
             fi
         else
-            log "⚠️  Failed to install Rust toolchain via rustup"
+            log "  Failed to install Rust toolchain via rustup"
             log "Please install Rust manually on the ECS node:"
             log "  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"
             log "  source \$HOME/.cargo/env"
@@ -206,7 +206,7 @@ if [ "$RUST_OK" = false ]; then
             log "  rustup default stable"
         fi
     else
-        log "⚠️  rustup not found"
+        log "  rustup not found"
         log "Please install Rust manually on the ECS node:"
         log "  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh"
         log "  source \$HOME/.cargo/env"
@@ -219,7 +219,7 @@ if [ "$RUST_OK" = true ]; then
     RUST_VERSION=$(rustc --version 2>/dev/null | awk '{print $2}' || echo "unknown")
     log "Rust version: $RUST_VERSION"
 else
-    log "⚠️  Rust toolchain setup failed, build may fail"
+    log "  Rust toolchain setup failed, build may fail"
 fi
 
 log "[5.55/8] Checking maturin for ragfs-python build..."
@@ -227,11 +227,11 @@ MATURIN_OK=false
 
 if python -c "import maturin" 2>/dev/null; then
     MATURIN_VERSION=$(python -m maturin --version 2>/dev/null | awk '{print $2}' || echo "unknown")
-    log "✅ maturin is already available (Python module): $MATURIN_VERSION"
+    log " maturin is already available (Python module): $MATURIN_VERSION"
     MATURIN_OK=true
 elif command -v maturin &> /dev/null; then
     MATURIN_VERSION=$(maturin --version 2>/dev/null | awk '{print $2}' || echo "unknown")
-    log "✅ maturin is already available (CLI): $MATURIN_VERSION"
+    log " maturin is already available (CLI): $MATURIN_VERSION"
     MATURIN_OK=true
 fi
 
@@ -239,17 +239,17 @@ if [ "$MATURIN_OK" = false ]; then
     log "maturin not found, installing..."
     if command -v uv &> /dev/null && uv pip --help &> /dev/null; then
         if uv pip install maturin 2>&1 | tee -a "$LOG_FILE"; then
-            log "✅ maturin installed via uv pip"
+            log " maturin installed via uv pip"
             MATURIN_OK=true
         fi
     fi
 
     if [ "$MATURIN_OK" = false ]; then
         if pip install maturin 2>&1 | tee -a "$LOG_FILE"; then
-            log "✅ maturin installed via pip"
+            log " maturin installed via pip"
             MATURIN_OK=true
         else
-            log "⚠️  Failed to install maturin, ragfs-python will not be built"
+            log "  Failed to install maturin, ragfs-python will not be built"
         fi
     fi
 fi
@@ -263,19 +263,19 @@ log "[5.6/8] Checking Python build dependencies..."
 
 # Check if setuptools-scm is already installed
 if python -c "import setuptools_scm" 2>/dev/null; then
-    log "✅ setuptools-scm is already installed"
+    log " setuptools-scm is already installed"
 else
     log "Installing setuptools-scm and other build tools..."
     
     if ! pip install --upgrade setuptools setuptools-scm wheel cmake build 2>&1 | tee -a "$LOG_FILE"; then
         log "Standard pip install failed, trying with --break-system-packages..."
         if pip install --break-system-packages --upgrade setuptools setuptools-scm wheel cmake build 2>&1 | tee -a "$LOG_FILE"; then
-            log "✅ Build dependencies installed successfully with --break-system-packages"
+            log " Build dependencies installed successfully with --break-system-packages"
         else
-            log "⚠️  Failed to install some build dependencies, continuing anyway..."
+            log "  Failed to install some build dependencies, continuing anyway..."
         fi
     else
-        log "✅ Build dependencies installed successfully"
+        log " Build dependencies installed successfully"
     fi
 fi
 
@@ -344,19 +344,19 @@ print('[ERROR] No ragfs_python native library found in wheel')
 sys.exit(1)
 " 2>&1 | tee -a "$LOG_FILE"
                 else
-                    log "⚠️  maturin produced no wheel"
+                    log "  maturin produced no wheel"
                 fi
             else
-                log "⚠️  maturin build failed, ragfs-python may not be available"
+                log "  maturin build failed, ragfs-python may not be available"
             fi
             rm -rf "$TMPDIR_RAGFS"
         fi
 
         RAGFS_SO_FINAL=$(ls -1 "$RAGFS_LIB_DIR"/ragfs_python*.so "$RAGFS_LIB_DIR"/ragfs_python*.pyd "$RAGFS_LIB_DIR"/ragfs_python*.dylib 2>/dev/null | head -1 || true)
         if [ -n "$RAGFS_SO_FINAL" ]; then
-            log "✅ ragfs_python native extension verified: $RAGFS_SO_FINAL"
+            log " ragfs_python native extension verified: $RAGFS_SO_FINAL"
         else
-            log "⚠️  WARNING: ragfs_python native extension not found in $RAGFS_LIB_DIR, server may fail to start"
+            log "  WARNING: ragfs_python native extension not found in $RAGFS_LIB_DIR, server may fail to start"
         fi
 
         log "Installing dependencies..."
@@ -386,9 +386,9 @@ sys.exit(1)
             log "OpenViking installed at: $INSTALL_PATH"
             
             if [[ "$INSTALL_PATH" == *"$PROJECT_DIR"* ]]; then
-                log "✅ Confirmed: Using development mode (source code directory)"
+                log " Confirmed: Using development mode (source code directory)"
             else
-                log "⚠️  Warning: Not using source code directory"
+                log "  Warning: Not using source code directory"
                 log "Expected path to contain: $PROJECT_DIR"
                 log "Actual path: $INSTALL_PATH"
             fi
@@ -420,16 +420,16 @@ if [ -d "$PLUGIN_DIR" ]; then
     if command -v npm &> /dev/null; then
         cd "$PLUGIN_DIR"
         if npm install --omit=dev 2>&1 | tee -a "$LOG_FILE"; then
-            log "✅ Plugin npm dependencies installed"
+            log " Plugin npm dependencies installed"
         else
-            log "⚠️  WARNING: npm install --omit=dev failed, continuing anyway"
+            log "  WARNING: npm install --omit=dev failed, continuing anyway"
         fi
         cd "$PROJECT_DIR"
     else
-        log "⚠️  npm command not found, skipping plugin dependency install"
+        log "  npm command not found, skipping plugin dependency install"
     fi
 else
-    log "⚠️  Plugin directory not found: $PLUGIN_DIR, skipping"
+    log "  Plugin directory not found: $PLUGIN_DIR, skipping"
 fi
 
 log "[8/8] Restarting OpenClaw service to load latest OpenViking..."
@@ -444,9 +444,9 @@ fi
 # Step 1: Stop OpenClaw gateway completely
 log "Step 1: Stopping OpenClaw gateway..."
 if openclaw gateway stop 2>&1 | tee -a "$LOG_FILE"; then
-    log "✅ OpenClaw gateway stopped gracefully"
+    log " OpenClaw gateway stopped gracefully"
 else
-    log "⚠️  Failed to stop gracefully, attempting force stop..."
+    log "  Failed to stop gracefully, attempting force stop..."
 fi
 
 sleep 3
@@ -455,19 +455,19 @@ sleep 3
 REMAINING_PIDS=$(ps aux | grep -v grep | grep "[o]penclaw" | awk '{print $2}' || true)
 if [ -n "$REMAINING_PIDS" ]; then
     REMAINING_COUNT=$(echo "$REMAINING_PIDS" | wc -l)
-    log "⚠️  $REMAINING_COUNT OpenClaw process(es) still running, killing forcefully..."
+    log "  $REMAINING_COUNT OpenClaw process(es) still running, killing forcefully..."
     log "PIDs: $REMAINING_PIDS"
     pkill -9 -f "openclaw" || true
     sleep 2
 
     STILL_RUNNING=$(ps aux | grep -v grep | grep "[o]penclaw" | awk '{print $2}' || true)
     if [ -n "$STILL_RUNNING" ]; then
-        log "⚠️  WARNING: Some processes could not be killed: $STILL_RUNNING"
+        log "  WARNING: Some processes could not be killed: $STILL_RUNNING"
     else
-        log "✅ All OpenClaw processes terminated"
+        log " All OpenClaw processes terminated"
     fi
 fi
-log "✅ OpenClaw gateway stopped"
+log " OpenClaw gateway stopped"
 
 # Step 2: Clean up OpenClaw stale state (lock files, session locks, cache)
 log "Step 2: Pre-start cleanup for OpenClaw..."
@@ -480,7 +480,7 @@ if [ -d ~/.openclaw ]; then
     if [ "$LOCK_COUNT" -gt 0 ]; then
         log "Found $LOCK_COUNT stale lock file(s), removing..."
         find ~/.openclaw -name "*.lock" -type f -delete 2>/dev/null || true
-        log "✅ Stale lock files removed"
+        log " Stale lock files removed"
     else
         log "No stale lock files found"
     fi
@@ -489,7 +489,7 @@ if [ -d ~/.openclaw ]; then
     if [ "$SESSION_LOCK_COUNT" -gt 0 ]; then
         log "Found $SESSION_LOCK_COUNT stale session lock(s), removing..."
         find ~/.openclaw/agents -name "*.jsonl.lock" -type f -delete 2>/dev/null || true
-        log "✅ Stale session locks removed"
+        log " Stale session locks removed"
     fi
 else
     log "~/.openclaw directory not found, skipping lock cleanup"
@@ -497,7 +497,7 @@ fi
 
 rm -rf ~/.openclaw/cache/* 2>/dev/null || true
 rm -rf ~/.openclaw/tmp/* 2>/dev/null || true
-log "✅ Pre-start cleanup completed (locks: $LOCK_COUNT, session locks: $SESSION_LOCK_COUNT, cache cleared)"
+log " Pre-start cleanup completed (locks: $LOCK_COUNT, session locks: $SESSION_LOCK_COUNT, cache cleared)"
 
 # Step 3: Verify OpenViking installation path before starting
 log "Step 3: Verifying OpenViking installation path..."
@@ -505,9 +505,9 @@ OV_PATH=$(python -c "import openviking; print(openviking.__file__)" 2>/dev/null 
 log "OpenViking path: $OV_PATH"
 
 if [[ "$OV_PATH" == *"$PROJECT_DIR"* ]]; then
-    log "✅ Confirmed: OpenViking is in development mode"
+    log " Confirmed: OpenViking is in development mode"
 else
-    log "⚠️  WARNING: OpenViking is not in development mode!"
+    log "  WARNING: OpenViking is not in development mode!"
     log "Expected path to contain: $PROJECT_DIR"
     log "Actual path: $OV_PATH"
 fi
@@ -519,12 +519,12 @@ OV_SERVER_RUNNING=false
 if command -v ss &> /dev/null; then
     if ss -tuln 2>/dev/null | grep -q ":1933 "; then
         OV_SERVER_RUNNING=true
-        log "✅ OpenViking server is already listening on port 1933"
+        log " OpenViking server is already listening on port 1933"
     fi
 elif command -v netstat &> /dev/null; then
     if netstat -tuln 2>/dev/null | grep -q ":1933 "; then
         OV_SERVER_RUNNING=true
-        log "✅ OpenViking server is already listening on port 1933"
+        log " OpenViking server is already listening on port 1933"
     fi
 fi
 
@@ -595,26 +595,26 @@ except Exception as e:
     for i in $(seq 1 20); do
         sleep 3
         if ! kill -0 $OV_SERVER_PID 2>/dev/null; then
-            log "⚠️  OpenViking server process (PID: $OV_SERVER_PID) exited prematurely after ${i}x3s"
+            log "  OpenViking server process (PID: $OV_SERVER_PID) exited prematurely after ${i}x3s"
             break
         fi
         if command -v ss &> /dev/null; then
             if ss -tuln 2>/dev/null | grep -q ":1933 "; then
                 OV_SERVER_RUNNING=true
-                log "✅ OpenViking server is listening on port 1933 (after ${i}x3s)"
+                log " OpenViking server is listening on port 1933 (after ${i}x3s)"
                 break
             fi
         elif command -v netstat &> /dev/null; then
             if netstat -tuln 2>/dev/null | grep -q ":1933 "; then
                 OV_SERVER_RUNNING=true
-                log "✅ OpenViking server is listening on port 1933 (after ${i}x3s)"
+                log " OpenViking server is listening on port 1933 (after ${i}x3s)"
                 break
             fi
         fi
     done
 
     if [ "$OV_SERVER_RUNNING" = false ]; then
-        log "❌ ERROR: OpenViking server failed to start on port 1933"
+        log " ERROR: OpenViking server failed to start on port 1933"
         log "   Server log:"
         cat /tmp/openviking.log 2>/dev/null | tee -a "$LOG_FILE" || true
         log ""
@@ -639,19 +639,19 @@ for i in $(seq 1 $MAX_RETRIES); do
         # Check if gateway is running (multiple methods)
         if command -v netstat &> /dev/null; then
             if netstat -tuln 2>/dev/null | grep -q ":18789 "; then
-                log "✅ Gateway port 18789 is listening"
+                log " Gateway port 18789 is listening"
                 GATEWAY_RUNNING=true
             fi
         elif command -v ss &> /dev/null; then
             if ss -tuln 2>/dev/null | grep -q ":18789 "; then
-                log "✅ Gateway port 18789 is listening"
+                log " Gateway port 18789 is listening"
                 GATEWAY_RUNNING=true
             fi
         fi
         
         if [ "$GATEWAY_RUNNING" = false ]; then
             if ps aux | grep -v grep | grep -q "[o]penclaw"; then
-                log "✅ OpenClaw process is running"
+                log " OpenClaw process is running"
                 GATEWAY_RUNNING=true
             fi
         fi
@@ -659,7 +659,7 @@ for i in $(seq 1 $MAX_RETRIES); do
         if [ "$GATEWAY_RUNNING" = false ]; then
             if command -v curl &> /dev/null; then
                 if curl -s -o /dev/null -w "%{http_code}" http://localhost:18789/health 2>/dev/null | grep -q "200\|404"; then
-                    log "✅ Gateway HTTP endpoint is responding"
+                    log " Gateway HTTP endpoint is responding"
                     GATEWAY_RUNNING=true
                 fi
             fi
@@ -682,7 +682,7 @@ for i in $(seq 1 $MAX_RETRIES); do
 done
 
 if [ "$RESTART_SUCCESS" = false ]; then
-    log "⚠️  WARNING: Failed to verify OpenClaw gateway status after $MAX_RETRIES attempts"
+    log "  WARNING: Failed to verify OpenClaw gateway status after $MAX_RETRIES attempts"
     log "This may be normal in container/non-systemd environments"
     log "Please manually verify OpenClaw is running: ps aux | grep openclaw"
 fi
@@ -695,14 +695,14 @@ sleep 3
 if [ -f "/tmp/openclaw/openclaw-$(date +%Y-%m-%d).log" ]; then
     OV_LOADED=$(grep -i "openviking: registered context-engine" /tmp/openclaw/openclaw-$(date +%Y-%m-%d).log | tail -1)
     if [ -n "$OV_LOADED" ]; then
-        log "✅ OpenViking is successfully loaded by OpenClaw"
+        log " OpenViking is successfully loaded by OpenClaw"
         log "   $OV_LOADED"
     else
-        log "⚠️  WARNING: Could not verify OpenViking registration in logs"
+        log "  WARNING: Could not verify OpenViking registration in logs"
         log "   Check logs manually: tail -f /tmp/openclaw/openclaw-$(date +%Y-%m-%d).log | grep openviking"
     fi
 else
-    log "⚠️  WARNING: OpenClaw log file not found"
+    log "  WARNING: OpenClaw log file not found"
 fi
 
 log ""

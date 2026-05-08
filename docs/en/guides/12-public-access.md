@@ -7,21 +7,21 @@ OpenViking runs two internal services:
 | 1933 | API server | REST API, MCP, OAuth, `.well-known/*` |
 | 8020 | Console | Web UI at `/console/...` |
 
-The bundled **Caddy reverse proxy** merges them into a single port — **1934** — so
+The bundled **Caddy reverse proxy** merges them into a single port  **1934**  so
 clients only need one URL. This works out of the box with `docker compose up`.
 
 ## Port overview
 
 ```
-                   ┌────────────────────────┐
-Internet / LAN ──► │  Caddy  :1934  (HTTP)  │
-                   │                        │
-                   │  /console/*  → :8020   │
-                   │  /*          → :1933   │
-                   └────────────────────────┘
+                   
+Internet / LAN    Caddy  :1934  (HTTP)  
+                                           
+                     /console/*   :8020   
+                     /*           :1933   
+                   
 ```
 
-Port 1934 is plain HTTP — fine for local development, internal networks, and
+Port 1934 is plain HTTP  fine for local development, internal networks, and
 as an upstream target behind your own TLS-terminating proxy or CDN.
 
 For **public HTTPS** (required for OAuth with MCP clients like Claude.ai,
@@ -43,7 +43,7 @@ curl http://localhost:1934/api/v1/system/status \
 open http://localhost:1934/console                  # Web console
 ```
 
-You can still access 1933 and 8020 directly — those port mappings are left in
+You can still access 1933 and 8020 directly  those port mappings are left in
 `docker-compose.yml` for debugging. Once you're confident everything works
 through 1934, feel free to comment them out.
 
@@ -80,7 +80,7 @@ Append this below the existing `:1934` block:
 }
 ```
 
-The `:1934` block stays — it continues to serve HTTP for local/internal
+The `:1934` block stays  it continues to serve HTTP for local/internal
 access. The new block serves HTTPS on 443 for the public domain.
 
 ### 3. Uncomment HTTPS lines in `docker-compose.yml`
@@ -88,15 +88,15 @@ access. The new block serves HTTPS on 443 for the public domain.
 Three places:
 
 ```yaml
-# In caddy.ports — uncomment:
+# In caddy.ports  uncomment:
 - "80:80"
 - "443:443"
 
-# In caddy.volumes — uncomment:
+# In caddy.volumes  uncomment:
 - caddy_data:/data
 - caddy_config:/config
 
-# At the bottom — uncomment:
+# At the bottom  uncomment:
 volumes:
   caddy_data:
   caddy_config:
@@ -152,7 +152,7 @@ server {
 }
 ```
 
-With this setup, remove the Caddy HTTPS block from the Caddyfile — keep only
+With this setup, remove the Caddy HTTPS block from the Caddyfile  keep only
 the `:1934` block.
 
 ### Caddy (external, without docker-compose Caddy)
@@ -210,7 +210,7 @@ testing, `http://127.0.0.1:1934` works without HTTPS. For anything else, set
 up TLS as described above.
 
 Non-OAuth API access (API key auth) works fine over HTTP if you accept the
-risk — the protocol doesn't enforce TLS for bearer tokens.
+risk  the protocol doesn't enforce TLS for bearer tokens.
 
 ## Without Docker
 
@@ -257,6 +257,6 @@ server {
 
 ## Related
 
-- [Deployment Guide](03-deployment.md) — Docker, systemd, Kubernetes
-- [OAuth Guide](11-oauth.md) — OAuth 2.1 configuration and client setup
-- [Authentication](04-authentication.md) — API key management
+- [Deployment Guide](03-deployment.md)  Docker, systemd, Kubernetes
+- [OAuth Guide](11-oauth.md)  OAuth 2.1 configuration and client setup
+- [Authentication](04-authentication.md)  API key management

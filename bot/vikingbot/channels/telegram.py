@@ -63,8 +63,8 @@ def _markdown_to_telegram_html(text: str) -> str:
     # 9. Strikethrough ~~text~~
     text = re.sub(r"~~(.+?)~~", r"<s>\1</s>", text)
 
-    # 10. Bullet lists - item -> • item
-    text = re.sub(r"^[-*]\s+", "• ", text, flags=re.MULTILINE)
+    # 10. Bullet lists - item ->  item
+    text = re.sub(r"^[-*]\s+", " ", text, flags=re.MULTILINE)
 
     # 11. Restore inline code with HTML tags
     for i, code in enumerate(inline_codes):
@@ -252,7 +252,7 @@ class TelegramChannel(BaseChannel):
 
         user = update.effective_user
         await update.message.reply_text(
-            f"👋 Hi {user.first_name}! I'm vikingbot.\n\n"
+            f" Hi {user.first_name}! I'm vikingbot.\n\n"
             "Send me a message and I'll respond!\n"
             "Type /help to see available commands."
         )

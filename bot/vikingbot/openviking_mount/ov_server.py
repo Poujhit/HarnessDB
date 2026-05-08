@@ -51,7 +51,6 @@ class VikingClient:
         """Initialize the client (must be called after construction)"""
         await self.client.initialize()
 
-        # 检查并初始化 admin_user_id（如果配置了）
         if self.mode == "remote" and self.admin_user_id:
             user_exists = await self._check_user_exists(self.admin_user_id)
             if not user_exists:
@@ -79,7 +78,7 @@ class VikingClient:
         return instance
 
     def _matched_context_to_dict(self, matched_context: Any) -> Dict[str, Any]:
-        """将 MatchedContext 对象转换为字典"""
+        """ MatchedContext """
         return {
             "uri": getattr(matched_context, "uri", ""),
             "context_type": str(getattr(matched_context, "context_type", "")),
@@ -95,7 +94,7 @@ class VikingClient:
         }
 
     def _relation_to_dict(self, relation: Any) -> Dict[str, Any]:
-        """将 Relation 对象转换为字典"""
+        """ Relation """
         return {
             "from_uri": getattr(relation, "from_uri", ""),
             "to_uri": getattr(relation, "to_uri", ""),
@@ -107,31 +106,31 @@ class VikingClient:
         return hashlib.md5(f"{user_id}:{self.agent_id}".encode()).hexdigest()[:12]
 
     async def find(self, query: str, target_uri: Optional[str] = None):
-        """搜索资源"""
+        """"""
         if target_uri:
             return await self.client.find(query, target_uri=target_uri)
         return await self.client.find(query)
 
     async def add_resource(self, local_path: str, desc: str) -> Optional[Dict[str, Any]]:
-        """添加资源到 Viking"""
+        """ Viking"""
         result = await self.client.add_resource(path=local_path, reason=desc)
         return result
 
     async def list_resources(
         self, path: Optional[str] = None, recursive: bool = False
     ) -> List[Dict[str, Any]]:
-        """列出资源"""
+        """"""
         if path is None or path == "":
             path = viking_resource_prefix
         entries = await self.client.ls(path, recursive=recursive)
         return entries
 
     async def read_content(self, uri: str, level: str = "abstract") -> str:
-        """读取内容
+        """
 
         Args:
             uri: Viking URI
-            level: 读取级别 ("abstract" - L0摘要, "overview" - L1概览, "read" - L2完整内容)
+            level:  ("abstract" - L0, "overview" - L1, "read" - L2)
         """
         try:
             if level == "abstract":
@@ -149,26 +148,23 @@ class VikingClient:
             return ""
 
     async def read_user_profile(self, user_id: str) -> str:
-        """读取用户 profile。
+        """ profile
 
-        首先检查用户是否存在，如不存在则初始化用户并返回空字符串。
-        用户存在时，再查询 profile 信息。
+        
+         profile 
 
         Args:
-            user_id: 用户ID
+            user_id: ID
 
         Returns:
-            str: 用户 profile 内容，如果用户不存在或查询失败返回空字符串
+            str:  profile 
         """
-        # Step 1: 检查用户是否存在
         user_exists = await self._check_user_exists(user_id)
 
-        # Step 2: 如果用户不存在，初始化用户并直接返回
         if not user_exists:
             await self._initialize_user(user_id)
             return ""
 
-        # Step 3: 用户存在，查询 profile
         uri = f"viking://user/{user_id}/memories/profile.md"
         result = await self.read_content(uri=uri, level="read")
         return result
@@ -180,7 +176,6 @@ class VikingClient:
 
         result = await self.client.search(query, target_uri=target_uri, limit=limit)
 
-        # 将 FindResult 对象转换为 JSON map
         return {
             "memories": [self._matched_context_to_dict(m) for m in result.memories]
             if hasattr(result, "memories")
@@ -209,13 +204,13 @@ class VikingClient:
         )
 
     async def _check_user_exists(self, user_id: str) -> bool:
-        """检查用户是否存在于账户中。
+        """
 
         Args:
-            user_id: 用户ID
+            user_id: ID
 
         Returns:
-            bool: 用户是否存在
+            bool: 
         """
         if self.mode == "local":
             return True
@@ -229,13 +224,13 @@ class VikingClient:
             return False
 
     async def _initialize_user(self, user_id: str, role: str = "user") -> bool:
-        """初始化用户。
+        """
 
         Args:
-            user_id: 用户ID
+            user_id: ID
 
         Returns:
-            bool: 初始化是否成功
+            bool: 
         """
         if self.mode == "local":
             return True
@@ -258,18 +253,18 @@ class VikingClient:
             return False
 
     async def _get_or_create_user_apikey(self, user_id: str) -> Optional[str]:
-        """获取或创建用户的 API key。
+        """ API key
 
-        优先从本地 json 文件获取，如果本地没有则：
-        1. 删除用户（如果存在）
-        2. 重新创建用户
-        3. 保存新的 API key
+         json 
+        1. 
+        2. 
+        3.  API key
 
         Args:
-            user_id: 用户ID
+            user_id: ID
 
         Returns:
-            API key 或 None（如果获取失败）
+            API key  None
         """
         if not self._apikey_manager:
             return None
@@ -304,7 +299,7 @@ class VikingClient:
     async def search_memory(
         self, query: str, user_ids: str | list[str], agent_user_id: str, limit: int = 10
     ) -> dict[str, list[Any]]:
-        """通过上下文消息，检索viking 的user、Agent memory。
+        """viking userAgent memory
 
         Args:
             query: Search query
@@ -346,7 +341,7 @@ class VikingClient:
         node_limit: Optional[int] = 10,
         exclude_uri: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """通过模式（正则表达式）搜索内容"""
+        """"""
         return await self.client.grep(
             uri,
             pattern,
@@ -356,11 +351,11 @@ class VikingClient:
         )
 
     async def glob(self, pattern: str, uri: Optional[str] = None) -> Dict[str, Any]:
-        """通过 glob 模式匹配文件"""
+        """ glob """
         return await self.client.glob(pattern, uri=uri)
 
     async def commit(self, session_id: str, messages: list[dict[str, Any]], user_id: str = None):
-        """提交会话"""
+        """"""
         import re
         import uuid
 
@@ -448,7 +443,6 @@ class VikingClient:
 
             if not parts:
                 continue
-            # 获取消息的时间戳，如果没有则使用当前时间
             created_at = message.get("timestamp")
             await session.add_message(role=role, parts=parts, created_at=created_at)
 
@@ -460,31 +454,25 @@ class VikingClient:
         return {"success": result["status"]}
 
     async def close(self):
-        """关闭客户端"""
+        """"""
         await self.client.close()
 
 
 async def main_test():
     client = await VikingClient.create(agent_id="shared")
     # res = client.list_resources()
-    # res = await client.search("头有点疼", target_uri="viking://user/memories/")
-    # res = await client.get_viking_memory_context("123", current_message="头疼", history=[])
-    res = await client.search_memory("你好", "user_1")
+    res = await client.search_memory("", "user_1")
     # res = await client.list_resources("viking://resources/")
     # res = await client.read_content("viking://user/memories/profile.md", level="read")
-    # res = await client.add_resource("https://github.com/volcengine/OpenViking", "ov代码")
     # res = await client.grep("viking://resources/", "viking", True)
     # res = await client.commit(
     #     session_id="99999",
-    #     messages=[{"role": "user", "content": "你好"}],
     #     user_id="1010101010",
     # )
-    # res = await client.commit("1234", [{"role": "user", "content": "帮我搜索 Python asyncio 教程"}
-    #                                    ,{"role": "assistant", "content": "我来帮你r搜索 Python asyncio 相关的教程。"}])
     print(res)
 
     await client.close()
-    print("处理完成！")
+    print("")
 
 
 async def account_test():

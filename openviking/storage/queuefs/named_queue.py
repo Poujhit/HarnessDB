@@ -253,9 +253,9 @@ class NamedQueue:
         """Dequeue a message, process it, then ack to confirm deletion.
 
         Flow (at-least-once delivery):
-          1. Read from /dequeue  → backend marks message as 'processing' (not deleted yet)
-          2. Call on_dequeue()   → actual processing
-          3. Call ack()          → backend deletes the message permanently
+          1. Read from /dequeue   backend marks message as 'processing' (not deleted yet)
+          2. Call on_dequeue()    actual processing
+          3. Call ack()           backend deletes the message permanently
 
         If the process crashes between steps 1 and 3, the backend's RecoverStale
         on the next startup resets the message back to 'pending' for retry.
@@ -271,7 +271,7 @@ class NamedQueue:
                 self._on_dequeue_start()
                 data = await self._dequeue_handler.on_dequeue(data)
             # Ack unconditionally after handler returns (success or handled error).
-            # If on_dequeue raises, the exception propagates and ack is skipped —
+            # If on_dequeue raises, the exception propagates and ack is skipped 
             # the message will be recovered on next startup.
             await self.ack(msg_id)
             return data

@@ -15,7 +15,7 @@ class TestHotnessScore:
     """Unit tests for hotness_score()."""
 
     def test_zero_active_count_just_now(self):
-        """active_count=0, just updated -> sigmoid(log1p(0))=0.5, decay≈1.0."""
+        """active_count=0, just updated -> sigmoid(log1p(0))=0.5, decay1.0."""
         score = hotness_score(0, NOW, now=NOW)
         assert 0.49 < score < 0.51  # sigmoid(0) = 0.5
 
@@ -45,7 +45,7 @@ class TestHotnessScore:
         """At exactly half_life_days, recency component should be ~0.5."""
         at_half = NOW - timedelta(days=DEFAULT_HALF_LIFE_DAYS)
         score = hotness_score(0, at_half, now=NOW)
-        # freq = sigmoid(0) = 0.5, recency ≈ 0.5 => score ≈ 0.25
+        # freq = sigmoid(0) = 0.5, recency  0.5 => score  0.25
         assert 0.24 < score < 0.26
 
     def test_custom_half_life(self):
@@ -120,5 +120,5 @@ class TestHotnessBlending:
         h_b = hotness_score(1000, NOW, now=NOW)
         blended_b = (1 - alpha) * sem_b + alpha * h_b
 
-        # A should still win — semantic dominance preserved
+        # A should still win  semantic dominance preserved
         assert blended_a > blended_b

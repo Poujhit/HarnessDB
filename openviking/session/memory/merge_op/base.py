@@ -70,8 +70,8 @@ class StrPatch(BaseModel):
 
     IMPORTANT format rules for blocks:
     - Each block MUST have both "search" and "replace" fields
-    - ✅ Correct: {"blocks": [{"search": "old text", "replace": "new text"}]}
-    - ❌ Wrong: {"blocks": ["just a string"]} or {"blocks": [{"search": "old"}]} (missing replace)
+    -  Correct: {"blocks": [{"search": "old text", "replace": "new text"}]}
+    -  Wrong: {"blocks": ["just a string"]} or {"blocks": [{"search": "old"}]} (missing replace)
     """
 
     blocks: List[SearchReplaceBlock] = Field(

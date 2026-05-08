@@ -5,8 +5,8 @@ OpenViking uses a three-layer async architecture for document parsing and contex
 ## Overview
 
 ```
-Input File → Parser → TreeBuilder → SemanticQueue → Vector Index
-              ↓           ↓              ↓
+Input File  Parser  TreeBuilder  SemanticQueue  Vector Index
+                                       
           Parse &     Move Files     L0/L1 Generation
           Convert     Queue Semantic  (LLM Async)
           (No LLM)
@@ -45,11 +45,11 @@ parse_result.temp_dir_path  # viking://temp/abc123
 
 ```
 If document_tokens <= 1024:
-    → Save as single file
+     Save as single file
 Else:
-    → Split by headers
-    → Section < 512 tokens → Merge
-    → Section > 1024 tokens → Create subdirectory
+     Split by headers
+     Section < 512 tokens  Merge
+     Section > 1024 tokens  Create subdirectory
 ```
 
 ### Return Result
@@ -111,7 +111,7 @@ SemanticMsg(
 ### Processing Flow (Bottom-up)
 
 ```
-Leaf directories → Parent directories → Root
+Leaf directories  Parent directories  Root
 ```
 
 ### Single Directory Processing Steps
@@ -141,7 +141,7 @@ Controlled by `code_summary_mode` in `ov.conf` (see [Configuration](../guides/01
 
 | Mode | Description |
 |------|-------------|
-| `"ast"` | Extract structural skeleton for files ≥100 lines, skip LLM calls (**default**) |
+| `"ast"` | Extract structural skeleton for files 100 lines, skip LLM calls (**default**) |
 | `"llm"` | Always use LLM for summarization (original behavior) |
 | `"ast_llm"` | Extract AST skeleton first, then pass it as context to LLM for summarization |
 
@@ -182,9 +182,9 @@ The following conditions trigger automatic fallback to LLM, with the reason logg
 
 ```
 openviking/parse/parsers/code/ast/
-├── extractor.py      # Language detection and dispatch
-├── skeleton.py       # CodeSkeleton / FunctionSig / ClassSkeleton data structures
-└── languages/        # Per-language extractors
+ extractor.py      # Language detection and dispatch
+ skeleton.py       # CodeSkeleton / FunctionSig / ClassSkeleton data structures
+ languages/        # Per-language extractors
 ```
 
 ## Three Context Types Extraction
@@ -207,7 +207,7 @@ await client.add_resource(
     reason="API documentation"
 )
 
-# Flow: Parser → TreeBuilder(scope=resources) → SemanticQueue
+# Flow: Parser  TreeBuilder(scope=resources)  SemanticQueue
 ```
 
 ### Skill Extraction
@@ -219,7 +219,7 @@ await client.add_skill({
     "content": "# search-web\\n..."
 })
 
-# Flow: Direct write to viking://agent/skills/{name}/ → SemanticQueue
+# Flow: Direct write to viking://agent/skills/{name}/  SemanticQueue
 ```
 
 ### Memory Extraction
@@ -228,7 +228,7 @@ await client.add_skill({
 # Memory auto-extracted from session
 await session.commit()
 
-# Flow: MemoryExtractor → TreeBuilder(scope=user) → SemanticQueue
+# Flow: MemoryExtractor  TreeBuilder(scope=user)  SemanticQueue
 ```
 
 ## Related Documents

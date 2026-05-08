@@ -25,28 +25,28 @@ Encryption is completely transparent to users and developers:
 OpenViking uses an Envelope Encryption architecture with a three-layer key system:
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│  Layer 1: Root Key                                     │
-│  • Global unique per OpenViking instance               │
-│  • Storage: KMS service / ~/.openviking/master.key    │
-│  • Purpose: Derive all account keys                    │
-└────────────────────┬────────────────────────────────────┘
-                     │ HKDF derivation
-                     ▼
-┌─────────────────────────────────────────────────────────┐
-│  Layer 2: Account Key (KEK)                           │
-│  • One independent key per account                     │
-│  • Not stored, derived at runtime                      │
-│  • Purpose: Encrypt all file keys for this account     │
-└────────────────────┬────────────────────────────────────┘
-                     │ AES-256-GCM encryption
-                     ▼
-┌─────────────────────────────────────────────────────────┐
-│  Layer 3: File Key (DEK)                              │
-│  • New random key generated per write operation        │
-│  • Stored encrypted in file header (envelope)          │
-│  • Purpose: Encrypt actual file content                │
-└─────────────────────────────────────────────────────────┘
+
+  Layer 1: Root Key                                     
+   Global unique per OpenViking instance               
+   Storage: KMS service / ~/.openviking/master.key    
+   Purpose: Derive all account keys                    
+
+                      HKDF derivation
+                     
+
+  Layer 2: Account Key (KEK)                           
+   One independent key per account                     
+   Not stored, derived at runtime                      
+   Purpose: Encrypt all file keys for this account     
+
+                      AES-256-GCM encryption
+                     
+
+  Layer 3: File Key (DEK)                              
+   New random key generated per write operation        
+   Stored encrypted in file header (envelope)          
+   Purpose: Encrypt actual file content                
+
 ```
 
 ### Key Hierarchy Summary
@@ -137,53 +137,53 @@ Suitable for Volcengine cloud deployments:
 
 ```
 Client              VikingFS             FileEncryptor         KeyManager        AGFS
-  │                   │                       │                     │             │
-  │  write(uri, data) │                       │                     │             │
-  │──────────────────>│                       │                     │             │
-  │                   │  encrypt(account_id,  │                     │             │
-  │                   │           plaintext)  │                     │             │
-  │                   │──────────────────────>│                     │             │
-  │                   │                       │ derive_account_key()│             │
-  │                   │                       │────────────────────>│             │
-  │                   │                       │<────────────────────│             │
-  │                   │                       │  account_key        │             │
-  │                   │  1. Generate random File Key                              │
-  │                   │  2. Encrypt content with File Key                         │
-  │                   │  3. Encrypt File Key with Account Key                     │
-  │                   │  4. Build envelope format                                 │
-  │                   │<──────────────────────│                     │             │
-  │                   │  ciphertext           │                     │             │
-  │                   │──────────────────────────────────────────────────────────>│
-  │                   │                       │                     │  Write      │
-  │<──────────────────│                       │                     │             │
-  │   success         │                       │                     │             │
+                                                                              
+    write(uri, data)                                                          
+  >                                                         
+                       encrypt(account_id,                                    
+                                plaintext)                                    
+                     >                                  
+                                             derive_account_key()             
+                                            >             
+                                            <             
+                                              account_key                     
+                       1. Generate random File Key                              
+                       2. Encrypt content with File Key                         
+                       3. Encrypt File Key with Account Key                     
+                       4. Build envelope format                                 
+                     <                                  
+                       ciphertext                                             
+                     >
+                                                                   Write      
+  <                                                         
+     success                                                                  
 ```
 
 ### Read Flow
 
 ```
 Client              VikingFS             FileEncryptor         KeyManager        AGFS
-  │                   │                       │                     │             │
-  │  read(uri)        │                       │                     │             │
-  │──────────────────>│                       │                     │             │
-  │                   │──────────────────────────────────────────────────────────>│
-  │                   │                       │                     │  Read       │
-  │                   │<──────────────────────────────────────────────────────────│
-  │                   │ raw_bytes             │                     │             │
-  │                   │ Check magic == "OVE1"?│                     │             │
-  │                   │ Yes → decrypt()       │                     │             │
-  │                   │──────────────────────>│                     │             │
-  │                   │                       │ derive_account_key()│             │
-  │                   │                       │────────────────────>│             │
-  │                   │                       │<────────────────────│             │
-  │                   │                       │  account_key        │             │
-  │                   │  1. Parse envelope format                                 │
-  │                   │  2. Decrypt File Key with Account Key                     │
-  │                   │  3. Decrypt content with File Key                         │
-  │                   │<──────────────────────│                     │             │
-  │                   │  plaintext            │                     │             │
-  │<──────────────────│                       │                     │             │
-  │   content         │                       │                     │             │
+                                                                              
+    read(uri)                                                                 
+  >                                                         
+                     >
+                                                                   Read       
+                     <
+                      raw_bytes                                               
+                      Check magic == "OVE1"?                                  
+                      Yes  decrypt()                                         
+                     >                                  
+                                             derive_account_key()             
+                                            >             
+                                            <             
+                                              account_key                     
+                       1. Parse envelope format                                 
+                       2. Decrypt File Key with Account Key                     
+                       3. Decrypt content with File Key                         
+                     <                                  
+                       plaintext                                              
+  <                                                         
+     content                                                                  
 ```
 
 ### Envelope Format
@@ -191,11 +191,11 @@ Client              VikingFS             FileEncryptor         KeyManager       
 Encrypted files use a unified envelope format starting with the magic number `OVE1` (OpenViking Encryption v1):
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│  Magic   │ Version │ Provider  │ Encrypted File Key │  ...  │
-│  4 bytes │ 1 byte  │  1 byte   │   Variable length  │  ...  │
-│  "OVE1"  │  0x01   │ 0x01=local│                    │  ...  │
-└─────────────────────────────────────────────────────────────┘
+
+  Magic    Version  Provider   Encrypted File Key   ...  
+  4 bytes  1 byte    1 byte      Variable length    ...  
+  "OVE1"    0x01    0x01=local                      ...  
+
 ```
 
 - If a file doesn't start with `OVE1`, it's treated as unencrypted and plaintext is returned directly

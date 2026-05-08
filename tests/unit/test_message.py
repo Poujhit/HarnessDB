@@ -43,9 +43,9 @@ class TestTextPart:
 
     def test_unicode_text(self):
         """Test Unicode text."""
-        part = TextPart(text="你好世界 🌍")
+        part = TextPart(text=" ")
 
-        assert part.text == "你好世界 🌍"
+        assert part.text == " "
 
     def test_multiline_text(self):
         """Test multiline text."""
@@ -722,12 +722,12 @@ class TestMessageMethods:
         msg = Message(
             id="msg-1",
             role="user",
-            parts=[TextPart(text="你好世界")],
+            parts=[TextPart(text="")],
         )
 
         jsonl = msg.to_jsonl()
 
-        assert "你好世界" in jsonl
+        assert "" in jsonl
 
 
 class TestMessageEdgeCases:

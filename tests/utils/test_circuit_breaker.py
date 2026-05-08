@@ -33,7 +33,7 @@ def test_circuit_breaker_resets_on_success():
     cb.record_success()  # resets count
     cb.record_failure(RuntimeError("timeout"))
     cb.record_failure(RuntimeError("timeout"))
-    cb.check()  # should not raise — only 2 consecutive failures
+    cb.check()  # should not raise  only 2 consecutive failures
 
 
 def test_circuit_breaker_half_open_after_timeout(monkeypatch):
@@ -41,10 +41,10 @@ def test_circuit_breaker_half_open_after_timeout(monkeypatch):
 
     cb = CircuitBreaker(failure_threshold=1, reset_timeout=5)
     cb.record_failure(RuntimeError("500"))
-    # Simulate time passing — capture original before patching to avoid recursion
+    # Simulate time passing  capture original before patching to avoid recursion
     future = time.monotonic() + 6
     monkeypatch.setattr(time, "monotonic", lambda: future)
-    cb.check()  # should not raise — transitions to HALF_OPEN
+    cb.check()  # should not raise  transitions to HALF_OPEN
 
 
 def test_circuit_breaker_half_open_success_closes():
@@ -69,7 +69,7 @@ def test_circuit_breaker_half_open_failure_reopens(monkeypatch):
     cb.check()  # transitions to HALF_OPEN
     cb.record_failure(RuntimeError("500 again"))
     # Now the breaker is OPEN again, and last_failure_time is `future`,
-    # so elapsed is 0 which is < reset_timeout(5) — should raise.
+    # so elapsed is 0 which is < reset_timeout(5)  should raise.
     with pytest.raises(CircuitBreakerOpen):
         cb.check()
 

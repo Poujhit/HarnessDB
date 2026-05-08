@@ -13,7 +13,7 @@ function mockMemory(overrides: Partial<FindResultItem> & { uri: string }): FindR
   };
 }
 
-describe("context-bloat #730 — placeholder", () => {
+describe("context-bloat #730  placeholder", () => {
   it("mockMemory helper returns expected shape", () => {
     const m = mockMemory({ uri: "mem://test/1" });
     expect(m.uri).toBe("mem://test/1");
@@ -76,8 +76,8 @@ describe("Slice B: prefer abstract over full content fetch", () => {
       recallPreferAbstract: true,
     });
 
-    // Item 1 has abstract — read() should NOT be called for it
-    // Item 2 has empty abstract — read() SHOULD be called
+    // Item 1 has abstract  read() should NOT be called for it
+    // Item 2 has empty abstract  read() SHOULD be called
     expect(mockRead).toHaveBeenCalledTimes(1);
     expect(mockRead).toHaveBeenCalledWith("viking://user/memories/2");
     expect(lines[0]).toContain("Short abstract text");

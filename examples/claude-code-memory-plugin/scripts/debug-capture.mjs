@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 /**
- * Debug Capture Pipeline — standalone test script.
+ * Debug Capture Pipeline  standalone test script.
  *
  * Usage:
  *   node scripts/debug-capture.mjs /path/to/transcript.jsonl [session-id]
@@ -32,7 +32,7 @@ const C = {
 };
 
 function header(title) {
-  console.log(`\n${C.cyan}${C.bold}═══ ${title} ═══${C.reset}\n`);
+  console.log(`\n${C.cyan}${C.bold} ${title} ${C.reset}\n`);
 }
 
 function ok(msg) { console.log(`${C.green}\u2713${C.reset} ${msg}`); }
@@ -78,11 +78,11 @@ async function saveState(sessionId, state) {
 
 const MEMORY_TRIGGERS = [
   /remember|preference|prefer|important|decision|decided|always|never/i,
-  /记住|偏好|喜欢|喜爱|崇拜|讨厌|害怕|重要|决定|总是|永远|优先|习惯|爱好|擅长|最爱|不喜欢/i,
+  /||||||||||||||||/i,
   /[\w.-]+@[\w.-]+\.\w+/,
   /\+\d{10,}/,
-  /(?:我|my)\s*(?:是|叫|名字|name|住在|live|来自|from|生日|birthday|电话|phone|邮箱|email)/i,
-  /(?:我|i)\s*(?:喜欢|崇拜|讨厌|害怕|擅长|不会|爱|恨|想要|需要|希望|觉得|认为|相信)/i,
+  /(?:|my)\s*(?:|||name||live||from||birthday||phone||email)/i,
+  /(?:|i)\s*(?:|||||||||||||)/i,
   /(?:favorite|favourite|love|hate|enjoy|dislike|admire|idol|fan of)/i,
 ];
 
@@ -126,7 +126,7 @@ function shouldCapture(text) {
     return { capture: false, reason: "no_trigger", text: normalized };
   }
 
-  // semantic mode — always capture
+  // semantic mode  always capture
   return { capture: true, reason: "semantic", text: normalized };
 }
 
@@ -185,7 +185,7 @@ function extractAllTurns(messages) {
 }
 
 // ---------------------------------------------------------------------------
-// fetchJSON — verbose version for debugging
+// fetchJSON  verbose version for debugging
 // ---------------------------------------------------------------------------
 
 async function fetchJSON(path, init = {}) {
@@ -209,7 +209,7 @@ async function fetchJSON(path, init = {}) {
     dim(`  Response: ${JSON.stringify(result).slice(0, 300)}`);
     return result;
   } catch (err) {
-    fail(`  Fetch failed: ${url} — ${err?.message || err}`);
+    fail(`  Fetch failed: ${url}  ${err?.message || err}`);
     return null;
   } finally {
     clearTimeout(timer);
@@ -217,7 +217,7 @@ async function fetchJSON(path, init = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// captureToOpenViking — verbose version showing each step
+// captureToOpenViking  verbose version showing each step
 // ---------------------------------------------------------------------------
 
 async function captureToOpenViking(text) {
@@ -230,7 +230,7 @@ async function captureToOpenViking(text) {
     body: JSON.stringify({}),
   });
   if (!sessionResult?.session_id) {
-    fail("Session creation failed — no session_id returned");
+    fail("Session creation failed  no session_id returned");
     return { ok: false, reason: "session_create_failed" };
   }
   ok(`Session created: ${sessionResult.session_id}`);
@@ -326,7 +326,7 @@ async function main() {
     process.exit(1);
   }
 
-  // ── Stage 1: Config summary ──
+  //  Stage 1: Config summary 
   header("Config Summary");
   console.log(`  baseUrl:          ${cfg.baseUrl}`);
   console.log(`  captureMode:      ${cfg.captureMode}`);
@@ -343,7 +343,7 @@ async function main() {
   let transcriptFormat;
 
   if (isStdin) {
-    // ── stdin mode ──
+    //  stdin mode 
     header("Transcript Parsing");
     const stdinText = await readStdin();
     if (!stdinText.trim()) {
@@ -358,7 +358,7 @@ async function main() {
     ok(`Total turns: ${allTurns.length}`);
     dim(`  Text: ${preview(stdinText.trim(), 100)}`);
   } else {
-    // ── file mode ──
+    //  file mode 
     const transcriptPath = args[0];
     sessionId = args[1] || "debug-" + Date.now();
 
@@ -367,7 +367,7 @@ async function main() {
     try {
       transcriptContent = await readFile(transcriptPath, "utf-8");
     } catch (err) {
-      fail(`Failed to read transcript: ${transcriptPath} — ${err?.message || err}`);
+      fail(`Failed to read transcript: ${transcriptPath}  ${err?.message || err}`);
       process.exit(1);
     }
 
@@ -391,7 +391,7 @@ async function main() {
     process.exit(0);
   }
 
-  // ── Stage 3: Incremental state ──
+  //  Stage 3: Incremental state 
   header("Incremental State");
   let newTurns;
   let captureTurns;
@@ -406,7 +406,7 @@ async function main() {
     newTurns = allTurns.slice(state.capturedTurnCount);
     ok(`New turns to process: ${newTurns.length}`);
     if (newTurns.length === 0) {
-      warn("All turns already captured — nothing to do");
+      warn("All turns already captured  nothing to do");
       process.exit(0);
     }
   }
@@ -418,7 +418,7 @@ async function main() {
     dim(`  Assistant turns skipped: ${newTurns.length - captureTurns.length}`);
   }
   if (captureTurns.length === 0) {
-    warn("No user turns in the new incremental slice — nothing will be sent");
+    warn("No user turns in the new incremental slice  nothing will be sent");
     if (!skipIncremental) {
       await saveState(sessionId, { capturedTurnCount: allTurns.length });
       dim("  State updated (assistant-only turns marked as seen)");
@@ -426,7 +426,7 @@ async function main() {
     process.exit(0);
   }
 
-  // ── Stage 4: shouldCapture decisions ──
+  //  Stage 4: shouldCapture decisions 
   header("shouldCapture Decisions");
   for (let i = 0; i < captureTurns.length; i++) {
     const turn = captureTurns[i];
@@ -452,16 +452,16 @@ async function main() {
       await saveState(sessionId, { capturedTurnCount: allTurns.length });
       dim("  State updated (turns marked as seen)");
     }
-    console.log("\nPipeline stopped — combined text did not pass shouldCapture.");
+    console.log("\nPipeline stopped  combined text did not pass shouldCapture.");
     process.exit(0);
   }
 
-  // ── Stage 5: Text sent to OpenViking ──
+  //  Stage 5: Text sent to OpenViking 
   header("Text Sent to OpenViking");
   console.log(preview(combinedDecision.text, 500));
   dim(`\n  (total length: ${combinedDecision.text.length} chars)`);
 
-  // ── Stage 6 + 7: Session pipeline + extracted memories ──
+  //  Stage 6 + 7: Session pipeline + extracted memories 
   const result = await captureToOpenViking(combinedDecision.text);
 
   // Update state
@@ -473,7 +473,7 @@ async function main() {
   // Final summary
   header("Summary");
   if (result.ok) {
-    ok(`Pipeline completed — ${result.count} memor${result.count === 1 ? "y" : "ies"} extracted from ${captureTurns.length} captured turn${captureTurns.length === 1 ? "" : "s"}`);
+    ok(`Pipeline completed  ${result.count} memor${result.count === 1 ? "y" : "ies"} extracted from ${captureTurns.length} captured turn${captureTurns.length === 1 ? "" : "s"}`);
   } else {
     fail(`Pipeline failed: ${result.reason}`);
     process.exit(1);

@@ -6,7 +6,7 @@
  *   viking://user/<space>/memories/preferences/   (ls with abstracts)
  *   viking://user/<space>/memories/entities/      (ls with abstracts)
  *
- * Budget enforced via the CJK-aware estimateTokens() below — codepoint >=
+ * Budget enforced via the CJK-aware estimateTokens() below  codepoint >=
  * 0x3000 counts at 1.5 tokens, else chars/4. The estimator is exported so
  * callers (e.g. session-start.mjs) can log token counts that match what
  * the budget logic actually sees.
@@ -53,15 +53,15 @@ async function resolveUserSpace(fetchJSON) {
 
 /**
  * Token estimate that splits CJK from the rest. The rest of the plugin uses a
- * flat chars/4 heuristic, which silently undercounts CJK content by 4-6× and
+ * flat chars/4 heuristic, which silently undercounts CJK content by 4-6 and
  * makes a "5000 token budget" really worth ~1k real tokens for Chinese text.
  *
  * Rule:
- *   - codepoint >= 0x3000 → CJK / Hiragana / Katakana / Hangul / CJK
+ *   - codepoint >= 0x3000  CJK / Hiragana / Katakana / Hangul / CJK
  *     punctuation / fullwidth ASCII; counted at 1.5 tokens/char (empirical
  *     average for cl100k_base on Chinese; Claude's tokenizer is in the same
  *     ballpark).
- *   - everything else → chars/4 (the standard English-ish heuristic).
+ *   - everything else  chars/4 (the standard English-ish heuristic).
  *
  * Single linear pass, no dependencies. Errs on the side of overcounting CJK
  * by ~10-20% in the worst case (some common Chinese phrases compress better
@@ -80,7 +80,7 @@ export function estimateTokens(text) {
 /**
  * Convert a token budget to a max-chars budget that respects this content's
  * actual CJK density. Avoids the chars/4 trap where a "5000 token" sub-cap
- * yields 20000 chars of pure-CJK text → 30000 actual tokens (6× over).
+ * yields 20000 chars of pure-CJK text  30000 actual tokens (6 over).
  *
  * For an empty/missing string, returns 0.
  */
@@ -134,7 +134,7 @@ async function lsDir(fetchJSON, dirUri) {
  * When profile exceeds its sub-cap, keep the head (identity block + first
  * timeline events) and the tail (most-recent events), drop the middle. This
  * preserves both stable identity facts (top of file) and most-recent activity
- * (bottom of file) — only the noisy middle timeline is sacrificed.
+ * (bottom of file)  only the noisy middle timeline is sacrificed.
  *
  * Layout:
  *   <first HEAD_LINES lines>
@@ -147,7 +147,7 @@ async function lsDir(fetchJSON, dirUri) {
  */
 function elideProfile(content, maxTokens) {
   // Compute char budget from token budget using *this* content's CJK density,
-  // not chars/4 — otherwise the truncated string can still blow the token cap
+  // not chars/4  otherwise the truncated string can still blow the token cap
   // for CJK-heavy profiles (Copilot review point).
   const maxChars = Math.max(400, tokensToCharsBudget(content, maxTokens));
   if (estimateTokens(content) <= maxTokens) return content;
@@ -196,7 +196,7 @@ function formatListing(headerUri, entries, budgetTokens) {
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
     const desc = e.abstract
-      ? ` — ${e.abstract.replace(/\s+/g, " ").slice(0, 200)}`
+      ? `  ${e.abstract.replace(/\s+/g, " ").slice(0, 200)}`
       : "";
     const line = `    - ${e.name}${desc}`;
     const tokens = estimateTokens(line);
@@ -223,7 +223,7 @@ function formatListing(headerUri, entries, budgetTokens) {
  *
  * Returns null when neither profile.md nor either listing has any content.
  * The returned `block` is just the inner <user-profile>/<available-memories>
- * payload — the caller wraps it in <openviking-context source="...">.
+ * payload  the caller wraps it in <openviking-context source="...">.
  *
  * @param {Function} fetchJSON  ov-session.mjs:makeFetchJSON closure
  * @param {number} totalBudgetTokens  chars/4 budget, total for the whole block

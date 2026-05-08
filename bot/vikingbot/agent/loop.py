@@ -442,11 +442,9 @@ class AgentLoop:
         start_time = time.time()
         long_running_notified = False
 
-        # 监控处理时长，每50秒发送处理中提示事件
         async def check_long_running():
             nonlocal long_running_notified
             tick_count = 0
-            # 最多发送7次提示
             max_ticks = 7
 
             while not long_running_notified and tick_count < max_ticks:
@@ -457,7 +455,6 @@ class AgentLoop:
                     message_id = msg.metadata.get("message_id")
                     if message_id:
                         try:
-                            # 发送处理中tick事件，对应channel会自行处理展示逻辑
                             await self.bus.publish_outbound(
                                 OutboundMessage(
                                     session_key=msg.session_key,
@@ -513,14 +510,14 @@ class AgentLoop:
                 if not self._check_cmd_auth(msg):
                     return OutboundMessage(
                         session_key=msg.session_key,
-                        content="🐈 Sorry, you are not authorized to use this command.",
+                        content=" Sorry, you are not authorized to use this command.",
                         metadata=msg.metadata,
                     )
                 session.clear()
                 await self.sessions.save(session)
                 return OutboundMessage(
                     session_key=msg.session_key,
-                    content="🐈 New session started. Session history droped.",
+                    content=" New session started. Session history droped.",
                     metadata=msg.metadata,
                 )
             elif cmd == "/compact":
@@ -528,7 +525,7 @@ class AgentLoop:
                 if not self._check_cmd_auth(msg):
                     return OutboundMessage(
                         session_key=msg.session_key,
-                        content="🐈 Sorry, you are not authorized to use this command.",
+                        content=" Sorry, you are not authorized to use this command.",
                         metadata=msg.metadata,
                     )
                 session_clone = session.clone()
@@ -538,14 +535,14 @@ class AgentLoop:
                 await self._safe_consolidate_memory(session_clone, archive_all=True)
                 return OutboundMessage(
                     session_key=msg.session_key,
-                    content="🐈 New session started. Memory consolidated.",
+                    content=" New session started. Memory consolidated.",
                     metadata=msg.metadata,
                 )
             if cmd == "/remember":
                 if not self._check_cmd_auth(msg):
                     return OutboundMessage(
                         session_key=msg.session_key,
-                        content="🐈 Sorry, you are not authorized to use this command.",
+                        content=" Sorry, you are not authorized to use this command.",
                         metadata=msg.metadata,
                     )
                 if ov_tools_enable:
@@ -559,7 +556,7 @@ class AgentLoop:
             if cmd == "/help":
                 return OutboundMessage(
                     session_key=msg.session_key,
-                    content="🐈 vikingbot commands:\n/new — Start a new conversation\n/remember — Submit current session to memories and start new session\n/help — Show available commands",
+                    content=" vikingbot commands:\n/new  Start a new conversation\n/remember  Submit current session to memories and start new session\n/help  Show available commands",
                     metadata=msg.metadata,
                 )
 

@@ -559,8 +559,8 @@ const contextEnginePlugin = {
         `(raw plugins.entries.openviking.config.agent_prefix=${JSON.stringify(rawAgentId ?? "(missing)")}; ` +
         `${
           cfg.agent_prefix
-            ? 'non-empty → X-OpenViking-Agent is <agent_prefix>_<ctx.agentId> when hooks expose session agent, or <agent_prefix>_main when ctx.agentId is unknown'
-            : 'empty → X-OpenViking-Agent follows OpenClaw ctx.agentId per session, or "main" when ctx.agentId is unknown'
+            ? 'non-empty  X-OpenViking-Agent is <agent_prefix>_<ctx.agentId> when hooks expose session agent, or <agent_prefix>_main when ctx.agentId is unknown'
+            : 'empty  X-OpenViking-Agent follows OpenClaw ctx.agentId per session, or "main" when ctx.agentId is unknown'
         })`,
     );
     verboseRoutingInfo(
@@ -987,7 +987,6 @@ const mergeFindResults = (results: FindResult[]): FindResult => {
 
           let result;
           if (targetUri) {
-            // 如果指定了目标 URI，只检索该位置
             result = await recallClient.find(
               query,
               {
@@ -1371,7 +1370,7 @@ const mergeFindResults = (results: FindResult[]): FindResult => {
               return {
                 content: [{
                   type: "text",
-                  text: `No matches found for "${query}". Try a different keyword — ` +
+                  text: `No matches found for "${query}". Try a different keyword  ` +
                     "the original conversation may use different wording than the question. " +
                     "Try synonyms, related terms, or shorter fragments.",
                 }],
@@ -1385,7 +1384,7 @@ const mergeFindResults = (results: FindResult[]): FindResult => {
             const blocks = shown.map((m, i) => {
               const archiveTag = m.uri.match(/archive_\d+/)?.[0] ?? "unknown";
               const truncated = m.content.length > MAX_LINE_LEN
-                ? m.content.slice(0, MAX_LINE_LEN) + "…(truncated)"
+                ? m.content.slice(0, MAX_LINE_LEN) + "(truncated)"
                 : m.content;
               return `## Match ${i + 1}: ${archiveTag} (line ${m.line})\n${truncated}`;
             });
@@ -1569,7 +1568,7 @@ const mergeFindResults = (results: FindResult[]): FindResult => {
         return contextEngineRef;
       });
       api.logger.info(
-        "openviking: registered context-engine (assemble=archive+active+auto-recall, afterTurn=auto-capture, session→OV id=uuid-or-sha256 + diag/Phase2 options)",
+        "openviking: registered context-engine (assemble=archive+active+auto-recall, afterTurn=auto-capture, sessionOV id=uuid-or-sha256 + diag/Phase2 options)",
       );
     } else {
       api.logger.warn(

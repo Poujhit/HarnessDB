@@ -232,7 +232,7 @@ class ParserRegistry:
         if is_potential_path:
             path = Path(source)
             if path.exists():
-                # Directory → route to DirectoryParser
+                # Directory  route to DirectoryParser
                 if path.is_dir():
                     dir_parser = self._parsers.get("directory")
                     if dir_parser:

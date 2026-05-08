@@ -31,14 +31,14 @@ def create_dashboard_tab():
         from vikingbot import __version__
 
         config = load_config()
-        gr.Markdown("# ⚓ Vikingbot Console")
+        gr.Markdown("#  Vikingbot Console")
         gr.Markdown(f"""
         | Status | Value |
         |--------|-------|
-        | 🟢 Status | Running |
-        | 📦 Version | {__version__} |
-        | 📁 Config Path | {str(get_config_path())} |
-        | 🖥️ Workspace Path | {str(config.workspace_path)} |
+        |  Status | Running |
+        |  Version | {__version__} |
+        |  Config Path | {str(get_config_path())} |
+        |  Workspace Path | {str(config.workspace_path)} |
         """)
 
 
@@ -272,9 +272,9 @@ def create_config_tabs():
 
             config = Config(**config_dict)
             save_config(config)
-            return "✓ Config saved successfully! Please restart the gateway service for changes to take effect."
+            return " Config saved successfully! Please restart the gateway service for changes to take effect."
         except Exception as e:
-            return f"✗ Error: {str(e)}"
+            return f" Error: {str(e)}"
 
     save_btn.click(fn=save_config_fn, inputs=all_components, outputs=status_msg)
 

@@ -20,7 +20,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_LOCAL_MODEL_CACHE_DIR = "~/.cache/openviking/models"
 DEFAULT_LOCAL_DENSE_MODEL = "bge-small-zh-v1.5-f16"
-DEFAULT_BGE_ZH_QUERY_INSTRUCTION = "为这个句子生成表示以用于检索相关文章："
+DEFAULT_BGE_ZH_QUERY_INSTRUCTION = ""
 
 
 @dataclass(frozen=True)

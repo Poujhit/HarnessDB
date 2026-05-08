@@ -279,7 +279,7 @@ class ImageGenerationTool(Tool):
 
             images_dir = get_data_path() / "images"
             images_dir.mkdir(exist_ok=True)
-            saved_paths = ["生成图片："]
+            saved_paths = [""]
             saved_filenames = []
 
             for img in images:
@@ -306,7 +306,7 @@ class ImageGenerationTool(Tool):
 
             result = "\n".join(saved_paths)
             if sent_to_user:
-                result += "\n（已发送给用户）"
+                result += "\n"
 
             return result
 

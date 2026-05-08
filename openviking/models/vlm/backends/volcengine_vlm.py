@@ -154,7 +154,6 @@ class VolcEngineVLM(OpenAIVLM):
             kwargs["tools"] = tools
             kwargs["tool_choice"] = tool_choice or "auto"
 
-        # 用 tracer.info 打印请求
         tracer.info(f"request: {json.dumps(kwargs_messages, ensure_ascii=False, indent=2)}")
         if tools:
             tracer.info(f"tools: {json.dumps([t['function']['name'] for t in tools], ensure_ascii=False)}")

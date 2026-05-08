@@ -18,7 +18,7 @@ describe("sanitizeUserTextForCapture", () => {
     expect(result).toContain("world");
   });
 
-  it("strips metadata JSON blocks with ≥3 metadata keys", () => {
+  it("strips metadata JSON blocks with 3 metadata keys", () => {
     const input = 'prefix ```json\n{"session":"s1","userId":"u1","agentId":"a1","channel":"ch"}\n``` suffix';
     const result = sanitizeUserTextForCapture(input);
     expect(result).not.toContain("session");
@@ -61,49 +61,49 @@ describe("sanitizeUserTextForCapture", () => {
 });
 
 describe("getCaptureDecision", () => {
-  it("semantic mode: normal text → shouldCapture=true", () => {
-    const result = getCaptureDecision("我喜欢用 Python 写代码，平时也用 Go", "semantic", 24000);
+  it("semantic mode: normal text  shouldCapture=true", () => {
+    const result = getCaptureDecision(" Python  Go", "semantic", 24000);
     expect(result.shouldCapture).toBe(true);
     expect(result.reason).toContain("semantic");
   });
 
-  it("keyword mode: no trigger word → shouldCapture=false", () => {
-    const result = getCaptureDecision("今天天气不错啊，适合出去走走散步放松一下心情", "keyword", 24000);
+  it("keyword mode: no trigger word  shouldCapture=false", () => {
+    const result = getCaptureDecision("", "keyword", 24000);
     expect(result.shouldCapture).toBe(false);
   });
 
-  it("keyword mode: '记住' trigger → shouldCapture=true", () => {
-    const result = getCaptureDecision("记住我的名字叫张三，我是工程师", "keyword", 24000);
+  it("keyword mode: '' trigger  shouldCapture=true", () => {
+    const result = getCaptureDecision("", "keyword", 24000);
     expect(result.shouldCapture).toBe(true);
     expect(result.reason).toContain("matched_trigger");
   });
 
-  it("question-only text → shouldCapture=false", () => {
-    const result = getCaptureDecision("这是什么？", "semantic", 24000);
+  it("question-only text  shouldCapture=false", () => {
+    const result = getCaptureDecision("", "semantic", 24000);
     expect(result.shouldCapture).toBe(false);
     expect(result.reason).toBe("question_text");
   });
 
-  it("command text → shouldCapture=false", () => {
+  it("command text  shouldCapture=false", () => {
     const result = getCaptureDecision("/help clear all the sessions and reset everything now", "semantic", 24000);
     expect(result.shouldCapture).toBe(false);
     expect(result.reason).toBe("command_text");
   });
 
-  it("text exceeding captureMaxLength → shouldCapture=false", () => {
+  it("text exceeding captureMaxLength  shouldCapture=false", () => {
     const longText = "a".repeat(25000);
     const result = getCaptureDecision(longText, "semantic", 24000);
     expect(result.shouldCapture).toBe(false);
     expect(result.reason).toBe("length_out_of_range");
   });
 
-  it("empty text → shouldCapture=false", () => {
+  it("empty text  shouldCapture=false", () => {
     const result = getCaptureDecision("", "semantic", 24000);
     expect(result.shouldCapture).toBe(false);
     expect(result.reason).toBe("empty_text");
   });
 
-  it("very short text (below minLength) → shouldCapture=false", () => {
+  it("very short text (below minLength)  shouldCapture=false", () => {
     const result = getCaptureDecision("ok", "semantic", 24000);
     expect(result.shouldCapture).toBe(false);
     expect(result.reason).toBe("length_out_of_range");
@@ -117,14 +117,14 @@ describe("getCaptureDecision", () => {
     expect(result.reason).toContain("semantic");
   });
 
-  it("non-content text (only punctuation/symbols) → shouldCapture=false", () => {
-    // Needs enough punctuation chars to pass the minLength check (≥10 for non-CJK)
+  it("non-content text (only punctuation/symbols)  shouldCapture=false", () => {
+    // Needs enough punctuation chars to pass the minLength check (10 for non-CJK)
     const result = getCaptureDecision("!!! --- ??? *** +++ === ~~~", "semantic", 24000);
     expect(result.shouldCapture).toBe(false);
     expect(result.reason).toBe("non_content_text");
   });
 
-  it("relevant-memories only → shouldCapture=false with injected reason", () => {
+  it("relevant-memories only  shouldCapture=false with injected reason", () => {
     const result = getCaptureDecision("<relevant-memories>some memory</relevant-memories>", "semantic", 24000);
     expect(result.shouldCapture).toBe(false);
     expect(result.reason).toBe("injected_memory_context_only");
@@ -269,25 +269,25 @@ describe("pickRecentUniqueTexts", () => {
 });
 
 describe("looksLikeQuestionOnlyText", () => {
-  it("pure question → true", () => {
+  it("pure question  true", () => {
     expect(looksLikeQuestionOnlyText("what is this?")).toBe(true);
   });
 
-  it("question with memory intent → false", () => {
-    expect(looksLikeQuestionOnlyText("记住这个重要的事情，好吗？")).toBe(false);
+  it("question with memory intent  false", () => {
+    expect(looksLikeQuestionOnlyText("")).toBe(false);
   });
 
-  it("long text with question mark → false (exceeds 280 chars)", () => {
+  it("long text with question mark  false (exceeds 280 chars)", () => {
     const longText = "a".repeat(300) + "?";
     expect(looksLikeQuestionOnlyText(longText)).toBe(false);
   });
 
-  it("multi-speaker text with question → false", () => {
+  it("multi-speaker text with question  false", () => {
     const text = "Alice: what do you think?\nBob: I think it's fine";
     expect(looksLikeQuestionOnlyText(text)).toBe(false);
   });
 
-  it("text without question cue → false", () => {
+  it("text without question cue  false", () => {
     // "is" matches QUESTION_CUE_RE, so use text without any question cue words
     expect(looksLikeQuestionOnlyText("hello world good morning")).toBe(false);
   });

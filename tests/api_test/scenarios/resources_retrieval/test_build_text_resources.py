@@ -11,18 +11,18 @@ from build_test_helpers import (
 
 
 class TestBuildTextResources:
-    """TC-B02, B15 文本类资源构建测试（快速用例，≤20s）"""
+    """TC-B02, B15 20s"""
 
     def test_build_markdown_file(self, api_client):
-        """TC-B02 Markdown文件构建：验证 .md 文件添加后 heading 结构保留为子节点"""
+        """TC-B02 Markdown .md  heading """
         random_id = str(uuid.uuid4())[:8]
         unique_keyword = f"md_keyword_{random_id}"
         content = (
-            f"# Markdown测试标题 {random_id}\n\n"
-            f"包含唯一关键词：{unique_keyword}\n\n"
-            f"## 第一节\n\n第一段内容。\n\n"
-            f"## 第二节\n\n第二段内容。\n\n"
-            f"### 子节\n\n子节内容。\n"
+            f"
+            f"{unique_keyword}\n\n"
+            f"
+            f"
+            f"
         )
 
         test_file_path, temp_dir = create_test_file(content=content, suffix=".md")
@@ -46,12 +46,12 @@ class TestBuildTextResources:
 
             assert_resource_indexed(api_client, root_uri, unique_keyword)
 
-            print(f"✓ TC-B02 Markdown文件构建通过, root_uri: {root_uri}")
+            print(f" TC-B02 Markdown, root_uri: {root_uri}")
         finally:
             cleanup_temp_dir(temp_dir)
 
     def test_build_empty_file(self, api_client):
-        """TC-B15 空文件构建：验证空 .txt 文件添加不崩溃并返回合理结果"""
+        """TC-B15  .txt """
         test_file_path, temp_dir = create_test_file(content="", suffix=".txt")
         try:
             response = api_client.add_resource(path=test_file_path, wait=True)
@@ -59,7 +59,7 @@ class TestBuildTextResources:
 
             data = response.json()
             assert data.get("status") in ("ok", "error"), (
-                f"空文件构建应返回 ok 或 error, 实际: {data.get('status')}"
+                f" ok  error, : {data.get('status')}"
             )
 
             if data.get("status") == "ok":
@@ -68,6 +68,6 @@ class TestBuildTextResources:
                 if root_uri:
                     assert_root_uri_valid(root_uri)
 
-            print("✓ TC-B15 空文件构建通过")
+            print(" TC-B15 ")
         finally:
             cleanup_temp_dir(temp_dir)

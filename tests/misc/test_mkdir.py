@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
-"""Tests for VikingFS.mkdir() — verifies the target directory is actually created."""
+"""Tests for VikingFS.mkdir()  verifies the target directory is actually created."""
 
 import contextvars
 import os

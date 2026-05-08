@@ -19,7 +19,7 @@ from openviking_cli.utils.logger import get_logger
 logger = get_logger(__name__)
 
 
-# Max stream size to read (50MB) — prevents DoS from crafted files
+# Max stream size to read (50MB)  prevents DoS from crafted files
 _MAX_STREAM_SIZE = 50 * 1024 * 1024
 # Max character count sanity cap for ccpText
 _MAX_CCP_TEXT = 10_000_000
@@ -64,7 +64,7 @@ class LegacyDocParser(BaseParser):
     async def parse_content(
         self, content: str, source_path: Optional[str] = None, instruction: str = "", **kwargs
     ) -> ParseResult:
-        """Parse content string — delegates to MarkdownParser."""
+        """Parse content string  delegates to MarkdownParser."""
         result = await self._md_parser.parse_content(
             content, source_path, instruction=instruction, **kwargs
         )
@@ -122,14 +122,14 @@ class LegacyDocParser(BaseParser):
         if len(word_doc) < 0x01A8:
             raise ValueError(f"WordDocument stream too small ({len(word_doc)} bytes)")
 
-        # Check FIB version (nFib at offset 0x0002) — require Word 97+ (0x00C1+)
+        # Check FIB version (nFib at offset 0x0002)  require Word 97+ (0x00C1+)
         nfib = struct.unpack_from("<H", word_doc, 0x0002)[0]
         if nfib < 0x00C1:
             raise ValueError(f"Unsupported Word version (nFib=0x{nfib:04X}), need Word 97+")
 
         # Read FIB flags at offset 0x000A
         # Bit 9: table stream selector (0Table vs 1Table)
-        # Bit 8: fComplex (complex fast-saved format — does not affect encoding)
+        # Bit 8: fComplex (complex fast-saved format  does not affect encoding)
         flags = struct.unpack_from("<H", word_doc, 0x000A)[0]
         is_1table = bool(flags & 0x0200)
         table_stream_name = "1Table" if is_1table else "0Table"
@@ -235,7 +235,7 @@ class LegacyDocParser(BaseParser):
 
         # Calculate number of pieces: (lcb_pcd - 4) / (4 + 8) per piece,
         # but CPs are (n+1)*4 bytes + n*8 bytes = lcb_pcd
-        # So: 4*(n+1) + 8*n = lcb_pcd → 12n + 4 = lcb_pcd → n = (lcb_pcd - 4) / 12
+        # So: 4*(n+1) + 8*n = lcb_pcd  12n + 4 = lcb_pcd  n = (lcb_pcd - 4) / 12
         n_pieces = (lcb_pcd - 4) // 12
         if n_pieces <= 0:
             return self._simple_text_extract(word_doc, ccp_text)

@@ -76,7 +76,7 @@ class HierarchicalRetriever:
         # Use rerank threshold if available, otherwise use a default
         self.threshold = rerank_config.threshold if rerank_config else 0
 
-        # Initialize rerank client — all providers go through unified dispatch
+        # Initialize rerank client  all providers go through unified dispatch
         if rerank_config and rerank_config.is_available():
             self._rerank_client = RerankClient.from_config(rerank_config)
             provider = rerank_config._effective_provider()
@@ -113,7 +113,6 @@ class HierarchicalRetriever:
         # Use custom threshold or default threshold
         effective_threshold = score_threshold if score_threshold is not None else self.threshold
 
-        # 创建 proxy 包装器，绑定当前 ctx
         vector_proxy = VikingDBManagerProxy(self.vector_store, ctx)
 
         target_dirs = [d for d in (query.target_directories or []) if d]
@@ -179,7 +178,6 @@ class HierarchicalRetriever:
             mode=mode,
         )
 
-        # 从 global_results 中提取 level 2 的文件作为初始候选者
         initial_candidates = [r for r in global_results if r.get("level", 2) == 2]
 
         initial_candidates = self._prepare_initial_candidates(
@@ -307,13 +305,11 @@ class HierarchicalRetriever:
             docs = [str(r.get("abstract", "")) for r in global_results]
             query_scores = self._rerank_scores(query, docs, default_scores)
             for i, r in enumerate(global_results):
-                # 只添加非 level 2 的项目到起始点
                 if r.get("level", 2) != 2:
                     points.append((r["uri"], query_scores[i]))
                     seen.add(r["uri"])
         else:
             for r in global_results:
-                # 只添加非 level 2 的项目到起始点
                 if r.get("level", 2) != 2:
                     points.append((r["uri"], r["_score"]))
                     seen.add(r["uri"])
@@ -394,12 +390,10 @@ class HierarchicalRetriever:
         prev_topk_uris: set = set()
         convergence_rounds = 0
 
-        # 添加初始候选者（level 2 文件）
         if initial_candidates:
             for r in initial_candidates:
                 uri = r.get("uri", "")
                 if uri:
-                    # 只添加 level 2 的文件
                     if r.get("level", 2) == 2:
                         score = r.get("_score", 0.0)
                         if not passes_threshold(score):

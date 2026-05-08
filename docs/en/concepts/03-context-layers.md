@@ -99,7 +99,7 @@ content = client.read("viking://resources/docs/auth/oauth.md")
 ### Generation Order
 
 ```
-Leaf nodes → Parent directories → Root (bottom-up)
+Leaf nodes  Parent directories  Root (bottom-up)
 ```
 
 Child directory L0s are aggregated into parent L1, forming hierarchical navigation.
@@ -110,12 +110,12 @@ Each directory follows a unified file structure:
 
 ```
 viking://resources/docs/auth/
-├── .abstract.md          # L0: ~100 tokens
-├── .overview.md          # L1: ~1k tokens
-├── .relations.json       # Related resources
-├── oauth.md              # L2: Full content
-├── jwt.md                # L2: Full content
-└── api-keys.md           # L2: Full content
+ .abstract.md          # L0: ~100 tokens
+ .overview.md          # L1: ~1k tokens
+ .relations.json       # Related resources
+ oauth.md              # L2: Full content
+ jwt.md                # L2: Full content
+ api-keys.md           # L2: Full content
 ```
 
 ## Multimodal Support
@@ -144,18 +144,18 @@ Directory Structure
 
 ```
 ...
-└── Chapter 3 Developer Notes/
-    ├── .abstract.md
-    ├── .overview.md
-    ├── content.md
-    └── Video Attachment 1 - Developer Notes/              ← Recursive expansion of attachment info
-        ├── .abstract.md
-        ├── .overview.md
-        ├── audio_and_subtitles.md
-        ├── developer_training.mp4
-        └── video_segments/
-            ├── developer_training_0s-30s.mp4
-            └── developer_training_30s-60s.mp4
+ Chapter 3 Developer Notes/
+     .abstract.md
+     .overview.md
+     content.md
+     Video Attachment 1 - Developer Notes/               Recursive expansion of attachment info
+         .abstract.md
+         .overview.md
+         audio_and_subtitles.md
+         developer_training.mp4
+         video_segments/
+             developer_training_0s-30s.mp4
+             developer_training_30s-60s.mp4
 ```
 
 

@@ -6,8 +6,8 @@ from openviking.session.memory_deduplicator import MemoryDeduplicator
 
 class TestExtractFacetKey:
     def test_extract_with_chinese_colon(self):
-        result = MemoryDeduplicator._extract_facet_key("饮食偏好：喜欢吃苹果和草莓")
-        assert result == "饮食偏好"
+        result = MemoryDeduplicator._extract_facet_key("")
+        assert result == ""
 
     def test_extract_with_english_colon(self):
         result = MemoryDeduplicator._extract_facet_key("User preference: dark mode enabled")
@@ -18,7 +18,7 @@ class TestExtractFacetKey:
         assert result == "coding style"
 
     def test_extract_with_em_dash(self):
-        result = MemoryDeduplicator._extract_facet_key("Work schedule — remote on Fridays")
+        result = MemoryDeduplicator._extract_facet_key("Work schedule  remote on Fridays")
         assert result == "work schedule"
 
     def test_extract_with_no_separator_returns_prefix(self):

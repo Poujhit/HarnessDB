@@ -215,7 +215,7 @@ function add(a, b) {
     def test_imports(self):
         sk = self.e.extract("app.js", self.SAMPLE)
         assert "react" in sk.imports
-        # both import statements point to "react" — should be deduplicated
+        # both import statements point to "react"  should be deduplicated
         assert sk.imports.count("react") == 1
 
     def test_class_extracted(self):
@@ -350,7 +350,7 @@ func (s *Server) Start() error {
     def test_method_receiver_not_params(self):
         sk = self.e.extract("main.go", self.SAMPLE)
         fns = {f.name: f for f in sk.functions}
-        # (s *Server) is the receiver, not a parameter — must not appear in params
+        # (s *Server) is the receiver, not a parameter  must not appear in params
         assert "s *Server" not in fns["Start"].params
         assert fns["Start"].return_type == "error"
 
@@ -892,7 +892,7 @@ typedef struct {
         assert "Color" in names
 
     def test_typedef_struct_named_tag(self):
-        # typedef struct Node { ... } Node; — tag and alias are the same
+        # typedef struct Node { ... } Node;  tag and alias are the same
         code = """
 typedef struct Node {
     int value;
@@ -971,7 +971,7 @@ int create(int flags);
         assert "create" in fns
 
     def test_declaration_and_definition_both_extracted(self):
-        # Forward declaration + definition in the same file — both appear in skeleton
+        # Forward declaration + definition in the same file  both appear in skeleton
         code = """
 /* Forward declaration */
 int add(int a, int b);
@@ -1204,7 +1204,7 @@ end
 
 
 # ---------------------------------------------------------------------------
-# Skeleton.to_text() — verbose vs compact
+# Skeleton.to_text()  verbose vs compact
 # ---------------------------------------------------------------------------
 
 
@@ -1424,7 +1424,7 @@ class TestASTExtractorDispatch:
         # empty content for supported language
         result = self.extractor.extract_skeleton("empty.py", "")
         assert result is None or isinstance(result, str)
-        # unsupported extension → None, no exception
+        # unsupported extension  None, no exception
         result = self.extractor.extract_skeleton("file.xyz123", "\x00\x01\x02binary")
         assert result is None
 

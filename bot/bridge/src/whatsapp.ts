@@ -76,7 +76,7 @@ export class WhatsAppClient {
 
       if (qr) {
         // Display QR code in terminal
-        console.log('\n📱 Scan this QR code with WhatsApp (Linked Devices):\n');
+        console.log('\n Scan this QR code with WhatsApp (Linked Devices):\n');
         qrcode.generate(qr, { small: true });
         this.options.onQR(qr);
       }
@@ -97,7 +97,7 @@ export class WhatsAppClient {
           }, 5000);
         }
       } else if (connection === 'open') {
-        console.log('✅ Connected to WhatsApp');
+        console.log(' Connected to WhatsApp');
         this.options.onStatus('connected');
       }
     });

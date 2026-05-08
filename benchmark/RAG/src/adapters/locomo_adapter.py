@@ -143,10 +143,10 @@ class LocomoAdapter(BaseAdapter):
                 
                 if img_url and blip_caption:
                     if len(img_url) == 1:
-                        image_suffix = f"[Attached image：{blip_caption}]"
+                        image_suffix = f"[Attached image{blip_caption}]"
                     else:
                         for i, caption in enumerate([blip_caption] * len(img_url)):
-                            image_suffix += f"[Attached image {i+1}：{caption}]"
+                            image_suffix += f"[Attached image {i+1}{caption}]"
                 
                 dia_suffix = f" [{raw_id}]" if raw_id else ""
                 

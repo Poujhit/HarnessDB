@@ -1,8 +1,8 @@
 # OAuth 2.1 Guide
 
 OpenViking server ships a native OAuth 2.1 implementation. Any client that
-needs OAuth — including MCP clients (Claude.ai, Claude Desktop, ChatGPT,
-Cursor) and any future first-party browser app — can authorize against the
+needs OAuth  including MCP clients (Claude.ai, Claude Desktop, ChatGPT,
+Cursor) and any future first-party browser app  can authorize against the
 server directly, without a third-party proxy. The protocol surface (DCR,
 authorize, token, metadata) is provided by the official `mcp.server.auth`
 SDK and is otherwise standards-compliant OAuth 2.1, so non-MCP OAuth clients
@@ -15,7 +15,7 @@ work just as well.
 > [Public Access Guide](12-public-access.md) for how to set up HTTPS with
 > Caddy or nginx.
 
-1. **Set up HTTPS** — follow [Public Access Guide](12-public-access.md) to
+1. **Set up HTTPS**  follow [Public Access Guide](12-public-access.md) to
    get `https://ov.your-domain.com` working (Caddy + `.env` +
    `docker compose up`).
 
@@ -27,11 +27,11 @@ work just as well.
 
 3. **Restart** (`docker compose restart openviking`).
 
-4. **Connect a client.** In Claude.ai → Connectors → Add, enter
+4. **Connect a client.** In Claude.ai  Connectors  Add, enter
    `https://ov.your-domain.com/mcp`. The browser will open an authorize page
    that displays a 6-character code; open
    `https://ov.your-domain.com/console`, sign in with your API key, paste
-   the code in Settings → "Authorize an MCP client", click Authorize. The
+   the code in Settings  "Authorize an MCP client", click Authorize. The
    browser flips back to Claude.ai and the connector is live.
 
 That's the whole production path. The rest of this guide explains why each
@@ -51,7 +51,7 @@ support removes:
 - The third-party trust boundary (the proxy operator can decrypt the upstream API key)
 - The copy-paste UX where users paste the API key into a browser textbox
 
-API-Key auth still works as before — OAuth layers on top.
+API-Key auth still works as before  OAuth layers on top.
 
 ---
 
@@ -62,22 +62,22 @@ than the original push flow). When an MCP client opens the browser to
 authorize:
 
 ```
-1.  MCP client    POST /mcp                 → 401 + WWW-Authenticate header
+1.  MCP client    POST /mcp                  401 + WWW-Authenticate header
 2.  MCP client    GET  /.well-known/oauth-protected-resource (RFC 9728)
 3.  MCP client    GET  /.well-known/oauth-authorization-server (RFC 8414)
 4.  MCP client    POST /register (Dynamic Client Registration, RFC 7591)
 5.  MCP client    GET  /authorize?... (browser redirect)
-6.  Server        →    /oauth/authorize/page?pending=...
+6.  Server            /oauth/authorize/page?pending=...
                        (page displays a 6-character code, e.g. "AB3X7K")
 7.  User          opens the OpenViking web console (already signed in)
-                  → Settings → "Authorize an MCP client" → enters AB3X7K → Authorize
+                   Settings  "Authorize an MCP client"  enters AB3X7K  Authorize
 8.  Server        marks the pending authorization as verified, binding the
                   console user's identity (account / user / role)
 9.  Page          polls /oauth/authorize/page/status, sees "approved",
                   redirects browser to the MCP client's redirect_uri with code
-10. MCP client    POST /token (PKCE S256) → access_token (ovat_...) +
+10. MCP client    POST /token (PKCE S256)  access_token (ovat_...) +
                   refresh_token (ovrt_...)
-11. MCP client    POST /mcp (Authorization: Bearer ovat_...) → tool list
+11. MCP client    POST /mcp (Authorization: Bearer ovat_...)  tool list
 ```
 
 The 6-character code is shown on the authorize page and **typed into the
@@ -85,7 +85,7 @@ console**, not the other way around. This means the user always confirms from
 an environment where they're already authenticated. If the console is on the
 same origin as the OAuth page (recommended deployment), the page can also
 detect the user's signed-in console session and offer a one-click "Quick
-authorize" button — but the click is still required, never automatic.
+authorize" button  but the click is still required, never automatic.
 
 A legacy "push" flow is also retained for CLI-driven scenarios: the console
 has a "Generate OTP" button, and `POST /api/v1/auth/otp` issues a one-time
@@ -97,7 +97,7 @@ passcode bound to the caller's API key.
 
 The fastest way to verify OAuth is wired correctly is on `127.0.0.1`. The MCP
 SDK accepts `http://127.0.0.1` and `http://localhost` as issuer URLs without
-HTTPS — but Claude.ai and Claude Desktop themselves require **public HTTPS**
+HTTPS  but Claude.ai and Claude Desktop themselves require **public HTTPS**
 endpoints, so this mode is only useful for local testing with tools like
 [MCP Inspector](https://github.com/modelcontextprotocol/inspector).
 
@@ -143,10 +143,10 @@ For Claude.ai / Claude Desktop on the public internet, see the
 ## Production deployment (HTTPS)
 
 OAuth 2.1 **requires HTTPS** for any non-localhost issuer. The
-[Public Access Guide](12-public-access.md) covers the full setup — Caddy,
-nginx, docker compose, CDN — in detail. The short version:
+[Public Access Guide](12-public-access.md) covers the full setup  Caddy,
+nginx, docker compose, CDN  in detail. The short version:
 
-1. Follow [Public Access Guide § Adding HTTPS](12-public-access.md#adding-https-for-public-access)
+1. Follow [Public Access Guide  Adding HTTPS](12-public-access.md#adding-https-for-public-access)
    to get `https://your-domain.com` serving port 1934 over TLS.
 2. Enable OAuth: `{ "oauth": { "enabled": true } }` in `ov.conf`.
 3. Restart: `docker compose restart openviking`.
@@ -161,11 +161,11 @@ Once HTTPS + OAuth are both up, connect clients as described below.
 
 ### Claude.ai (web)
 
-1. Settings → Connectors → **Add connector**.
+1. Settings  Connectors  **Add connector**.
 2. Enter `https://my.ov/mcp` as the server URL.
 3. Claude opens an authorize page in a popup; copy the 6-character code.
 4. Open <https://my.ov/console> in another tab (the popup also has a link).
-5. Sign in if needed → Settings → "Authorize an MCP client" → paste the code → **Authorize**.
+5. Sign in if needed  Settings  "Authorize an MCP client"  paste the code  **Authorize**.
 6. The popup automatically redirects back to Claude with a fresh access token.
 
 ### Claude Desktop / Claude Code
@@ -183,9 +183,9 @@ Claude.ai's once configured.
 
 ### ChatGPT (Codex, Plus, Enterprise)
 
-Connector setup is via Settings → Beta features → Custom Connectors. Enter
+Connector setup is via Settings  Beta features  Custom Connectors. Enter
 the MCP URL; ChatGPT discovers the OAuth endpoints from the
-`/.well-known/...` documents and walks the same authorize → token flow.
+`/.well-known/...` documents and walks the same authorize  token flow.
 
 ### Cursor
 
@@ -204,7 +204,7 @@ You can drive the entire flow without a real MCP client:
 curl -X POST -H "Content-Type: application/json" \
      -d '{"redirect_uris":["http://127.0.0.1:9999/cb"],"client_name":"test","token_endpoint_auth_method":"none"}' \
      https://my.ov/register
-# → {"client_id":"...", ...}
+#  {"client_id":"...", ...}
 
 # 2. PKCE pair
 VERIFIER=$(openssl rand -base64 64 | tr -d '=+/' | head -c 64)
@@ -224,7 +224,7 @@ curl -X POST -H "X-Api-Key: $API_KEY" -H "Content-Type: application/json" \
 curl -X POST \
      -d "grant_type=authorization_code&code=ovac_...&client_id=$CID&code_verifier=$VERIFIER&redirect_uri=http://127.0.0.1:9999/cb" \
      https://my.ov/token
-# → {"access_token":"ovat_...","refresh_token":"ovrt_...","expires_in":3600}
+#  {"access_token":"ovat_...","refresh_token":"ovrt_...","expires_in":3600}
 
 # 7. Call MCP with the access token.
 curl -X POST -H "Authorization: Bearer ovat_..." \
@@ -268,7 +268,7 @@ Environment variables:
 | Access token | `secrets.token_urlsafe(40)` | `ovat_` | 1 hour | SQLite (SHA-256 indexed) |
 | Refresh token | `secrets.token_urlsafe(40)` | `ovrt_` | 30 days | SQLite (SHA-256 indexed) |
 | Authorization code | `secrets.token_urlsafe(40)` | `ovac_` | 5 minutes | SQLite (SHA-256 indexed) |
-| Display code (page) | 6-char alphanumeric (no O/0/I/1) | — | 10 minutes | SQLite (`oauth_pending_authorizations`) |
+| Display code (page) | 6-char alphanumeric (no O/0/I/1) |  | 10 minutes | SQLite (`oauth_pending_authorizations`) |
 
 All tokens are opaque; OpenViking does **not** issue JWTs. There is no
 cryptographic key to manage on the server side. Token claims are looked up
@@ -278,9 +278,9 @@ from SQLite on every request, so revoking a token is a single `UPDATE`.
 
 Each issued token is bound to a single `(account_id, user_id, role)` triple
 recorded at authorization time. An OAuth token grants the same permissions
-as the API key that produced it — *not* more, *not* less.
+as the API key that produced it  *not* more, *not* less.
 
-### OAuth lifetime ≤ authorizing key lifetime
+### OAuth lifetime  authorizing key lifetime
 
 Every issued token additionally records the SHA-256 fingerprint of the API
 key whose holder authorized it. On every OAuth bearer request the server
@@ -289,7 +289,7 @@ The practical effects:
 
 - **Rotating** a user's API key (`regenerate_key`) immediately invalidates
   every OAuth access and refresh token previously issued under that user.
-  No manual revocation step is needed — the next bearer request gets a 401
+  No manual revocation step is needed  the next bearer request gets a 401
   asking the client to re-authorize.
 - **Removing** a user (`remove_user`) has the same effect: the fingerprint
   lookup returns `None` and all the user's OAuth tokens stop working.
@@ -339,13 +339,13 @@ to reduce confusion).
 
 Refresh tokens are one-shot. If you refresh and *both* the old and new
 refresh tokens get used (e.g. by a buggy client), the second one will be
-rejected and that token chain is revoked entirely (RFC 9700 §4.14). The
+rejected and that token chain is revoked entirely (RFC 9700 4.14). The
 client must restart the authorize flow.
 
 ### `WWW-Authenticate` header missing on `/mcp` 401
 
 The header is only emitted when an `oauth_provider` is registered on
-`app.state` — i.e. when `oauth.enabled = true`. Confirm with:
+`app.state`  i.e. when `oauth.enabled = true`. Confirm with:
 
 ```bash
 curl -i https://my.ov/mcp -d '{}' -H 'Content-Type: application/json' | grep -i www-authenticate
@@ -355,10 +355,10 @@ curl -i https://my.ov/mcp -d '{}' -H 'Content-Type: application/json' | grep -i 
 
 ## References
 
-- [Public Access & Reverse Proxy Guide](12-public-access.md) — HTTPS, Caddy, nginx, docker compose
-- [MCP Specification — Authorization](https://modelcontextprotocol.io/specification/2025-03-26/server/authorization)
-- [RFC 8414 — OAuth 2.0 Authorization Server Metadata](https://datatracker.ietf.org/doc/html/rfc8414)
-- [RFC 9728 — OAuth 2.0 Protected Resource Metadata](https://datatracker.ietf.org/doc/html/rfc9728)
-- [RFC 7591 — Dynamic Client Registration](https://datatracker.ietf.org/doc/html/rfc7591)
-- [RFC 7636 — PKCE](https://datatracker.ietf.org/doc/html/rfc7636)
+- [Public Access & Reverse Proxy Guide](12-public-access.md)  HTTPS, Caddy, nginx, docker compose
+- [MCP Specification  Authorization](https://modelcontextprotocol.io/specification/2025-03-26/server/authorization)
+- [RFC 8414  OAuth 2.0 Authorization Server Metadata](https://datatracker.ietf.org/doc/html/rfc8414)
+- [RFC 9728  OAuth 2.0 Protected Resource Metadata](https://datatracker.ietf.org/doc/html/rfc9728)
+- [RFC 7591  Dynamic Client Registration](https://datatracker.ietf.org/doc/html/rfc7591)
+- [RFC 7636  PKCE](https://datatracker.ietf.org/doc/html/rfc7636)
 - [OpenViking MCP Integration Guide](06-mcp-integration.md)

@@ -78,7 +78,7 @@ class FSService:
         uri = validate_viking_uri(uri)
 
         if simple:
-            # Only return URIs — skip expensive abstract fetching to save tokens
+            # Only return URIs  skip expensive abstract fetching to save tokens
             if recursive:
                 entries = await viking_fs.tree(
                     uri,

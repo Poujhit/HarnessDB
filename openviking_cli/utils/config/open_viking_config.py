@@ -133,7 +133,7 @@ class OpenVikingConfig(BaseModel):
     language_fallback: str = Field(
         default="en",
         description=(
-            "Deprecated. No longer used — detection falls back to 'en' when no language can be "
+            "Deprecated. No longer used  detection falls back to 'en' when no language can be "
             "inferred. Set output_language_override instead to pin an explicit language."
         ),
     )

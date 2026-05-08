@@ -9,10 +9,10 @@ description: >
   gateway restart, verification, plus multi-tenant root-key support, multi-instance, and uninstall.
   Trigger when the user says any of: "install OpenViking", "set up memory", "configure memory plugin",
   "add long-term memory", "connect to OpenViking server", "RAG", "semantic memory",
-  "帮我装 OpenViking", "配置记忆插件", "安装记忆功能", "接入 OpenViking", "我有一台 OpenViking 服务器".
-  The user does NOT need to know any CLI commands — the agent runs everything and only asks for a few values.
+  " OpenViking", "", "", " OpenViking", " OpenViking ".
+  The user does NOT need to know any CLI commands  the agent runs everything and only asks for a few values.
   This skill assumes the OpenViking server is already running. If the server is not ready, the skill
-  tells the user to contact their admin or set it up via the OpenViking docs — it does NOT install the server.
+  tells the user to contact their admin or set it up via the OpenViking docs  it does NOT install the server.
 version: 2.0.0
 metadata:
   openclaw:
@@ -20,7 +20,7 @@ metadata:
       bins:
         - node
         - openclaw
-  emoji: "🦣"
+  emoji: ""
   homepage: "https://github.com/volcengine/OpenViking"
 tags:
   - install
@@ -31,7 +31,7 @@ tags:
   - long-term-memory
 ---
 
-# Install OpenViking Memory — Agent Installation & Reference Skill
+# Install OpenViking Memory  Agent Installation & Reference Skill
 
 You are about to help a user install and configure the OpenViking memory plugin for OpenClaw.
 The user does NOT know how to use a terminal. You will collect a few values through natural conversation, then run **all** commands yourself using your shell tool.
@@ -40,20 +40,20 @@ The user does NOT know how to use a terminal. You will collect a few values thro
 
 This skill is split into two halves:
 
-- **Part 1 (STEP 0–10): Natural-language installation walkthrough.** Use this on first install or reconfigure.
+- **Part 1 (STEP 010): Natural-language installation walkthrough.** Use this on first install or reconfigure.
 - **Part 2: Reference.** Tools, config schema, multi-tenant, multi-instance, daily ops, uninstall, error recovery. Read on demand.
 
 > **Server scope.** This skill **does not** install the OpenViking server itself. It assumes the server is already running locally on `127.0.0.1:1933` or on another machine. If the user has no server, see "Server not ready" handling in STEP 5.
 
 ---
 
-# Part 1 — Natural-Language Installation Walkthrough
+# Part 1  Natural-Language Installation Walkthrough
 
 ## STEP 0: Detect Language
 
 If the user's first message contains Chinese characters, respond in **Chinese** throughout.
 Otherwise respond in **English**.
-All user-facing messages below have (CN)/(EN) variants — use the matching one.
+All user-facing messages below have (CN)/(EN) variants  use the matching one.
 
 Do NOT show this step to the user.
 
@@ -67,9 +67,9 @@ Run this command and remember the result. Do NOT show it to the user.
 uname -s 2>/dev/null || echo WINDOWS
 ```
 
-- Output contains `Darwin` → `OS=mac`
-- Output contains `Linux` → `OS=linux`
-- Output is `WINDOWS` or the command fails → `OS=windows`
+- Output contains `Darwin`  `OS=mac`
+- Output contains `Linux`  `OS=linux`
+- Output is `WINDOWS` or the command fails  `OS=windows`
 
 ---
 
@@ -84,14 +84,14 @@ openclaw --version
 
 **If `node` is missing:**
 
-> (CN) 你的系统没有安装 Node.js。OpenClaw 和 OpenViking 插件需要 Node.js >= 22。请先安装 Node.js，然后再回来找我。
+> (CN)  Node.jsOpenClaw  OpenViking  Node.js >= 22 Node.js
 > (EN) Node.js is not installed. OpenClaw and the OpenViking plugin require Node.js >= 22. Please install Node.js first, then come back.
 
 **Stop. Do NOT continue.**
 
 **If `openclaw` is missing:**
 
-> (CN) 你的系统没有安装 OpenClaw。请先安装 OpenClaw（>= 2026.4.8），然后再回来找我。
+> (CN)  OpenClaw OpenClaw>= 2026.4.8
 > (EN) OpenClaw is not installed. Please install OpenClaw (>= 2026.4.8) first, then come back.
 
 **Stop. Do NOT continue.**
@@ -104,21 +104,21 @@ If both exist, proceed to STEP 3 silently.
 
 Send this message:
 
-> (CN) 好，我来帮你接入 OpenViking 长期记忆。装好之后，我会自动记住对话里的重要信息，下次聊也能回忆起来。
+> (CN)  OpenViking 
 >
-> 我需要 3 条信息，不知道的可以问你的管理员：
-> 1. **OpenViking 服务地址** —— 例如 `https://ov.example.com` 或 `http://192.168.1.100:1933`，本机服务可以直接说"本机"
-> 2. **API Key** —— 用来鉴权；服务没开认证可以说"没有"
-> 3. **Agent 标识前缀**（可选） —— 用于区分多个 agent 的记忆命名空间，留空就用默认
+>  3 
+> 1. **OpenViking **   `https:
+> 2. **API Key**  ""
+> 3. **Agent **   agent 
 >
-> 先告诉我服务地址吧？
+> 
 
 > (EN) I'll set up OpenViking long-term memory for you. Once configured, I'll automatically remember important info from our chats and recall it later.
 >
 > I need 3 things (ask your admin if unsure):
-> 1. **OpenViking server URL** — e.g. `https://ov.example.com` or `http://192.168.1.100:1933`. For a local server, just say "local".
-> 2. **API Key** — for auth. Say "none" if the server has no auth.
-> 3. **Agent prefix** (optional) — used to namespace memories across agents. Leave blank for default.
+> 1. **OpenViking server URL**  e.g. `https://ov.example.com` or `http://192.168.1.100:1933`. For a local server, just say "local".
+> 2. **API Key**  for auth. Say "none" if the server has no auth.
+> 3. **Agent prefix** (optional)  used to namespace memories across agents. Leave blank for default.
 >
 > What's the server URL?
 
@@ -130,26 +130,26 @@ Collect 3 values through natural conversation. Be flexible: if the user gives se
 
 ### 4a. `BASE_URL` (REQUIRED)
 
-- "local" / "本机" / "localhost" → use `http://127.0.0.1:1933`.
-- `ov.example.com` without protocol → prepend `https://`.
+- "local" / "" / "localhost"  use `http://127.0.0.1:1933`.
+- `ov.example.com` without protocol  prepend `https://`.
 - Strip trailing `/`, `/health`, or `/api`.
 - After normalization must start with `http://` or `https://`.
 - If the user says they don't know, ask them to check with the admin or look at how the server was started. **Do NOT make up a URL.**
 
 ### 4b. `API_KEY` (OPTIONAL)
 
-> (CN) API Key 是什么？服务没开认证就直接说"没有"。
+> (CN) API Key ""
 > (EN) What's the API Key? Say "none" if the server has no auth.
 
-- "no" / "none" / "没有" / "空" / empty → `API_KEY=""` (you will skip the flag later).
+- "no" / "none" / "" / "" / empty  `API_KEY=""` (you will skip the flag later).
 - Otherwise store as-is.
 
 ### 4c. `AGENT_PREFIX` (OPTIONAL)
 
-> (CN) 想给这个 agent 一个记忆前缀吗？留空就用默认。只能用字母、数字、`_`、`-`。
+> (CN)  agent `_``-`
 > (EN) Want to set an agent prefix? Leave blank for the default. Letters, digits, `_`, `-` only.
 
-- Empty / "default" / "默认" → leave unset (plugin defaults to `""`).
+- Empty / "default" / ""  leave unset (plugin defaults to `""`).
 - Otherwise validate against `/^[A-Za-z0-9_-]+$/`. If invalid, ask again.
 
 ### 4d. (Conditional) Multi-Tenant Root-Key Fields
@@ -167,7 +167,7 @@ See **Reference: Multi-Tenant** for what these mean.
 
 Tell the user briefly:
 
-> (CN) 我先测一下能不能连上服务……
+> (CN) 
 > (EN) Let me test the connection to your server...
 
 Run:
@@ -189,7 +189,7 @@ Replace `BASE_URL` with the actual value.
 | Status | Meaning | Action |
 |---|---|---|
 | `200` | Server reachable, no auth on `/health` | Proceed to STEP 6. |
-| `401` / `403` | Server reachable but `/health` requires auth | Proceed to STEP 6 — the wizard's key probe will sort it out. |
+| `401` / `403` | Server reachable but `/health` requires auth | Proceed to STEP 6  the wizard's key probe will sort it out. |
 | `000` / timeout / connection refused | Server unreachable | **Server-not-ready handling** below. |
 | Anything else | Unexpected | Show status code to the user, go back to STEP 4a. |
 
@@ -197,23 +197,23 @@ Replace `BASE_URL` with the actual value.
 
 This skill **does not install or operate the OpenViking server**. If the user's server is unreachable, present the situation honestly and offer two paths:
 
-> (CN) ❌ 我连不上 `BASE_URL`。可能是：
-> 1) 服务还没启动 —— 请联系你的 OpenViking 服务管理员把它起起来；如果是你自己负责，请参考 OpenViking 官方文档（`https://github.com/volcengine/OpenViking`）的 server 启动指引。
-> 2) 地址不对 —— 你可以重新告诉我正确的地址。
-> 3) 网络不通（防火墙 / VPN / 内网）—— 你确认一下网络。
+> (CN)   `BASE_URL`
+> 1)    OpenViking  OpenViking `https:
+> 2)   
+> 3)  / VPN /  
 >
-> 也可以选择"先把配置写下来"，等服务起来就自动生效，要这么办吗？
+> ""
 
-> (EN) ❌ Cannot reach `BASE_URL`. Likely cause:
-> 1) **Server isn't running** — please ask your OpenViking admin to start it. If you own the server, follow the OpenViking official docs (`https://github.com/volcengine/OpenViking`) to start it. **This skill does not install or run the server.**
-> 2) **Wrong URL** — give me the correct URL.
-> 3) **Network blocked** (firewall / VPN / private network) — please verify connectivity.
+> (EN)  Cannot reach `BASE_URL`. Likely cause:
+> 1) **Server isn't running**  please ask your OpenViking admin to start it. If you own the server, follow the OpenViking official docs (`https://github.com/volcengine/OpenViking`) to start it. **This skill does not install or run the server.**
+> 2) **Wrong URL**  give me the correct URL.
+> 3) **Network blocked** (firewall / VPN / private network)  please verify connectivity.
 >
 > Or I can save the config now (`--allow-offline`) so it will activate automatically once the server is up. Want me to do that?
 
-If the user fixes the URL → back to STEP 4a.
-If the user wants `--allow-offline` → remember `ALLOW_OFFLINE=true` and continue to STEP 6.
-If the user gives up / cannot fix → stop here. Do NOT continue with a broken state.
+If the user fixes the URL  back to STEP 4a.
+If the user wants `--allow-offline`  remember `ALLOW_OFFLINE=true` and continue to STEP 6.
+If the user gives up / cannot fix  stop here. Do NOT continue with a broken state.
 
 ---
 
@@ -221,11 +221,11 @@ If the user gives up / cannot fix → stop here. Do NOT continue with a broken s
 
 The plugin can be installed two ways. **Always try Path A first.** Use Path B only as a backup when Path A fails because ClawHub is unavailable, rate-limited, or authentication blocks anonymous install. For version conflicts, dependency errors, or other non-registry failures, stop and show the user the error instead of switching paths silently.
 
-### Path A — Primary: `openclaw plugins install` (uses ClawHub)
+### Path A  Primary: `openclaw plugins install` (uses ClawHub)
 
 Tell the user:
 
-> (CN) 现在开始装插件……
+> (CN) 
 > (EN) Installing the plugin now...
 
 Run:
@@ -252,11 +252,11 @@ If the install **succeeds**, jump to STEP 7.
 
 If both attempts fail with one of the fallback-eligible errors above, go to Path B. If the failure is a version conflict, missing dependency, package validation error, or another non-registry error, stop and show the last 30 lines to the user.
 
-### Path B — Backup: `ov-install` (bypasses ClawHub)
+### Path B  Backup: `ov-install` (bypasses ClawHub)
 
 Tell the user:
 
-> (CN) ClawHub 现在好像被限流、不可用，或者当前账号不能安装。我改用备用路径，直接从 GitHub 下载插件源码安装。
+> (CN) ClawHub  GitHub 
 > (EN) ClawHub looks rate-limited, unavailable, or blocked for this account. I'll use the backup path and install the plugin source directly from GitHub.
 
 Run the installer with `npx` (no global install needed):
@@ -276,7 +276,7 @@ Build the flag list according to what the user gave you:
 1. Download plugin sources from `raw.githubusercontent.com` into the OpenClaw `extensions/` dir.
 2. Run `npm install --omit=dev` inside the staging dir.
 3. Register the plugin in `openclaw.json` (via `openclaw plugins enable` or direct write).
-4. Run `openclaw openviking setup --json --base-url … [--api-key …] --force-slot` for the user.
+4. Run `openclaw openviking setup --json --base-url  [--api-key ] --force-slot` for the user.
 5. Fall back to direct config write if `setup --json` fails.
 
 This means **STEP 7 is effectively done by `ov-install`**. After `ov-install` exits 0, jump straight to **STEP 9** (gateway restart) and **STEP 10** (verify).
@@ -285,7 +285,7 @@ If `ov-install` exits non-zero, capture the last 30 lines of its output, show th
 
 ---
 
-## STEP 7: Configure (only on Path A — Path B did this for you)
+## STEP 7: Configure (only on Path A  Path B did this for you)
 
 Run the setup wizard non-interactively. Build flags from collected values:
 
@@ -323,9 +323,9 @@ The wizard prints a single JSON object:
 | Condition | Action |
 |---|---|
 | `success: true` and `action: "configured"` or `"existing"` | Done. Proceed to STEP 9. |
-| `success: false` and `action: "slot_blocked"` | **Slot conflict — see below.** |
+| `success: false` and `action: "slot_blocked"` | **Slot conflict  see below.** |
 | `success: false` and `error` contains `"Server unreachable"` | Connectivity broke between STEP 5 and STEP 7. Offer `--allow-offline`; if accepted, retry. Otherwise back to STEP 4a. |
-| `success: false` and `error` contains `"Root API key detected"` and `"Missing: --account-id, --user-id"` | **Root-key path — see below.** |
+| `success: false` and `error` contains `"Root API key detected"` and `"Missing: --account-id, --user-id"` | **Root-key path  see below.** |
 | `success: false` and `error` contains `"Invalid API key"` / `keyProbe.keyType: "none"` with `ok: false` | API key wrong. Back to STEP 4b. |
 | `success: false` and any other `action: "error"` | Show `error` to the user, stop. Do NOT pretend success. |
 
@@ -337,7 +337,7 @@ The error text looks like:
 
 **Do NOT silently use `--force-slot`.** Ask the user:
 
-> (CN) 你的 OpenClaw 当前 contextEngine 槽被 `<other-plugin>` 占着。如果用 OpenViking 替换它，`<other-plugin>` 就不再生效。要替换吗？
+> (CN)  OpenClaw  contextEngine  `<other-plugin>`  OpenViking `<other-plugin>` 
 > (EN) Your `contextEngine` slot is currently owned by `<other-plugin>`. Activating OpenViking will disable it. Replace?
 
 If the user agrees, retry the same setup command with `--force-slot` appended. If they decline, tell them config has been saved but the slot is unchanged, and stop.
@@ -350,16 +350,16 @@ The error text looks like:
 
 Ask the user:
 
-> (CN) 你给的是 root 级 API Key，需要再补两个值才能用：账户 ID（accountId）和用户 ID（userId）。这两个一般是 OpenViking 服务管理员配的，不知道就问他们。
-> (EN) Your API key is a root key, which needs two more values: `accountId` and `userId`. Both come from your OpenViking server admin — ask them if unsure.
+> (CN)  root  API Key IDaccountId IDuserId OpenViking 
+> (EN) Your API key is a root key, which needs two more values: `accountId` and `userId`. Both come from your OpenViking server admin  ask them if unsure.
 
 After collecting, retry the setup command with `--account-id` and `--user-id` appended.
 
 ---
 
-## STEP 8: (Reserved — done inside STEP 7 or by `ov-install`)
+## STEP 8: (Reserved  done inside STEP 7 or by `ov-install`)
 
-The setup wizard already wrote `plugins.entries.openviking.config.*` and (if successful) set `plugins.slots.contextEngine = "openviking"`. There is no separate STEP 8 — go to STEP 9.
+The setup wizard already wrote `plugins.entries.openviking.config.*` and (if successful) set `plugins.slots.contextEngine = "openviking"`. There is no separate STEP 8  go to STEP 9.
 
 ---
 
@@ -377,7 +377,7 @@ openclaw gateway --force
 
 If both fail:
 
-> (CN) Gateway 没能自动重启。请你手动跑一下 `openclaw gateway restart`。重启完告诉我，我来验证。
+> (CN) Gateway  `openclaw gateway restart`
 > (EN) Gateway didn't restart cleanly. Please run `openclaw gateway restart` manually, then tell me when it's done so I can verify.
 
 Wait ~3 seconds before STEP 10.
@@ -403,44 +403,44 @@ Expected output:
 
 ### Decision
 
-- `configured: true` **and** `slotActive: true` **and** `health.ok: true` → **success.** Send the success message below.
-- `configured: true` but `slotActive: false` → if you previously skipped `--force-slot`, ask the user about replacing now and retry STEP 7 with `--force-slot`. Otherwise it's a gateway restart issue — back to STEP 9.
-- `configured: true` but `health.ok: false` → server became unreachable. Tell the user; the config will start working as soon as the server is back.
-- `configured: false` → setup didn't actually persist. Show full status JSON to the user and stop.
+- `configured: true` **and** `slotActive: true` **and** `health.ok: true`  **success.** Send the success message below.
+- `configured: true` but `slotActive: false`  if you previously skipped `--force-slot`, ask the user about replacing now and retry STEP 7 with `--force-slot`. Otherwise it's a gateway restart issue  back to STEP 9.
+- `configured: true` but `health.ok: false`  server became unreachable. Tell the user; the config will start working as soon as the server is back.
+- `configured: false`  setup didn't actually persist. Show full status JSON to the user and stop.
 
 ### Success message
 
-> (CN) 🎉 全部搞定！OpenViking 长期记忆已经接好了。
+> (CN)  OpenViking 
 >
-> 工作方式：
-> - **每一轮**：你的对话会被自动归档到 OpenViking session 里
-> - **`/compact` 时**：归档消息会被抽取成长期记忆，写到 `~/.openviking/data/` 下
-> - **后续会话**：每次回复前我都会自动搜一下相关记忆并带进上下文
+> 
+> - **** OpenViking session 
+> - **`/compact` ** `~/.openviking/data/` 
+> - ****
 >
-> 想验证一下吗？跟我聊几句包含可记忆事实的话（例如"我的邮箱是 test@example.com"），然后调一下 `/compact`，再开新对话问"我的邮箱是？"，应该就能召回了。
+> " test@example.com" `/compact`""
 
-> (EN) 🎉 All set! OpenViking long-term memory is connected.
+> (EN)  All set! OpenViking long-term memory is connected.
 >
 > How it works:
 > - **Every turn**: our messages are auto-archived into an OpenViking session
 > - **On `/compact`**: archived messages are extracted into long-term memories under `~/.openviking/data/`
 > - **Future sessions**: relevant memories are auto-retrieved and injected before my replies
 >
-> Want to verify? Tell me a few facts (e.g. "my email is test@example.com"), run `/compact`, then start a new chat and ask "what's my email?" — it should recall.
+> Want to verify? Tell me a few facts (e.g. "my email is test@example.com"), run `/compact`, then start a new chat and ask "what's my email?"  it should recall.
 
 ---
 
-# Part 2 — Reference
+# Part 2  Reference
 
 ## How It Works
 
-The context-engine pipeline has three distinct stages — keep them apart, especially when telling users when memories actually appear in `~/.openviking/data/`:
+The context-engine pipeline has three distinct stages  keep them apart, especially when telling users when memories actually appear in `~/.openviking/data/`:
 
-- **Archive / capture (context-engine `afterTurn`)**: at the end of a user turn, the plugin commits user/assistant messages to the OpenViking session via `POST /api/v1/sessions/.../messages`. This is **archive only** — no memory extraction yet. You'll see session message counts grow on the server, but no new files under `viking://user/.../memories/`.
+- **Archive / capture (context-engine `afterTurn`)**: at the end of a user turn, the plugin commits user/assistant messages to the OpenViking session via `POST /api/v1/sessions/.../messages`. This is **archive only**  no memory extraction yet. You'll see session message counts grow on the server, but no new files under `viking://user/.../memories/`.
 - **Memory extraction (on `/compact`)**: memory extraction runs when the user invokes OpenClaw's `/compact` command. The server-side extraction pipeline reads the archived session and writes new memories. The plugin's `after_compaction` hook is currently reserved; the extraction itself is driven by the server. **No `/compact`, no new memory files.**
   - `captureMode: "semantic"` (default): server extraction pipeline filters all qualifying text.
   - `captureMode: "keyword"`: only text matching trigger words (e.g. "remember", "preference") is considered.
-- **Auto-Recall (context-engine `assemble()`)**: before prompt context is assembled, the plugin queries OpenViking for relevant memories and injects them into context. Recall works even when there are no extracted memories yet — you just won't see anything come back.
+- **Auto-Recall (context-engine `assemble()`)**: before prompt context is assembled, the plugin queries OpenViking for relevant memories and injects them into context. Recall works even when there are no extracted memories yet  you just won't see anything come back.
 
 **Practical implication for testing**: if you write down a fact and immediately try to recall it without `/compact`, the plugin will only retrieve it as recent session context (archived messages), not as a long-term memory. To verify long-term memory cross-session, you must run `/compact` first.
 
@@ -448,18 +448,18 @@ The context-engine pipeline has three distinct stages — keep them apart, espec
 
 These are the plugin tools the agent can call once installed.
 
-### `memory_recall` — Search Memories
+### `memory_recall`  Search Memories
 
 | Parameter | Required | Description |
 |---|---|---|
 | `query` | Yes | Search query text |
 | `limit` | No | Maximum number of results (defaults to plugin config) |
-| `scoreThreshold` | No | Minimum relevance score 0–1 (defaults to plugin config) |
+| `scoreThreshold` | No | Minimum relevance score 01 (defaults to plugin config) |
 | `targetUri` | No | Search scope URI (defaults to plugin config) |
 
 Example: user asks "What programming language did I say I like?"
 
-### `memory_store` — Manual Store
+### `memory_store`  Manual Store
 
 | Parameter | Required | Description |
 |---|---|---|
@@ -469,7 +469,7 @@ Example: user asks "What programming language did I say I like?"
 
 Example: user says "Remember my email is xxx@example.com".
 
-### `memory_forget` — Delete Memories
+### `memory_forget`  Delete Memories
 
 | Parameter | Required | Description |
 |---|---|---|
@@ -489,10 +489,10 @@ These are the keys under `plugins.entries.openviking.config` in `openclaw.json`.
 |---|---|---|
 | `mode` | `"remote"` (forced by plugin) | Always remote in this skill. Don't set manually. |
 | `baseUrl` | `http://127.0.0.1:1933` | OpenViking server URL. |
-| `apiKey` | — | API key. Optional if server has no auth. |
+| `apiKey` |  | API key. Optional if server has no auth. |
 | `agent_prefix` | `""` | Prefix for routing memories per agent. Letters / digits / `_` / `-`. |
-| `accountId` | — | Required when `apiKey` is a root key. |
-| `userId` | — | Required when `apiKey` is a root key. |
+| `accountId` |  | Required when `apiKey` is a root key. |
+| `userId` |  | Required when `apiKey` is a root key. |
 | `targetUri` | `viking://user/memories` | Default search scope URI. |
 | `timeoutMs` | (plugin default) | HTTP timeout for OpenViking calls. |
 | `autoCapture` | `true` | Auto-archive turn messages to OpenViking session at `afterTurn` (extraction itself runs on `/compact`, not here). |
@@ -507,7 +507,7 @@ These are the keys under `plugins.entries.openviking.config` in `openclaw.json`.
 | `isolateUserScopeByAgent` | (plugin default) | Multi-tenant scoping toggle. |
 | `isolateAgentScopeByUser` | (plugin default) | Multi-tenant scoping toggle. |
 | `agentScopeMode` | (plugin default) | Agent scope strategy. |
-| `bypassSessionPatterns` | — | Glob patterns for sessions skipped by capture. |
+| `bypassSessionPatterns` |  | Glob patterns for sessions skipped by capture. |
 | `ingestReplyAssist` | (plugin default) | Reply-assist ingestion toggle. |
 | `emitStandardDiagnostics` | (plugin default) | Verbose diagnostic logs. |
 | `logFindRequests` | (plugin default) | Log retrieval requests. |
@@ -567,7 +567,7 @@ openclaw status
 openclaw status
 ```
 
-Or pass `--workdir` directly to each `openclaw` invocation (note: not all `openclaw` subcommands honor `--workdir` consistently — when in doubt, prefer the env var).
+Or pass `--workdir` directly to each `openclaw` invocation (note: not all `openclaw` subcommands honor `--workdir` consistently  when in doubt, prefer the env var).
 
 ## Daily Operations
 
@@ -642,11 +642,11 @@ Match against actual stderr / JSON `error` strings.
 | `ECONNREFUSED` / `connection refused` on `BASE_URL/health` | Server not running | Server-not-ready handling in STEP 5. |
 | `ETIMEDOUT` on `BASE_URL/health` | Network blocked | Ask about firewall / VPN / proxy. |
 | `--json requires --base-url for non-interactive mode` | Built command wrong | Add `--base-url BASE_URL` and retry. |
-| `Server unreachable: …. Use --allow-offline to save config anyway.` | Setup couldn't reach server | Offer `--allow-offline`. |
-| `contextEngine slot is owned by "<x>". … Use --force-slot to replace.` | Slot conflict | Ask user, then retry with `--force-slot`. |
+| `Server unreachable: . Use --allow-offline to save config anyway.` | Setup couldn't reach server | Offer `--allow-offline`. |
+| `contextEngine slot is owned by "<x>".  Use --force-slot to replace.` | Slot conflict | Ask user, then retry with `--force-slot`. |
 | `Root API key detected. Missing: --account-id, --user-id` | Multi-tenant key | Collect both, retry with `--account-id` `--user-id`. |
 | `openviking: config parse failed` (in gateway log) | Bad value in `openclaw.json` | Show user; check `agent_prefix` charset, URL format. |
-| `extracted 0 memories` after a turn | Server VLM/embedding misconfigured | **Out of scope.** Tell user this is a server-side issue — ask their OpenViking admin to check VLM / embedding config. |
+| `extracted 0 memories` after a turn | Server VLM/embedding misconfigured | **Out of scope.** Tell user this is a server-side issue  ask their OpenViking admin to check VLM / embedding config. |
 | `401` / `403` on plugin requests, but `/health` works | Server requires auth on API endpoints | Re-run STEP 7 with the correct `--api-key`. |
 | Plugin doesn't appear in `openclaw plugins list` after Path A | Install didn't actually finish | Re-run Path A; use Path B only if the failure is registry/rate-limit related. |
 
@@ -654,7 +654,7 @@ Match against actual stderr / JSON `error` strings.
 
 1. **Never ask the user to run commands.** You run everything via your shell tool.
 2. **Never skip STEP 5 (connectivity check).** If the server is unreachable, do not write config without explicit `--allow-offline` consent.
-3. **Never silently use `--force-slot`.** Slot replacement disables another plugin — always confirm with the user first.
+3. **Never silently use `--force-slot`.** Slot replacement disables another plugin  always confirm with the user first.
 4. **Never invent values.** If the user can't provide a required value, stop and tell them what to ask their admin.
 5. **Never claim success without STEP 10.** Only after `openclaw openviking status --json` shows `configured: true && slotActive: true && health.ok: true` may you tell the user it's done.
 6. **Use `--agent-prefix`, not `--agent-id`.** The latter is deprecated and removed from the schema.

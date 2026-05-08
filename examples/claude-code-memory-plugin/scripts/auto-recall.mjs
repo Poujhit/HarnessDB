@@ -47,9 +47,9 @@ function clampScore(v) {
   return Math.max(0, Math.min(1, v));
 }
 
-const PREFERENCE_QUERY_RE = /prefer|preference|favorite|favourite|like|偏好|喜欢|爱好|更倾向/i;
-const TEMPORAL_QUERY_RE = /when|what time|date|day|month|year|yesterday|today|tomorrow|last|next|什么时候|何时|哪天|几月|几年|昨天|今天|明天/i;
-const QUERY_TOKEN_RE = /[a-z0-9一-龥]{2,}/gi;
+const PREFERENCE_QUERY_RE = /prefer|preference|favorite|favourite|like||||/i;
+const TEMPORAL_QUERY_RE = /when|what time|date|day|month|year|yesterday|today|tomorrow|last|next||||||||/i;
+const QUERY_TOKEN_RE = /[a-z0-9-]{2,}/gi;
 const STOPWORDS = new Set([
   "what","when","where","which","who","whom","whose","why","how","did","does",
   "is","are","was","were","the","and","for","with","from","that","this","your","you",
@@ -162,7 +162,7 @@ async function resolveTargetUri(targetUri) {
 }
 
 // ---------------------------------------------------------------------------
-// Multi-source search (scoped sources only — resources excluded to prevent
+// Multi-source search (scoped sources only  resources excluded to prevent
 // cross-namespace leakage; use MCP search(scope="resources") explicitly)
 // ---------------------------------------------------------------------------
 
@@ -259,7 +259,7 @@ async function buildInjectionBlock(items) {
       const contentLine = `- [${item._sourceType} ${score}%] ${content}`;
       const lineTokens = estimateTokens(contentLine);
 
-      // First item always included even if over budget (openclaw spec §6.2)
+      // First item always included even if over budget (openclaw spec 6.2)
       if (lineTokens > budgetRemaining && contentCount > 0) {
         lines.push(uriLine);
         hintCount++;

@@ -184,7 +184,7 @@ Skills with available="false" need dependencies installed first - you can try in
             if self._is_group_chat:
                 session_context += (
                     f"\n**Group chat session.** Current user: {self._sender_name if self._sender_name else self._sender_id}\n"
-                    f"Multiple users can participate in this conversation. Each user message is prefixed with the user's name in brackets like '[张三]: 你好'. "
+                    f"Multiple users can participate in this conversation. Each user message is prefixed with the user's name in brackets like '[]: '. "
                     f"You should pay attention to who is speaking to understand the context. "
                 )
         parts.append(session_context)
@@ -229,7 +229,7 @@ Skills with available="false" need dependencies installed first - you can try in
         else:
             workspace_display = workspace_path
 
-        return f"""# vikingbot 🐈
+        return f"""# vikingbot 
 
 You are VikingBot, an AI assistant built based on the OpenViking context database.
 When acquiring information, data, and knowledge, you **prioritize using openviking tools to read and search OpenViking (a context database) above all other sources**.

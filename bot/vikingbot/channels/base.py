@@ -85,14 +85,12 @@ class BaseChannel(ABC):
         Returns:
             True if the message was handled by base logic, False if needs subclass handling
         """
-        # 处理添加表情的通用动作
         if msg.metadata and msg.metadata.get("action") == "add_reaction":
             message_id = msg.metadata.get("message_id")
             emoji = msg.metadata.get("emoji")
             if message_id and emoji:
                 await self.send_processing_reaction(message_id, emoji)
                 return True
-        # 处理处理中tick事件
         if msg.metadata and msg.metadata.get("action") == "processing_tick":
             message_id = msg.metadata.get("message_id")
             tick_count = msg.metadata.get("tick_count", 0)
@@ -246,11 +244,6 @@ class BaseChannel(ABC):
     def _extract_images(self, content: str) -> tuple[list[str], str]:
         """Extract image data URIs, URLs and local paths from content (support Markdown image syntax)."""
         images = []
-        # 新增 Markdown 图片语法匹配 + 原有 Data URI/网络URL 匹配
-        # 匹配规则：
-        # 1. ![xxx](路径) 中的路径
-        # 2. data: 开头的 Data URI
-        # 3. http/https 开头的网络链接
         pattern = r"!\[.*?\]\(([^)]+)\)|(data:[^,]+,[^\s]+|https?://[^\s]+)"
         parts = []
         last_end = 0
@@ -261,13 +254,11 @@ class BaseChannel(ABC):
             if before.strip():
                 parts.append(before)
 
-            # 优先取 Markdown 图片里的路径（第一个分组），再取 Data URI/URL（第二个分组）
             uri = m.group(1) if m.group(1) else m.group(2)
             if not uri:
                 last_end = m.end()
                 continue
 
-            # 清理末尾标点
             while uri and uri[-1] in trailing_punctuation:
                 uri = uri[:-1]
 

@@ -18,10 +18,10 @@ from openviking.session.memory.utils.language import (
 
 
 class TestLanguageDetection:
-    """语言检测功能测试。"""
+    """"""
 
     def test_detect_language_chinese(self):
-        text = "这是一个中文文档，用于测试语言检测功能"
+        text = ""
         language = _detect_language_from_text(text, fallback_language="en")
         assert language == "zh-CN"
 
@@ -31,22 +31,22 @@ class TestLanguageDetection:
         assert language == "en"
 
     def test_detect_language_japanese(self):
-        text = "これは日本語のドキュメントです"
+        text = ""
         language = _detect_language_from_text(text, fallback_language="en")
         assert language == "ja"
 
     def test_detect_language_korean(self):
-        text = "이것은 한국어 문서입니다"
+        text = "  "
         language = _detect_language_from_text(text, fallback_language="en")
         assert language == "ko"
 
     def test_detect_language_russian(self):
-        text = "Это русский документ"
+        text = "  "
         language = _detect_language_from_text(text, fallback_language="en")
         assert language == "ru"
 
     def test_detect_language_arabic(self):
-        text = "هذا مستند باللغة العربية"
+        text = "   "
         language = _detect_language_from_text(text, fallback_language="en")
         assert language == "ar"
 
@@ -56,27 +56,27 @@ class TestLanguageDetection:
         assert language == "en"
 
     def test_detect_language_mixed_chinese_english(self):
-        text = "这是一个 mixed 文档"
+        text = " mixed "
         language = _detect_language_from_text(text, fallback_language="en")
         assert language == "zh-CN"
 
 
 class TestLanguageFlow:
-    """语言检测 + 模板渲染流程测试。"""
+    """ + """
 
     @pytest.mark.parametrize(
         "lang,content,file_name",
         [
-            ("zh-CN", "这是一个中文Python文件，包含测试代码", "chinese_code.py"),
+            ("zh-CN", "Python", "chinese_code.py"),
             ("en", "This is an English Python file for testing", "english_code.py"),
-            ("ja", "これは日本語のPythonコードテストファイルです", "japanese_code.py"),
-            ("ko", "이것은 한국어 Python 코드 테스트 파일입니다", "korean_code.py"),
-            ("ru", "Это русский тестовый файл Python кода", "russian_code.py"),
-            ("ar", "هذا ملف اختبار كود بايثون عربي", "arabic_code.py"),
+            ("ja", "Python", "japanese_code.py"),
+            ("ko", "  Python   ", "korean_code.py"),
+            ("ru", "    Python ", "russian_code.py"),
+            ("ar", "     ", "arabic_code.py"),
         ],
     )
     def test_language_detection_to_template_flow(self, lang, content, file_name):
-        """语言检测 -> output_language 注入模板 -> prompt 包含语言指令"""
+        """ -> output_language  -> prompt """
         detected_lang = _detect_language_from_text(content, fallback_language="en")
         assert detected_lang == lang, f"Expected {lang}, got {detected_lang}"
 
@@ -88,18 +88,18 @@ class TestLanguageFlow:
 
 
 class TestOverviewGenerationFlow:
-    """目录概述生成流程测试。"""
+    """"""
 
     @pytest.mark.parametrize(
         "lang,file_summaries",
         [
-            ("zh-CN", "[1] file1.py: 这是一个Python文件\n[2] file2.py: 这是另一个文件"),
+            ("zh-CN", "[1] file1.py: Python\n[2] file2.py: "),
             ("en", "[1] file1.py: This is a Python file\n[2] file2.py: Another file"),
-            ("ja", "[1] file1.py: それはPythonファイルです\n[2] file2.py: これもPython"),
+            ("ja", "[1] file1.py: Python\n[2] file2.py: Python"),
         ],
     )
     def test_overview_generation_language_flow(self, lang, file_summaries):
-        """目录摘要 -> 语言检测 -> overview 模板"""
+        """ ->  -> overview """
         detected_lang = _detect_language_from_text(file_summaries, fallback_language="en")
         assert detected_lang == lang
 
@@ -141,18 +141,18 @@ class TestOverviewGenerationFlow:
 
 
 class LanguageAwareMockVLM:
-    """语言感知的 MockVLM，根据 prompt 中的 Output Language 返回对应语言的响应。"""
+    """ MockVLM prompt  Output Language """
 
     def __init__(self):
         self.is_available = MagicMock(return_value=True)
         self.prompts_received = []
         self.language_responses = {
-            "zh-CN": "中文摘要：这是一个测试函数",
+            "zh-CN": "",
             "en": "English summary: This is a test function",
-            "ja": "日本語要約：これはテスト関数です",
-            "ko": "한국어 요약: 이것은 테스트 함수입니다",
-            "ru": "Резюме на русском: это тестовая функция",
-            "ar": "ملخص عربي: هذه وظيفة اختبار",
+            "ja": "",
+            "ko": " :   ",
+            "ru": "  :   ",
+            "ar": " :   ",
         }
 
     async def get_completion_async(self, prompt: str) -> str:
@@ -164,7 +164,7 @@ class LanguageAwareMockVLM:
 
 
 def _verify_content_language(text: str, expected_lang: str) -> bool:
-    """验证文本内容语言是否符合预期。"""
+    """"""
     chinese_chars = sum(1 for c in text if "\u4e00" <= c <= "\u9fff")
     japanese_chars = sum(1 for c in text if "\u3040" <= c <= "\u309f" or "\u30a0" <= c <= "\u30ff")
     korean_chars = sum(1 for c in text if "\uac00" <= c <= "\ud7af")
@@ -183,17 +183,17 @@ def _verify_content_language(text: str, expected_lang: str) -> bool:
 
 
 class TestGenerateTextSummaryOutputLanguage:
-    """端到端测试：验证 _generate_text_summary 生成的内容语言是否符合预期。"""
+    """ _generate_text_summary """
 
     @pytest.fixture
     def temp_multilang_files(self):
-        """创建包含多种语言内容的临时测试文件。"""
+        """"""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmppath = Path(tmpdir)
             files = {}
 
             files["chinese_py"] = tmppath / "chinese_code.py"
-            files["chinese_py"].write_text("# 中文Python文件\ndef 你好():\n    print('你好世界')\n")
+            files["chinese_py"].write_text("
 
             files["english_py"] = tmppath / "english_code.py"
             files["english_py"].write_text(
@@ -202,16 +202,16 @@ class TestGenerateTextSummaryOutputLanguage:
 
             files["japanese_py"] = tmppath / "japanese_code.py"
             files["japanese_py"].write_text(
-                "# 日本語Pythonファイル\ndef こんにちは():\n    print('こんにちは世界')\n"
+                "
             )
 
             files["korean_py"] = tmppath / "korean_code.py"
             files["korean_py"].write_text(
-                "# 한국어 Python 파일\ndef 안녕하세요():\n    print('안녕하세요')\n"
+                "
             )
 
             files["chinese_md"] = tmppath / "chinese_doc.md"
-            files["chinese_md"].write_text("# 中文文档\n\n这是一个测试文档，包含中文技术内容。\n")
+            files["chinese_md"].write_text("
 
             files["english_md"] = tmppath / "english_doc.md"
             files["english_md"].write_text(
@@ -248,7 +248,7 @@ class TestGenerateTextSummaryOutputLanguage:
     async def test_e2e_code_output_language(
         self, temp_multilang_files, file_key, file_name, expected_lang
     ):
-        """端到端测试：文件 -> 语言检测 -> 生成对应语言摘要"""
+        """ ->  -> """
         from openviking.storage.queuefs.semantic_processor import SemanticProcessor
 
         content = Path(temp_multilang_files[file_key]).read_text()
@@ -286,12 +286,12 @@ class TestGenerateTextSummaryOutputLanguage:
     @pytest.mark.parametrize(
         "content,file_name,expected_lang",
         [
-            ("Это русский тестовый файл Python", "russian_code.py", "ru"),
-            ("هذا ملف اختبار كود بايثون عربي", "arabic_code.py", "ar"),
+            ("    Python", "russian_code.py", "ru"),
+            ("     ", "arabic_code.py", "ar"),
         ],
     )
     async def test_e2e_russian_arabic_output_language(self, content, file_name, expected_lang):
-        """端到端测试：俄文和阿拉伯文内容"""
+        """"""
         from openviking.storage.queuefs.semantic_processor import SemanticProcessor
 
         mock_vlm = LanguageAwareMockVLM()
@@ -334,7 +334,7 @@ class TestOutputLanguageOverride:
 
     def test_override_unset_detects_from_content(self):
         config = self._make_config(override="")
-        result = resolve_output_language("これは日本語のテキストです", config=config)
+        result = resolve_output_language("", config=config)
         assert result == "ja"
 
     def test_override_unset_uses_fallback_for_latin_text(self):
@@ -346,7 +346,7 @@ class TestOutputLanguageOverride:
 
     def test_override_set_bypasses_detection(self):
         config = self._make_config(override="en")
-        result = resolve_output_language("これは日本語のテキストです", config=config)
+        result = resolve_output_language("", config=config)
         assert result == "en"
 
     def test_override_set_wins_over_fallback(self):
@@ -356,17 +356,17 @@ class TestOutputLanguageOverride:
 
     def test_override_whitespace_treated_as_unset(self):
         config = self._make_config(override="   ")
-        result = resolve_output_language("これは日本語のテキストです", config=config)
+        result = resolve_output_language("", config=config)
         assert result == "ja"
 
     def test_conversation_override_set_bypasses_detection(self):
         config = self._make_config(override="en")
-        conversation = "[user]: これは日本語のメッセージです\n[assistant]: reply"
+        conversation = "[user]: \n[assistant]: reply"
         result = resolve_output_language_from_conversation(conversation, config=config)
         assert result == "en"
 
     def test_conversation_override_unset_detects_from_user_content(self):
         config = self._make_config(override="")
-        conversation = "[user]: これは日本語のメッセージです\n[assistant]: reply"
+        conversation = "[user]: \n[assistant]: reply"
         result = resolve_output_language_from_conversation(conversation, config=config)
         assert result == "ja"

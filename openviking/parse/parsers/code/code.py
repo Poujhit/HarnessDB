@@ -55,28 +55,28 @@ class CodeRepositoryParser(BaseParser):
     - Direct mapping to VikingFS temp directory
     - Preserves directory structure without chunking
 
-    代码仓库入库处理流程
+    
 
-    输入: https://github.com/markwhen/gogetxueqiu
-        ↓
-    [GitAccessor] → LocalResource
+    : https://github.com/markwhen/gogetxueqiu
+        
+    [GitAccessor]  LocalResource
                     - path: /tmp/.../extracted/repo
                     - source_type: SourceType.GIT
                     - original_source: "https://github.com/markwhen/gogetxueqiu"
                     - meta: {repo_name: "markwhen/gogetxueqiu", ...}
-        ↓
-    [media_processor] → 所有目录都用 DirectoryParser！← 简化了！
-        ↓
+        
+    [media_processor]   DirectoryParser 
+        
     [DirectoryParser.parse()]
-        ├─→ 检测到 (path/.git).exists() ← 新增！
-        ├─→ 收集 git 元数据
-        └─→ 委托给 CodeRepositoryParser.parse()
-        ↓
+          (path/.git).exists()  
+          git 
+          CodeRepositoryParser.parse()
+        
     [CodeRepositoryParser.parse()]
         - source_path = original_source (https://github.com/...)
-        ↓
+        
     [TreeBuilder.finalize_from_temp()]
-        - 从 source_path 解析出 "markwhen/gogetxueqiu"
+        -  source_path  "markwhen/gogetxueqiu"
         - root_uri = "viking://resources/markwhen/gogetxueqiu"
     """
 
@@ -370,7 +370,7 @@ class CodeRepositoryParser(BaseParser):
         Uses the GitHub archive API (single HTTPS GET, no git history).
 
         Returns:
-            (content_dir, repo_name) — content_dir is the extracted repo root.
+            (content_dir, repo_name)  content_dir is the extracted repo root.
         """
         repo_name = self._get_repo_name(repo_url)
 

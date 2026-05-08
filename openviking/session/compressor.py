@@ -267,7 +267,7 @@ class SessionCompressor:
             return True
         except FileNotFoundError:
             logger.warning(
-                "Target memory %s no longer exists — removing orphaned reference", target_memory.uri
+                "Target memory %s no longer exists  removing orphaned reference", target_memory.uri
             )
             # Clean up vector record for the missing file so it's not retried
             try:
@@ -378,7 +378,6 @@ class SessionCompressor:
                             stats.skipped += 1
                         continue
 
-                    # Tool/Skill Memory: 特殊合并逻辑
                     if candidate.category in TOOL_SKILL_CATEGORIES:
                         if isinstance(candidate, ToolSkillCandidateMemory):
                             tool_name, skill_name, tool_status = self._get_tool_skill_info(

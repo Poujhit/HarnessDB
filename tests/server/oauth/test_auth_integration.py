@@ -59,7 +59,7 @@ class _StubKeyManager:
     Tests for the OAuth path want to assert API-key fallback is *not* taken;
     backwards-compat tests flip ``raise_on_resolve`` to False.
 
-    ``fingerprints`` maps (account_id, user_id) → fp. Defaults to a permissive
+    ``fingerprints`` maps (account_id, user_id)  fp. Defaults to a permissive
     map that returns ``_TEST_FP`` for any user, so existing tests don't have
     to know about the binding. Tests that exercise rotation / deletion pass
     a sparser map.
@@ -225,7 +225,7 @@ async def test_oauth_user_role_rejects_account_override(provider, store):
 
 @pytest.mark.asyncio
 async def test_oauth_root_can_be_used_without_explicit_tenant_headers(provider, store):
-    """ROOT OAuth tokens carry account/user in claims — no header requirement."""
+    """ROOT OAuth tokens carry account/user in claims  no header requirement."""
     token = await _mint_token(provider, store, account_id="tenant-a", user_id="alice", role="root")
     # Manager must report alice as ROOT so the role-downgrade gate passes.
     request = _make_request(
@@ -239,7 +239,7 @@ async def test_oauth_root_can_be_used_without_explicit_tenant_headers(provider, 
 
 
 # ---------------------------------------------------------------------------
-# Lifecycle binding: OAuth lifetime ≤ authorizing key lifetime.
+# Lifecycle binding: OAuth lifetime  authorizing key lifetime.
 # ---------------------------------------------------------------------------
 
 
@@ -270,7 +270,7 @@ async def test_oauth_token_rejected_when_authorizing_key_rotated(provider, store
 
 @pytest.mark.asyncio
 async def test_oauth_token_rejected_when_authorizing_user_removed(provider, store):
-    """Removing the user (fp lookup → None) invalidates the token."""
+    """Removing the user (fp lookup  None) invalidates the token."""
     token = await _mint_token(
         provider,
         store,
@@ -279,7 +279,7 @@ async def test_oauth_token_rejected_when_authorizing_user_removed(provider, stor
         role="user",
         authorizing_key_fp=_TEST_FP,
     )
-    # Sparse map ⇒ no fp for (tenant-a, alice) ⇒ user is gone.
+    # Sparse map  no fp for (tenant-a, alice)  user is gone.
     removed_manager = _StubKeyManager(raise_on_resolve=True, fingerprints={})
     request = _make_request(
         bearer=token,
@@ -293,7 +293,7 @@ async def test_oauth_token_rejected_when_authorizing_user_removed(provider, stor
 @pytest.mark.asyncio
 async def test_oauth_token_rejected_after_role_downgrade(provider, store):
     """set_role demotion must invalidate OAuth tokens whose embedded role
-    outranks the user's current role — fp alone won't catch this because
+    outranks the user's current role  fp alone won't catch this because
     the key value is unchanged."""
     token = await _mint_token(
         provider,
@@ -319,7 +319,7 @@ async def test_oauth_token_rejected_after_role_downgrade(provider, store):
 
 @pytest.mark.asyncio
 async def test_oauth_token_survives_role_promotion(provider, store):
-    """Promotion (current role > token role) is harmless — token's lower
+    """Promotion (current role > token role) is harmless  token's lower
     privilege is still authorized. Only downgrades trigger rejection."""
     token = await _mint_token(
         provider,
@@ -339,7 +339,7 @@ async def test_oauth_token_survives_role_promotion(provider, store):
         oauth_provider=provider,
     )
     identity = await resolve_identity(request, x_api_key=None, authorization=f"Bearer {token}")
-    # Token's USER role is preserved — promotion doesn't auto-elevate.
+    # Token's USER role is preserved  promotion doesn't auto-elevate.
     assert identity.role == Role.USER
 
 

@@ -121,9 +121,9 @@ def test_local_embedder_uses_explicit_model_path(monkeypatch, tmp_path):
     embedder = LocalDenseEmbedder(model_path=str(model_path))
 
     assert Path(_FakeLlama.init_kwargs[-1]["model_path"]) == model_path.resolve()
-    result = embedder.embed("你好", is_query=False)
+    result = embedder.embed("", is_query=False)
     assert len(result.dense_vector) == 512
-    assert _FakeLlama.inputs[-1] == "你好"
+    assert _FakeLlama.inputs[-1] == ""
 
 
 def test_local_embedder_downloads_default_model_and_prefixes_query(monkeypatch, tmp_path):
@@ -147,9 +147,9 @@ def test_local_embedder_downloads_default_model_and_prefixes_query(monkeypatch, 
     assert downloaded["count"] == 1
     assert (tmp_path / "bge-small-zh-v1.5-f16.gguf").exists()
 
-    result = embedder.embed("测试问题", is_query=True)
+    result = embedder.embed("", is_query=True)
     assert len(result.dense_vector) == 512
-    assert _FakeLlama.inputs[-1] == f"{DEFAULT_BGE_ZH_QUERY_INSTRUCTION}测试问题"
+    assert _FakeLlama.inputs[-1] == f"{DEFAULT_BGE_ZH_QUERY_INSTRUCTION}"
 
 
 def test_local_embedder_embed_batch_preserves_count(monkeypatch, tmp_path):

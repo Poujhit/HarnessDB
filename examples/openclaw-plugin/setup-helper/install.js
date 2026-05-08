@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * OpenClaw OpenViking plugin installer (remote OpenViking server — does not install Python/OpenViking server).
+ * OpenClaw OpenViking plugin installer (remote OpenViking server  does not install Python/OpenViking server).
  *
  * One-liner (after npm publish; use package name + bin name):
  *   npx -p openclaw-openviking-setup-helper ov-install [ --base-url URL ] [ --api-key KEY ] [ --zh ] [ --workdir PATH ]
@@ -127,7 +127,7 @@ for (let i = 0; i < argv.length; i++) {
   if (arg === "-y" || arg === "--yes") {
     err(tr(
       "-y/--yes has been removed. Use --base-url <URL> [--api-key <KEY>] for non-interactive mode.",
-      "-y/--yes 已移除。使用 --base-url <URL> [--api-key <KEY>] 进入非交互模式。",
+      "-y/--yes 
     ));
     process.exit(1);
   }
@@ -443,7 +443,7 @@ function parseJsonObjectFromOutput(output) {
 async function questionAgentPrefix(defaultValue = "") {
   while (true) {
     const answer = (await question(
-      tr("Agent Prefix (optional)", "Agent Prefix（可选）"),
+      tr("Agent Prefix (optional)", "Agent Prefix"),
       defaultValue,
     )).trim();
     if (isValidAgentPrefixInput(answer)) {
@@ -451,7 +451,7 @@ async function questionAgentPrefix(defaultValue = "") {
     }
     warn(tr(
       "Agent Prefix may only contain letters, digits, underscores, and hyphens, or be empty.",
-      "Agent Prefix 只能包含字母、数字、下划线和连字符，或留空。",
+      "Agent Prefix ",
     ));
   }
 }
@@ -482,45 +482,45 @@ async function selectWorkdir() {
   if (nonInteractive) return;
 
   console.log("");
-  bold(tr("Found multiple OpenClaw instances:", "发现多个 OpenClaw 实例："));
+  bold(tr("Found multiple OpenClaw instances:", " OpenClaw "));
   for (let i = 0; i < instances.length; i++) {
     console.log(`  ${i + 1}) ${instances[i]}`);
   }
   console.log("");
 
-  const answer = await question(tr("Select instance number", "选择实例编号"), "1");
+  const answer = await question(tr("Select instance number", ""), "1");
   const index = Number.parseInt(answer, 10) - 1;
   if (index >= 0 && index < instances.length) {
     setOpenClawDir(instances[index]);
   } else {
-    warn(tr("Invalid selection, using default", "无效选择，使用默认"));
+    warn(tr("Invalid selection, using default", ""));
     setOpenClawDir(instances[0]);
   }
 }
 
 async function collectRemoteConfig() {
   if (nonInteractive) return;
-  remoteBaseUrl = await question(tr("OpenViking server URL", "OpenViking 服务器地址"), remoteBaseUrl);
-  remoteApiKey = await question(tr("API Key (optional)", "API Key（可选）"), remoteApiKey);
+  remoteBaseUrl = await question(tr("OpenViking server URL", "OpenViking "), remoteBaseUrl);
+  remoteApiKey = await question(tr("API Key (optional)", "API Key"), remoteApiKey);
   remoteAgentPrefix = await questionAgentPrefix(remoteAgentPrefix);
 }
 
 async function checkOpenClaw() {
   if (process.env.SKIP_OPENCLAW === "1") {
-    info(tr("Skipping OpenClaw check (SKIP_OPENCLAW=1)", "跳过 OpenClaw 校验 (SKIP_OPENCLAW=1)"));
+    info(tr("Skipping OpenClaw check (SKIP_OPENCLAW=1)", " OpenClaw  (SKIP_OPENCLAW=1)"));
     return;
   }
 
-  info(tr("Checking OpenClaw...", "正在校验 OpenClaw..."));
+  info(tr("Checking OpenClaw...", " OpenClaw..."));
   const result = await runCapture("openclaw", ["--version"], { shell: IS_WIN });
   if (result.code === 0) {
-    info(tr("OpenClaw detected ✓", "OpenClaw 已安装 ✓"));
+    info(tr("OpenClaw detected ", "OpenClaw  "));
     return;
   }
 
-  err(tr("OpenClaw not found. Install it manually, then rerun this script.", "未检测到 OpenClaw，请先手动安装后再执行本脚本"));
+  err(tr("OpenClaw not found. Install it manually, then rerun this script.", " OpenClaw"));
   console.log("");
-  console.log(tr("Recommended command:", "推荐命令："));
+  console.log(tr("Recommended command:", ""));
   console.log(`  npm install -g openclaw --registry ${NPM_REGISTRY}`);
   console.log("");
   console.log("  openclaw --version");
@@ -571,21 +571,21 @@ function applyOpenClawBuildPolicy(openClawVersion) {
   if (!openClawVersion || openClawVersion === "0.0.0") {
     warn(tr(
       "Could not determine OpenClaw version; keeping plugin source build enabled.",
-      "无法确定 OpenClaw 版本，保持插件源码构建开启。",
+      " OpenClaw ",
     ));
     return;
   }
   if (openClawPolicyVersionGte(openClawVersion, resolvedNpmBuildMinOpenclawVersion)) {
     info(tr(
       `OpenClaw ${openClawVersion} requires plugin source build (>= ${resolvedNpmBuildMinOpenclawVersion})`,
-      `OpenClaw ${openClawVersion} 需要插件源码构建（>= ${resolvedNpmBuildMinOpenclawVersion}）`,
+      `OpenClaw ${openClawVersion} >= ${resolvedNpmBuildMinOpenclawVersion}`,
     ));
     return;
   }
   resolvedNpmBuild = false;
   info(tr(
     `OpenClaw ${openClawVersion} is below ${resolvedNpmBuildMinOpenclawVersion}; skipping plugin source build`,
-    `OpenClaw ${openClawVersion} 低于 ${resolvedNpmBuildMinOpenclawVersion}，跳过插件源码构建`,
+    `OpenClaw ${openClawVersion}  ${resolvedNpmBuildMinOpenclawVersion}`,
   ));
 }
 
@@ -596,7 +596,7 @@ function isSemverLike(value) {
 function validateRequestedPluginVersion() {
   if (!isSemverLike(PLUGIN_VERSION)) return;
   if (versionGte(PLUGIN_VERSION, "v0.2.7") && !versionGte(PLUGIN_VERSION, "v0.2.8")) {
-    err(tr("Plugin version v0.2.7 does not exist.", "插件版本 v0.2.7 不存在。"));
+    err(tr("Plugin version v0.2.7 does not exist.", " v0.2.7 "));
     process.exit(1);
   }
 }
@@ -697,7 +697,7 @@ async function resolveDefaultPluginVersion() {
 
   info(tr(
     `No plugin version specified; resolving latest tag from ${REPO}...`,
-    `未指定插件版本，正在解析 ${REPO} 的最新 tag...`,
+    ` ${REPO}  tag...`,
   ));
 
   const failures = [];
@@ -724,7 +724,7 @@ async function resolveDefaultPluginVersion() {
           PLUGIN_VERSION = latestTag;
           info(tr(
             `Resolved default plugin version to latest tag: ${PLUGIN_VERSION}`,
-            `已将默认插件版本解析为最新 tag: ${PLUGIN_VERSION}`,
+            ` tag: ${PLUGIN_VERSION}`,
           ));
           return;
         }
@@ -748,7 +748,7 @@ async function resolveDefaultPluginVersion() {
       PLUGIN_VERSION = latestTag;
       info(tr(
         `Resolved default plugin version via git tags: ${PLUGIN_VERSION}`,
-        `已通过 git tag 解析默认插件版本: ${PLUGIN_VERSION}`,
+        ` git tag : ${PLUGIN_VERSION}`,
       ));
       return;
     }
@@ -759,11 +759,11 @@ async function resolveDefaultPluginVersion() {
 
   err(tr(
     `Could not resolve the latest tag for ${REPO}.`,
-    `无法解析 ${REPO} 的最新 tag。`,
+    ` ${REPO}  tag`,
   ));
   console.log(tr(
     "Please rerun with --plugin-version <tag>, or use --plugin-version main to track the branch head explicitly.",
-    "请使用 --plugin-version <tag> 重新执行；如果需要显式跟踪分支头，请使用 --plugin-version main。",
+    "
   ));
   if (failures.length > 0) {
     warn(failures.join(" | "));
@@ -775,7 +775,7 @@ async function resolveDefaultPluginVersion() {
 async function resolvePluginConfig() {
   const ghRaw = `https://raw.githubusercontent.com/${REPO}/${PLUGIN_VERSION}`;
 
-  info(tr(`Resolving plugin configuration for version: ${PLUGIN_VERSION}`, `正在解析插件配置，版本: ${PLUGIN_VERSION}`));
+  info(tr(`Resolving plugin configuration for version: ${PLUGIN_VERSION}`, `: ${PLUGIN_VERSION}`));
 
   resolvedNpmOmitDev = true;
   resolvedNpmBuild = false;
@@ -793,7 +793,7 @@ async function resolvePluginConfig() {
     try {
       manifestData = JSON.parse(manifestCurrent);
     } catch {}
-    info(tr("Found manifest in openclaw-plugin", "在 openclaw-plugin 中找到 manifest"));
+    info(tr("Found manifest in openclaw-plugin", " openclaw-plugin  manifest"));
   } else {
     const manifestLegacy = await tryFetch(`${ghRaw}/examples/openclaw-memory-plugin/install-manifest.json`);
     if (manifestLegacy) {
@@ -801,15 +801,15 @@ async function resolvePluginConfig() {
       try {
         manifestData = JSON.parse(manifestLegacy);
       } catch {}
-      info(tr("Found manifest in openclaw-memory-plugin", "在 openclaw-memory-plugin 中找到 manifest"));
+      info(tr("Found manifest in openclaw-memory-plugin", " openclaw-memory-plugin  manifest"));
     } else if (await testRemoteFile(`${ghRaw}/examples/openclaw-plugin/index.ts`)) {
       pluginDir = "openclaw-plugin";
-      info(tr("No manifest found, using fallback for openclaw-plugin", "未找到 manifest，使用 openclaw-plugin 回退配置"));
+      info(tr("No manifest found, using fallback for openclaw-plugin", " manifest openclaw-plugin "));
     } else if (await testRemoteFile(`${ghRaw}/examples/openclaw-memory-plugin/index.ts`)) {
       pluginDir = "openclaw-memory-plugin";
-      info(tr("No manifest found, using fallback for openclaw-memory-plugin", "未找到 manifest，使用 openclaw-memory-plugin 回退配置"));
+      info(tr("No manifest found, using fallback for openclaw-memory-plugin", " manifest openclaw-memory-plugin "));
     } else {
-      err(tr(`Cannot find plugin directory for version: ${PLUGIN_VERSION}`, `无法找到版本 ${PLUGIN_VERSION} 的插件目录`));
+      err(tr(`Cannot find plugin directory for version: ${PLUGIN_VERSION}`, ` ${PLUGIN_VERSION} `));
       process.exit(1);
     }
   }
@@ -840,7 +840,7 @@ async function resolvePluginConfig() {
     resolvedFilesRequired = manifestData.files?.required || [];
     resolvedFilesOptional = manifestData.files?.optional || [];
   } else {
-    // No manifest — determine plugin identity by package.json name
+    // No manifest  determine plugin identity by package.json name
     let fallbackKey = pluginDir === "openclaw-memory-plugin" ? "legacy" : "current";
     let compatVer = "";
 
@@ -852,13 +852,13 @@ async function resolvePluginConfig() {
         resolvedPluginReleaseId = pkg.version || "";
         if (pkgName && pkgName !== "@openclaw/openviking") {
           fallbackKey = "legacy";
-          info(tr(`Detected legacy plugin by package name: ${pkgName}`, `通过 package.json 名称检测到旧版插件: ${pkgName}`));
+          info(tr(`Detected legacy plugin by package name: ${pkgName}`, ` package.json : ${pkgName}`));
         } else if (pkgName) {
           fallbackKey = "current";
         }
         compatVer = (pkg.engines?.openclaw || "").replace(/^>=?\s*/, "").trim();
         if (compatVer) {
-          info(tr(`Read minOpenclawVersion from package.json engines.openclaw: >=${compatVer}`, `从 package.json engines.openclaw 读取到最低版本: >=${compatVer}`));
+          info(tr(`Read minOpenclawVersion from package.json engines.openclaw: >=${compatVer}`, ` package.json engines.openclaw : >=${compatVer}`));
         }
       } catch {}
     }
@@ -885,7 +885,7 @@ async function resolvePluginConfig() {
           const m = JSON.parse(mainManifest);
           compatVer = m.compatibility?.minOpenclawVersion || "";
           if (compatVer) {
-            info(tr(`Read minOpenclawVersion from main branch manifest: >=${compatVer}`, `从 main 分支 manifest 读取到最低版本: >=${compatVer}`));
+            info(tr(`Read minOpenclawVersion from main branch manifest: >=${compatVer}`, ` main  manifest : >=${compatVer}`));
           }
         } catch {}
       }
@@ -898,7 +898,7 @@ async function resolvePluginConfig() {
   // Set plugin destination
   PLUGIN_DEST = join(OPENCLAW_DIR, "extensions", resolvedPluginId);
 
-  info(tr(`Plugin: ${resolvedPluginId} (${resolvedPluginKind})`, `插件: ${resolvedPluginId} (${resolvedPluginKind})`));
+  info(tr(`Plugin: ${resolvedPluginId} (${resolvedPluginKind})`, `: ${resolvedPluginId} (${resolvedPluginKind})`));
 }
 
 // Check OpenClaw version compatibility
@@ -908,7 +908,7 @@ async function checkOpenClawCompatibility() {
   }
 
   const ocVersion = await detectOpenClawVersion();
-  info(tr(`Detected OpenClaw version: ${ocVersion}`, `检测到 OpenClaw 版本: ${ocVersion}`));
+  info(tr(`Detected OpenClaw version: ${ocVersion}`, ` OpenClaw : ${ocVersion}`));
   applyOpenClawBuildPolicy(ocVersion);
 
   // If no minimum version required, pass
@@ -925,15 +925,15 @@ async function checkOpenClawCompatibility() {
   if (!openClawPolicyVersionGte(ocVersion, resolvedMinOpenclawVersion)) {
     err(tr(
       `OpenClaw ${ocVersion} does not support this plugin (requires >= ${resolvedMinOpenclawVersion})`,
-      `OpenClaw ${ocVersion} 不支持此插件（需要 >= ${resolvedMinOpenclawVersion}）`
+      `OpenClaw ${ocVersion}  >= ${resolvedMinOpenclawVersion}`
     ));
     console.log("");
-    bold(tr("Please choose one of the following options:", "请选择以下方案之一："));
+    bold(tr("Please choose one of the following options:", ""));
     console.log("");
-    console.log(`  ${tr("Option 1: Upgrade OpenClaw", "方案 1：升级 OpenClaw")}`);
+    console.log(`  ${tr("Option 1: Upgrade OpenClaw", " 1 OpenClaw")}`);
     console.log(`    npm update -g openclaw --registry ${NPM_REGISTRY}`);
     console.log("");
-    console.log(`  ${tr("Option 2: Install a legacy plugin release compatible with your current OpenClaw version", "方案 2：安装与当前 OpenClaw 版本兼容的旧版插件")}`);
+    console.log(`  ${tr("Option 2: Install a legacy plugin release compatible with your current OpenClaw version", " 2 OpenClaw ")}`);
     console.log(`    ${getLegacyInstallCommandHint()}`);
     console.log("");
     process.exit(1);
@@ -968,14 +968,14 @@ async function printCurrentVersionInfo() {
   const pluginInstalledAt = state?.installedAt || "";
 
   console.log("");
-  bold(tr("Installed versions", "当前已安装版本"));
+  bold(tr("Installed versions", ""));
   console.log("");
   console.log(`Target: ${OPENCLAW_DIR}`);
   console.log(`Plugin: ${pluginReleaseId || pluginRequestedRef || "not installed"}`);
   if (pluginRequestedRef && pluginReleaseId && pluginRequestedRef !== pluginReleaseId) {
     console.log(`Plugin requested ref: ${pluginRequestedRef}`);
   }
-  console.log(tr("OpenViking server: not installed by this tool (use a remote URL in plugin config)", "OpenViking 服务端：本工具不安装；请在插件配置中填写远程服务地址"));
+  console.log(tr("OpenViking server: not installed by this tool (use a remote URL in plugin config)", "OpenViking "));
   if (pluginInstalledAt) {
     console.log(`Installed at: ${pluginInstalledAt}`);
   }
@@ -1138,7 +1138,7 @@ async function rollbackLastUpgradeOperation() {
     err(
       tr(
         `No rollback audit file found at ${auditPath}.`,
-        `未找到回滚审计文件: ${auditPath}`,
+        `: ${auditPath}`,
       ),
     );
     process.exit(1);
@@ -1148,7 +1148,7 @@ async function rollbackLastUpgradeOperation() {
     warn(
       tr(
         `The last recorded upgrade was already rolled back at ${audit.rolledBackAt}.`,
-        `最近一次升级已在 ${audit.rolledBackAt} 回滚。`,
+        ` ${audit.rolledBackAt} `,
       ),
     );
   }
@@ -1158,7 +1158,7 @@ async function rollbackLastUpgradeOperation() {
     err(
       tr(
         `Rollback config backup is missing: ${configBackupPath}`,
-        `回滚配置备份缺失: ${configBackupPath}`,
+        `: ${configBackupPath}`,
       ),
     );
     process.exit(1);
@@ -1166,7 +1166,7 @@ async function rollbackLastUpgradeOperation() {
 
   const pluginBackups = Array.isArray(audit.pluginBackups) ? audit.pluginBackups : [];
   if (pluginBackups.length === 0) {
-    err(tr("Rollback audit file contains no plugin backups.", "回滚审计文件中没有插件备份信息。"));
+    err(tr("Rollback audit file contains no plugin backups.", ""));
     process.exit(1);
   }
   for (const pluginBackup of pluginBackups) {
@@ -1174,19 +1174,19 @@ async function rollbackLastUpgradeOperation() {
       err(
         tr(
           `Rollback plugin backup is missing: ${pluginBackup?.backupDir || "<unknown>"}`,
-          `回滚插件备份缺失: ${pluginBackup?.backupDir || "<unknown>"}`,
+          `: ${pluginBackup?.backupDir || "<unknown>"}`,
         ),
       );
       process.exit(1);
     }
   }
 
-  info(tr(`Rolling back last upgrade: ${audit.fromVersion || "unknown"} <- ${audit.toVersion || "unknown"}`, `开始回滚最近一次升级: ${audit.fromVersion || "unknown"} <- ${audit.toVersion || "unknown"}`));
+  info(tr(`Rolling back last upgrade: ${audit.fromVersion || "unknown"} <- ${audit.toVersion || "unknown"}`, `: ${audit.fromVersion || "unknown"} <- ${audit.toVersion || "unknown"}`));
   await stopOpenClawGatewayForUpgrade();
 
   const configText = await readFile(configBackupPath, "utf8");
   await writeFile(getOpenClawConfigPath(), configText, "utf8");
-  info(tr(`Restored openclaw.json from backup: ${configBackupPath}`, `已从备份恢复 openclaw.json: ${configBackupPath}`));
+  info(tr(`Restored openclaw.json from backup: ${configBackupPath}`, ` openclaw.json: ${configBackupPath}`));
 
   const extensionsDir = join(OPENCLAW_DIR, "extensions");
   await mkdir(extensionsDir, { recursive: true });
@@ -1203,14 +1203,14 @@ async function rollbackLastUpgradeOperation() {
       err(
         tr(
           `Rollback plugin backup is missing: ${pluginBackup.backupDir}`,
-          `回滚插件备份缺失: ${pluginBackup.backupDir}`,
+          `: ${pluginBackup.backupDir}`,
         ),
       );
       process.exit(1);
     }
     const destDir = join(extensionsDir, pluginBackup.pluginId);
     await moveDirWithFallback(pluginBackup.backupDir, destDir);
-    info(tr(`Restored plugin directory: ${destDir}`, `已恢复插件目录: ${destDir}`));
+    info(tr(`Restored plugin directory: ${destDir}`, `: ${destDir}`));
   }
 
   audit.rolledBackAt = new Date().toISOString();
@@ -1218,10 +1218,10 @@ async function rollbackLastUpgradeOperation() {
   await writeUpgradeAuditFile(audit);
 
   console.log("");
-  bold(tr("Rollback complete!", "回滚完成！"));
+  bold(tr("Rollback complete!", ""));
   console.log("");
-  info(tr(`Rollback audit file: ${auditPath}`, `回滚审计文件: ${auditPath}`));
-  info(tr("Run `openclaw gateway` and `openclaw status` to verify the restored plugin state.", "请运行 `openclaw gateway` 和 `openclaw status` 验证恢复后的插件状态。"));
+  info(tr(`Rollback audit file: ${auditPath}`, `: ${auditPath}`));
+  info(tr("Run `openclaw gateway` and `openclaw status` to verify the restored plugin state.", " `openclaw gateway`  `openclaw status` "));
 }
 
 function prepareUpgradeRuntimeConfig(installedState) {
@@ -1308,7 +1308,7 @@ async function backupPluginDirectory(variant) {
     await cp(pluginDir, backupDir, { recursive: true, force: true });
     await rm(pluginDir, { recursive: true, force: true });
   }
-  info(tr(`Backed up plugin directory: ${backupDir}`, `已备份插件目录: ${backupDir}`));
+  info(tr(`Backed up plugin directory: ${backupDir}`, `: ${backupDir}`));
   await prunePreviousUpgradeBackups(disabledDir, variant, backupDir);
   return backupDir;
 }
@@ -1319,9 +1319,9 @@ async function stopOpenClawGatewayForUpgrade() {
     shell: IS_WIN,
   });
   if (result.code === 0) {
-    info(tr("Stopped OpenClaw gateway before plugin upgrade", "升级插件前已停止 OpenClaw gateway"));
+    info(tr("Stopped OpenClaw gateway before plugin upgrade", " OpenClaw gateway"));
   } else {
-    warn(tr("OpenClaw gateway may not be running; continuing", "OpenClaw gateway 可能未在运行，继续执行"));
+    warn(tr("OpenClaw gateway may not be running; continuing", "OpenClaw gateway "));
   }
 }
 
@@ -1339,7 +1339,7 @@ function shouldClaimTargetSlot(installedState) {
 
 async function cleanupInstalledPluginConfig(installedState) {
   if (!installedState.config || !installedState.config.plugins) {
-    warn(tr("openclaw.json has no plugins section; skipped targeted plugin cleanup", "openclaw.json 中没有 plugins 配置，已跳过定向插件清理"));
+    warn(tr("openclaw.json has no plugins section; skipped targeted plugin cleanup", "openclaw.json  plugins "));
     return;
   }
 
@@ -1350,12 +1350,12 @@ async function cleanupInstalledPluginConfig(installedState) {
   }
 
   if (!changed) {
-    info(tr("No OpenViking plugin config changes were required", "无需修改 OpenViking 插件配置"));
+    info(tr("No OpenViking plugin config changes were required", " OpenViking "));
     return;
   }
 
   await writeFile(installedState.configPath, `${JSON.stringify(nextConfig, null, 2)}\n`, "utf8");
-  info(tr("Cleaned existing OpenViking plugin config only", "已仅清理 OpenViking 自身插件配置"));
+  info(tr("Cleaned existing OpenViking plugin config only", " OpenViking "));
 }
 
 async function prepareStrongPluginUpgrade() {
@@ -1364,7 +1364,7 @@ async function prepareStrongPluginUpgrade() {
     err(
       tr(
         "Plugin upgrade mode requires an existing OpenViking plugin entry in openclaw.json.",
-        "插件升级模式要求 openclaw.json 中已经存在 OpenViking 插件记录。",
+        " openclaw.json  OpenViking ",
       ),
     );
     process.exit(1);
@@ -1377,19 +1377,19 @@ async function prepareStrongPluginUpgrade() {
   info(
     tr(
       `Detected installed OpenViking plugin state: ${installedState.generation}`,
-      `检测到已安装 OpenViking 插件状态: ${installedState.generation}`,
+      ` OpenViking : ${installedState.generation}`,
     ),
   );
   remoteBaseUrl = upgradeRuntimeConfig.baseUrl || remoteBaseUrl;
   remoteApiKey = upgradeRuntimeConfig.apiKey || "";
   remoteAgentPrefix = upgradeRuntimeConfig.agent_prefix || "";
-  info(tr(`Upgrade runtime mode: ${selectedMode} (remote OpenViking server)`, `升级运行模式: ${selectedMode}（远程 OpenViking 服务）`));
+  info(tr(`Upgrade runtime mode: ${selectedMode} (remote OpenViking server)`, `: ${selectedMode} OpenViking `));
 
-  info(tr(`Upgrade path: ${fromVersion} -> ${toVersion}`, `升级路径: ${fromVersion} -> ${toVersion}`));
+  info(tr(`Upgrade path: ${fromVersion} -> ${toVersion}`, `: ${fromVersion} -> ${toVersion}`));
 
   await stopOpenClawGatewayForUpgrade();
   const configBackupPath = await backupOpenClawConfig(installedState.configPath);
-  info(tr(`Backed up openclaw.json: ${configBackupPath}`, `已备份 openclaw.json: ${configBackupPath}`));
+  info(tr(`Backed up openclaw.json: ${configBackupPath}`, ` openclaw.json: ${configBackupPath}`));
   const pluginBackups = [];
   for (const detection of installedState.detections) {
     const backupDir = await backupPluginDirectory(detection.variant);
@@ -1412,10 +1412,10 @@ async function prepareStrongPluginUpgrade() {
   info(
     tr(
       "Upgrade will preserve existing plugin server connection settings where possible and re-apply minimal remote plugin config.",
-      "升级将尽可能保留已有的插件服务端连接信息，并只回填最少的远程插件配置。",
+      "",
     ),
   );
-  info(tr(`Upgrade audit file: ${getUpgradeAuditPath()}`, `升级审计文件: ${getUpgradeAuditPath()}`));
+  info(tr(`Upgrade audit file: ${getUpgradeAuditPath()}`, `: ${getUpgradeAuditPath()}`));
 }
 
 async function downloadPluginFile(destDir, fileName, url, required, index, total) {
@@ -1461,7 +1461,7 @@ async function downloadPluginFile(destDir, fileName, url, required, index, total
       console.log(" OK");
       return;
     }
-    console.log(tr(" skip", " 跳过"));
+    console.log(tr(" skip", " "));
     return;
   }
 
@@ -1470,14 +1470,14 @@ async function downloadPluginFile(destDir, fileName, url, required, index, total
     err(
       tr(
         `Optional file failed after ${maxRetries} retries (HTTP ${lastStatus || "network"}): ${url}`,
-        `可选文件已重试 ${maxRetries} 次仍失败（HTTP ${lastStatus || "网络错误"}）: ${url}`,
+        ` ${maxRetries} HTTP ${lastStatus || ""}: ${url}`,
       ),
     );
     process.exit(1);
   }
 
   console.log("");
-  err(tr(`Download failed after ${maxRetries} retries: ${url}`, `下载失败（已重试 ${maxRetries} 次）: ${url}`));
+  err(tr(`Download failed after ${maxRetries} retries: ${url}`, ` ${maxRetries} : ${url}`));
   process.exit(1);
 }
 
@@ -1532,14 +1532,14 @@ async function assertBuiltRuntimeOutputs(destDir) {
 
   err(tr(
     `Plugin build did not create required runtime output:\n  - ${missing.join("\n  - ")}`,
-    `插件构建未生成必需的运行时产物：\n  - ${missing.join("\n  - ")}`,
+    `\n  - ${missing.join("\n  - ")}`,
   ));
   process.exit(1);
 }
 
 async function installPluginNpmDependencies(destDir) {
   if (!resolvedNpmBuild) {
-    info(tr("Installing plugin npm dependencies...", "正在安装插件 npm 依赖..."));
+    info(tr("Installing plugin npm dependencies...", " npm ..."));
     const npmArgs = resolvedNpmOmitDev
       ? ["install", "--omit=dev", "--no-audit", "--no-fund", "--registry", NPM_REGISTRY]
       : ["install", "--no-audit", "--no-fund", "--registry", NPM_REGISTRY];
@@ -1549,7 +1549,7 @@ async function installPluginNpmDependencies(destDir) {
 
   info(tr(
     "Installing plugin npm dependencies for source build...",
-    "正在安装插件源码构建所需的 npm 依赖...",
+    " npm ...",
   ));
   await run("npm", [
     "install",
@@ -1562,13 +1562,13 @@ async function installPluginNpmDependencies(destDir) {
 
   info(tr(
     `Building plugin runtime output with npm run ${resolvedNpmBuildScript}...`,
-    `正在执行 npm run ${resolvedNpmBuildScript} 构建插件运行时产物...`,
+    ` npm run ${resolvedNpmBuildScript} ...`,
   ));
   await run("npm", ["run", resolvedNpmBuildScript], { cwd: destDir, silent: false });
   await assertBuiltRuntimeOutputs(destDir);
 
   if (resolvedNpmOmitDev && resolvedNpmPruneAfterBuild) {
-    info(tr("Pruning plugin dev dependencies...", "正在裁剪插件开发依赖..."));
+    info(tr("Pruning plugin dev dependencies...", "..."));
     await run("npm", [
       "prune",
       "--omit=dev",
@@ -1585,7 +1585,7 @@ async function downloadPlugin(destDir) {
 
   await mkdir(destDir, { recursive: true });
 
-  info(tr(`Downloading plugin from ${REPO}@${PLUGIN_VERSION} (${total} files)...`, `正在从 ${REPO}@${PLUGIN_VERSION} 下载插件（共 ${total} 个文件）...`));
+  info(tr(`Downloading plugin from ${REPO}@${PLUGIN_VERSION} (${total} files)...`, ` ${REPO}@${PLUGIN_VERSION}  ${total} ...`));
 
   let i = 0;
   // Download required files
@@ -1605,7 +1605,7 @@ async function downloadPlugin(destDir) {
   }
 
   await installPluginNpmDependencies(destDir);
-  info(tr(`Plugin deployed: ${PLUGIN_DEST}`, `插件部署完成: ${PLUGIN_DEST}`));
+  info(tr(`Plugin deployed: ${PLUGIN_DEST}`, `: ${PLUGIN_DEST}`));
 }
 
 async function createPluginStagingDir() {
@@ -1634,7 +1634,7 @@ async function finalizePluginDeployment(stagingDir) {
     await cp(stagingDir, PLUGIN_DEST, { recursive: true, force: true });
     await rm(stagingDir, { recursive: true, force: true });
   }
-  return info(tr(`Plugin deployed: ${PLUGIN_DEST}`, `插件部署完成: ${PLUGIN_DEST}`));
+  return info(tr(`Plugin deployed: ${PLUGIN_DEST}`, `: ${PLUGIN_DEST}`));
 }
 
 async function deployPluginFromRemote() {
@@ -1723,7 +1723,7 @@ async function cleanupConflictingPluginVariants() {
   for (const variant of PLUGIN_VARIANTS) {
     if (variant.id === resolvedPluginId) continue;
     if (p.entries && Object.prototype.hasOwnProperty.call(p.entries, variant.id)) {
-      info(tr(`Removing conflicting plugin variant: ${variant.id}`, `正在移除冲突的插件变体: ${variant.id}`));
+      info(tr(`Removing conflicting plugin variant: ${variant.id}`, `: ${variant.id}`));
       delete p.entries[variant.id];
       changed = true;
     }
@@ -1756,7 +1756,7 @@ async function cleanupConflictingPluginVariants() {
     }
     const variantDir = join(OPENCLAW_DIR, "extensions", variant.id);
     if (existsSync(variantDir)) {
-      info(tr(`Removing conflicting plugin directory: ${variantDir}`, `正在移除冲突的插件目录: ${variantDir}`));
+      info(tr(`Removing conflicting plugin directory: ${variantDir}`, `: ${variantDir}`));
       await rm(variantDir, { recursive: true, force: true });
     }
   }
@@ -1765,7 +1765,7 @@ async function cleanupConflictingPluginVariants() {
   const tmp = `${configPath}.ov-install-tmp.${process.pid}`;
   await writeFile(tmp, out, "utf8");
   await rename(tmp, configPath);
-  info(tr("Conflicting plugin variants cleaned up", "冲突的插件变体已清理"));
+  info(tr("Conflicting plugin variants cleaned up", ""));
 }
 
 async function configureOpenClawPlugin({
@@ -1773,7 +1773,7 @@ async function configureOpenClawPlugin({
   runtimeConfig = null,
   claimSlot = true,
 } = {}) {
-  info(tr("Configuring OpenClaw plugin...", "正在配置 OpenClaw 插件..."));
+  info(tr("Configuring OpenClaw plugin...", " OpenClaw ..."));
 
   const pluginId = resolvedPluginId;
   const pluginSlot = resolvedPluginSlot;
@@ -1826,13 +1826,13 @@ async function configureOpenClawPlugin({
     try {
       await oc(["plugins", "enable", pluginId]);
     } catch (_e) {
-      info(tr("plugins enable via CLI failed, registering directly", "CLI plugins enable 失败，直接注册"));
+      info(tr("plugins enable via CLI failed, registering directly", "CLI plugins enable "));
       const cfg = await readCfg();
       await ensurePluginRegistered(cfg);
       await writeCfg(cfg);
     }
   } else {
-    info(tr("Using direct config write for non-default workdir", "非默认目录，使用直接配置写入"));
+    info(tr("Using direct config write for non-default workdir", ""));
     const cfg = await readCfg();
     await ensurePluginRegistered(cfg);
     await writeCfg(cfg);
@@ -1849,7 +1849,7 @@ async function configureOpenClawPlugin({
     info(
       tr(
         `Preserved existing plugin runtime config for ${pluginId}`,
-        `已保留 ${pluginId} 的现有插件运行时配置`,
+        ` ${pluginId} `,
       ),
     );
     return { runtimeConfigOk: true };
@@ -1906,7 +1906,7 @@ async function configureOpenClawPlugin({
     if (!pluginConfig.baseUrl) pluginConfig.baseUrl = effectiveRuntimeConfig.baseUrl || remoteBaseUrl;
 
     await writeConfigDirect(pluginConfig, claimSlot ? pluginId : null);
-    info(tr("OpenClaw plugin configured (legacy mode, remote)", "OpenClaw 插件配置完成（旧版模式，远程连接）"));
+    info(tr("OpenClaw plugin configured (legacy mode, remote)", "OpenClaw "));
     return { runtimeConfigOk: true };
   }
 
@@ -1957,14 +1957,14 @@ async function configureOpenClawPlugin({
 
     info(tr(
       "Delegating configuration to: openclaw openviking setup --json",
-      "委托配置给: openclaw openviking setup --json",
+      ": openclaw openviking setup --json",
     ));
 
     setupResult = await runCapture("openclaw", setupArgs, { env: ocEnv, shell: IS_WIN });
   } else {
     info(tr(
       "Installed plugin does not support setup --json, using direct config write",
-      "已安装的插件不支持 setup --json，使用直接配置写入",
+      " setup
     ));
   }
 
@@ -1975,33 +1975,33 @@ async function configureOpenClawPlugin({
 
   if (parsed) {
     if (parsed.success) {
-      info(tr("OpenClaw plugin configured via setup", "OpenClaw 插件通过 setup 配置完成"));
+      info(tr("OpenClaw plugin configured via setup", "OpenClaw  setup "));
       if (parsed.health?.ok) {
         info(tr(
           `Server health: OK${parsed.health.version ? ` (version: ${parsed.health.version})` : ""}`,
-          `服务端健康: OK${parsed.health.version ? `（版本: ${parsed.health.version}）` : ""}`,
+          `: OK${parsed.health.version ? `: ${parsed.health.version}` : ""}`,
         ));
       }
       if (parsed.health?.compatibility === "server_too_old") {
         warn(tr(
           "Server version may be too old for this plugin version",
-          "服务端版本可能低于此插件版本要求",
+          "",
         ));
       }
       if (parsed.slot?.activated) {
-        info(tr(`contextEngine slot activated`, `contextEngine slot 已激活`));
+        info(tr(`contextEngine slot activated`, `contextEngine slot `));
       }
     } else {
       // Setup returned success: false
       if (parsed.action === "slot_blocked") {
         warn(tr(
           `Config saved but contextEngine slot is owned by "${parsed.slot?.previousOwner}". Use --force-slot to override.`,
-          `配置已保存，但 contextEngine slot 被 "${parsed.slot?.previousOwner}" 占用。使用 --force-slot 覆盖。`,
+          ` contextEngine slot  "${parsed.slot?.previousOwner}" 
         ));
       } else {
         err(tr(
           `Setup failed: ${parsed.error || "unknown error"}`,
-          `配置失败: ${parsed.error || "未知错误"}`,
+          `: ${parsed.error || ""}`,
         ));
         return {
           runtimeConfigOk: false,
@@ -2012,7 +2012,7 @@ async function configureOpenClawPlugin({
   } else if (setupResult && setupResult.code !== 0) {
     warn(tr(
       `openclaw openviking setup exited with code ${setupResult.code}. Falling back to direct JSON config write.`,
-      `openclaw openviking setup 退出码 ${setupResult.code}，回退到直接写入 JSON 配置。`,
+      `openclaw openviking setup  ${setupResult.code} JSON `,
     ));
   }
 
@@ -2059,7 +2059,7 @@ async function configureOpenClawPlugin({
     await writeConfigDirect(pluginConfig, claimSlot ? pluginId : null);
     info(tr(
       `OpenClaw plugin configured (direct write): baseUrl=${pluginConfig.baseUrl}, apiKey=${pluginConfig.apiKey ? "***" : "(empty)"}`,
-      `OpenClaw 插件配置完成（直接写入）: baseUrl=${pluginConfig.baseUrl}, apiKey=${pluginConfig.apiKey ? "***" : "(空)"}`,
+      `OpenClaw : baseUrl=${pluginConfig.baseUrl}, apiKey=${pluginConfig.apiKey ? "***" : "()"}`,
     ));
   }
 
@@ -2084,7 +2084,7 @@ async function writeOpenvikingEnv() {
     await writeFile(batPath, `${batLines.join("\r\n")}\r\n`, "utf8");
     await writeFile(ps1Path, `${psLines.join("\n")}\n`, "utf8");
 
-    info(tr(`Environment file generated: ${batPath}`, `已生成环境文件: ${batPath}`));
+    info(tr(`Environment file generated: ${batPath}`, `: ${batPath}`));
     return { shellPath: batPath, powershellPath: ps1Path };
   }
 
@@ -2094,7 +2094,7 @@ async function writeOpenvikingEnv() {
     `export OPENCLAW_STATE_DIR='${OPENCLAW_DIR.replace(/'/g, "'\"'\"'")}'\n`,
     "utf8",
   );
-  info(tr(`Environment file generated: ${envPath}`, `已生成环境文件: ${envPath}`));
+  info(tr(`Environment file generated: ${envPath}`, `: ${envPath}`));
   return { shellPath: envPath };
 }
 
@@ -2122,14 +2122,14 @@ function getExistingEnvFiles() {
 }
 
 async function performUninstall() {
-  info(tr("Mode: uninstall plugin", "模式: 卸载插件"));
-  info(tr(`Target: ${OPENCLAW_DIR}`, `目标实例: ${OPENCLAW_DIR}`));
+  info(tr("Mode: uninstall plugin", ": "));
+  info(tr(`Target: ${OPENCLAW_DIR}`, `: ${OPENCLAW_DIR}`));
 
   const configPath = getOpenClawConfigPath();
   if (!existsSync(configPath)) {
     info(tr(
       "No openclaw.json found. Nothing to uninstall.",
-      "未找到 openclaw.json，无需卸载。",
+      " openclaw.json",
     ));
     return;
   }
@@ -2138,42 +2138,42 @@ async function performUninstall() {
   if (installedState.generation === "none") {
     info(tr(
       "No OpenViking plugin entries found in openclaw.json. Nothing to uninstall.",
-      "openclaw.json 中未找到 OpenViking 插件配置，无需卸载。",
+      "openclaw.json  OpenViking ",
     ));
     return;
   }
 
   info(tr(
     `Detected installed plugin: ${formatInstalledStateLabel(installedState)}`,
-    `检测到已安装插件: ${formatInstalledStateLabel(installedState)}`,
+    `: ${formatInstalledStateLabel(installedState)}`,
   ));
 
   if (!nonInteractive) {
     const answer = await question(
-      tr("Confirm uninstall? (y/N)", "确认卸载？(y/N)"),
+      tr("Confirm uninstall? (y/N)", "(y/N)"),
       "N",
     );
     if (answer.toLowerCase() !== "y" && answer.toLowerCase() !== "yes") {
-      info(tr("Cancelled.", "已取消。"));
+      info(tr("Cancelled.", ""));
       return;
     }
   }
 
   // Step 1: Stop gateway
-  info(tr("Step 1: Stopping OpenClaw gateway...", "步骤 1: 停止 OpenClaw gateway..."));
+  info(tr("Step 1: Stopping OpenClaw gateway...", " 1:  OpenClaw gateway..."));
   await stopOpenClawGatewayForUpgrade();
 
   // Step 2: Backup config
-  info(tr("Step 2: Backing up configuration...", "步骤 2: 备份配置..."));
+  info(tr("Step 2: Backing up configuration...", " 2: ..."));
   const configBackupPath = await backupOpenClawConfig(configPath);
-  info(tr(`Config backed up to: ${configBackupPath}`, `配置已备份至: ${configBackupPath}`));
+  info(tr(`Config backed up to: ${configBackupPath}`, `: ${configBackupPath}`));
 
   // Step 3: Clean plugin config from openclaw.json
-  info(tr("Step 3: Cleaning plugin configuration...", "步骤 3: 清理插件配置..."));
+  info(tr("Step 3: Cleaning plugin configuration...", " 3: ..."));
   await cleanupInstalledPluginConfig(installedState);
 
   // Step 4: Backup and remove plugin directories
-  info(tr("Step 4: Backing up plugin directories...", "步骤 4: 备份插件目录..."));
+  info(tr("Step 4: Backing up plugin directories...", " 4: ..."));
   const pluginBackups = [];
   for (const detection of installedState.detections) {
     const backupDir = await backupPluginDirectory(detection.variant);
@@ -2183,7 +2183,7 @@ async function performUninstall() {
   }
 
   // Step 5: Remove env files
-  info(tr("Step 5: Removing environment files...", "步骤 5: 移除环境文件..."));
+  info(tr("Step 5: Removing environment files...", " 5: ..."));
   const envFilesToRemove = IS_WIN
     ? [
         join(OPENCLAW_DIR, "openviking.env.bat"),
@@ -2196,12 +2196,12 @@ async function performUninstall() {
       try {
         await rm(f);
         removedEnvCount++;
-        info(tr(`Removed: ${f}`, `已移除: ${f}`));
+        info(tr(`Removed: ${f}`, `: ${f}`));
       } catch { /* ignore */ }
     }
   }
   if (removedEnvCount === 0) {
-    info(tr("No environment files found.", "未找到环境文件。"));
+    info(tr("No environment files found.", ""));
   }
 
   // Step 6: Write uninstall audit
@@ -2218,31 +2218,31 @@ async function performUninstall() {
 
   // Done
   console.log("");
-  bold("═══════════════════════════════════════════════════════════");
-  bold(`  ${tr("Uninstall complete!", "卸载完成！")}`);
-  bold("═══════════════════════════════════════════════════════════");
+  bold("");
+  bold(`  ${tr("Uninstall complete!", "")}`);
+  bold("");
   console.log("");
 
-  info(tr("OpenViking server/runtime is preserved (not uninstalled).", "OpenViking 服务端/运行时已保留（未卸载）。"));
+  info(tr("OpenViking server/runtime is preserved (not uninstalled).", "OpenViking /"));
   console.log("");
 
-  info(tr("To restore the plugin configuration:", "如需恢复插件配置："));
-  console.log(`  1) ${tr("Stop gateway:", "停止 gateway:")} openclaw gateway stop`);
-  console.log(`  2) ${tr("Restore config:", "恢复配置:")} ${IS_WIN ? "copy" : "cp"} "${configBackupPath}" "${configPath}"`);
+  info(tr("To restore the plugin configuration:", ""));
+  console.log(`  1) ${tr("Stop gateway:", " gateway:")} openclaw gateway stop`);
+  console.log(`  2) ${tr("Restore config:", ":")} ${IS_WIN ? "copy" : "cp"} "${configBackupPath}" "${configPath}"`);
   for (const pb of pluginBackups) {
     const liveDir = join(OPENCLAW_DIR, "extensions", pb.pluginId);
-    console.log(`  3) ${tr("Restore plugin:", "恢复插件:")} ${IS_WIN ? "move" : "mv"} "${pb.backupDir}" "${liveDir}"`);
+    console.log(`  3) ${tr("Restore plugin:", ":")} ${IS_WIN ? "move" : "mv"} "${pb.backupDir}" "${liveDir}"`);
   }
   console.log("");
 
-  info(tr("To reinstall:", "重新安装："));
+  info(tr("To reinstall:", ""));
   console.log("  ov-install");
   console.log("");
 }
 
 async function main() {
   console.log("");
-  bold(tr("🦣 OpenClaw OpenViking plugin installer", "🦣 OpenClaw OpenViking 插件安装"));
+  bold(tr(" OpenClaw OpenViking plugin installer", " OpenClaw OpenViking "));
   console.log("");
 
   await selectWorkdir();
@@ -2255,7 +2255,7 @@ async function main() {
     return;
   }
   if (rollbackLastUpgrade) {
-    info(tr("Mode: rollback last plugin upgrade", "模式: 回滚最近一次插件升级"));
+    info(tr("Mode: rollback last plugin upgrade", ": "));
     if (pluginVersionExplicit) {
       warn("--plugin-version is ignored in --rollback mode.");
     }
@@ -2264,14 +2264,14 @@ async function main() {
   }
   await resolveDefaultPluginVersion();
   validateRequestedPluginVersion();
-  info(tr(`Target: ${OPENCLAW_DIR}`, `目标实例: ${OPENCLAW_DIR}`));
-  info(tr(`Repository: ${REPO}`, `仓库: ${REPO}`));
-  info(tr(`Plugin version: ${PLUGIN_VERSION}`, `插件版本: ${PLUGIN_VERSION}`));
+  info(tr(`Target: ${OPENCLAW_DIR}`, `: ${OPENCLAW_DIR}`));
+  info(tr(`Repository: ${REPO}`, `: ${REPO}`));
+  info(tr(`Plugin version: ${PLUGIN_VERSION}`, `: ${PLUGIN_VERSION}`));
 
   if (upgradePluginOnly) {
-    info(tr("Mode: plugin upgrade only", "模式: 仅升级插件"));
+    info(tr("Mode: plugin upgrade only", ": "));
   }
-  info(tr(`Mode: ${selectedMode}`, `模式: ${selectedMode}`));
+  info(tr(`Mode: ${selectedMode}`, `: ${selectedMode}`));
 
   if (upgradePluginOnly) {
     await checkOpenClaw();
@@ -2322,43 +2322,43 @@ async function main() {
 
   console.log("");
   if (runtimeConfigOk) {
-    bold("═══════════════════════════════════════════════════════════");
-    bold(`  ${tr("Installation complete!", "安装完成！")}`);
-    bold("═══════════════════════════════════════════════════════════");
+    bold("");
+    bold(`  ${tr("Installation complete!", "")}`);
+    bold("");
     console.log("");
 
     if (upgradeAudit) {
-      info(tr(`Upgrade path recorded: ${upgradeAudit.fromVersion} -> ${upgradeAudit.toVersion}`, `已记录升级路径: ${upgradeAudit.fromVersion} -> ${upgradeAudit.toVersion}`));
-      info(tr(`Rollback config backup: ${upgradeAudit.configBackupPath}`, `回滚配置备份: ${upgradeAudit.configBackupPath}`));
+      info(tr(`Upgrade path recorded: ${upgradeAudit.fromVersion} -> ${upgradeAudit.toVersion}`, `: ${upgradeAudit.fromVersion} -> ${upgradeAudit.toVersion}`));
+      info(tr(`Rollback config backup: ${upgradeAudit.configBackupPath}`, `: ${upgradeAudit.configBackupPath}`));
       for (const pluginBackup of upgradeAudit.pluginBackups || []) {
-        info(tr(`Rollback plugin backup: ${pluginBackup.backupDir}`, `回滚插件备份: ${pluginBackup.backupDir}`));
+        info(tr(`Rollback plugin backup: ${pluginBackup.backupDir}`, `: ${pluginBackup.backupDir}`));
       }
-      info(tr(`Rollback audit file: ${getUpgradeAuditPath()}`, `回滚审计文件: ${getUpgradeAuditPath()}`));
+      info(tr(`Rollback audit file: ${getUpgradeAuditPath()}`, `: ${getUpgradeAuditPath()}`));
       console.log("");
     }
   } else {
-    bold("═══════════════════════════════════════════════════════════");
+    bold("");
     bold(`  ${tr(
       "Plugin files installed, but runtime configuration was NOT applied",
-      "插件文件已安装，但运行时配置未生效",
+      "",
     )}`);
-    bold(`  ${tr(`Reason: ${runtimeConfigError}`, `原因: ${runtimeConfigError}`)}`);
+    bold(`  ${tr(`Reason: ${runtimeConfigError}`, `: ${runtimeConfigError}`)}`);
     bold(`  ${tr(
       "Re-run: openclaw openviking setup --reconfigure",
-      "重新运行: openclaw openviking setup --reconfigure",
+      ": openclaw openviking setup --reconfigure",
     )}`);
-    bold("═══════════════════════════════════════════════════════════");
+    bold("");
     console.log("");
   }
 
-  info(tr("Run these commands to start OpenClaw:", "请按以下命令启动 OpenClaw："));
+  info(tr("Run these commands to start OpenClaw:", " OpenClaw"));
   console.log(`  1) ${wrapCommand("openclaw --version", envFiles)}`);
   console.log(`  2) ${wrapCommand("openclaw onboard", envFiles)}`);
   console.log(`  3) ${wrapCommand("openclaw gateway", envFiles)}`);
   console.log(`  4) ${wrapCommand("openclaw status", envFiles)}`);
   console.log("");
 
-  info(tr(`OpenViking server URL (plugin): ${remoteBaseUrl}`, `OpenViking 服务地址（插件）: ${remoteBaseUrl}`));
+  info(tr(`OpenViking server URL (plugin): ${remoteBaseUrl}`, `OpenViking : ${remoteBaseUrl}`));
   console.log("");
 }
 

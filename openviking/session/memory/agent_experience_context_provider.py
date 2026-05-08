@@ -6,7 +6,7 @@ Agent Experience Context Provider - Phase 2 of agent-scope memory extraction.
 Given a new trajectory summary from Phase 1, search for candidate experiences and
 let the LLM decide whether to update an existing one, create a new one, or do nothing.
 
-No tool calls — all context is prefetched. Top-3 candidates also include their
+No tool calls  all context is prefetched. Top-3 candidates also include their
 source_trajectories as grounding material.
 """
 
@@ -57,21 +57,21 @@ You are given:
 - A new trajectory (the latest agent execution to incorporate)
 - Up to {SEARCH_TOP_K} candidate existing experiences (retrieved by relevance). Top candidates also include their source trajectories as grounding material.
 
-The source trajectories are for reference only — do NOT include or modify them in your output.
+The source trajectories are for reference only  do NOT include or modify them in your output.
 
 Choose one of these strategies and output a JSON object matching the schema:
 
 - **Update**: the new trajectory fits an existing experience AND its `experience_name` still accurately describes the broader pattern.
-  → Write the updated experience (same `experience_name`) in the JSON output.
+   Write the updated experience (same `experience_name`) in the JSON output.
 
 - **Replace**: the new trajectory is related to an existing experience, but the `experience_name` no longer accurately captures the broader pattern after combining.
-  → Write one NEW experience with a better `experience_name` in the JSON output, AND add the old experience's `uri` to `delete_uris`.
+   Write one NEW experience with a better `experience_name` in the JSON output, AND add the old experience's `uri` to `delete_uris`.
 
 - **Create**: no existing experience is related to this trajectory.
-  → Write a new experience in the JSON output.
+   Write a new experience in the JSON output.
 
 - **Skip**: the trajectory has no transferable lesson.
-  → Output an empty JSON with no experiences.
+   Output an empty JSON with no experiences.
 
 Rules:
 - Do not change the `experience_name` of an existing experience (use Replace instead).

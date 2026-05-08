@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
-"""End-to-end tests for the OAuth flow: DCR → OTP → authorize page → token → /mcp.
+"""End-to-end tests for the OAuth flow: DCR  OTP  authorize page  token  /mcp.
 
 The flow is:
 
@@ -58,7 +58,7 @@ class _FpOnlyKeyManager:
 @dataclass
 class _StubOAuthCfg:
     # Leave issuer unset so _public_origin falls through to the
-    # request's X-Forwarded-*/Host headers — that path is what we want
+    # request's X-Forwarded-*/Host headers  that path is what we want
     # to exercise in PRM tests. Tests that need a fixed issuer can set it
     # directly on the fixture's app.state.oauth_config.
     issuer: Optional[str] = None
@@ -192,7 +192,7 @@ async def test_protected_resource_metadata_honors_public_base_url_env(client, mo
 @pytest.mark.asyncio
 async def test_dcr_registers_client(client):
     # OpenViking only accepts public clients (PKCE). Real MCP clients
-    # always send "none" — the SDK's OAuth 2.0 default is client_secret_post,
+    # always send "none"  the SDK's OAuth 2.0 default is client_secret_post,
     # which we deliberately reject (see test_dcr_rejects_confidential_auth_methods).
     resp = await client.post(
         "/register",
@@ -265,8 +265,8 @@ async def _start_authorize(client, *, redirect_uri="https://claude.ai/cb", state
 
 @pytest.mark.asyncio
 async def test_full_device_flow(app_with_oauth, client):
-    """End-to-end: authorize → page shows display_code → console verifies →
-    page polls status → 302 → token exchange → access_token resolves."""
+    """End-to-end: authorize  page shows display_code  console verifies 
+    page polls status  302  token exchange  access_token resolves."""
     _, store, provider = app_with_oauth
 
     client_id, pending_id, page_url, verifier = await _start_authorize(
@@ -362,7 +362,7 @@ async def test_oauth_verify_deny_destroys_pending(app_with_oauth, client):
     )
     assert resp.status_code == 200
     assert resp.json()["status"] == "denied"
-    # Pending row gone — page polling now returns 410.
+    # Pending row gone  page polling now returns 410.
     status = await client.get("/oauth/authorize/page/status", params={"pending": pending_id})
     assert status.status_code == 410
 
@@ -375,7 +375,7 @@ async def test_status_unknown_pending_returns_410(client):
 
 @pytest.mark.asyncio
 async def test_oauth_verify_idempotency(app_with_oauth, client):
-    """A second verify with the same code must fail — pending is one-shot."""
+    """A second verify with the same code must fail  pending is one-shot."""
     _, store, _ = app_with_oauth
     _, pending_id, _, _ = await _start_authorize(client)
     record = await store.load_pending_authorization(pending_id)
@@ -441,7 +441,7 @@ async def test_refresh_token_rotation(app_with_oauth, client):
 @pytest.mark.asyncio
 async def test_otp_endpoint_rejects_caller_without_fingerprint(app_with_oauth, client):
     """If the API-key manager has no fingerprint for the caller (e.g. ROOT or
-    trusted-mode identity), OTP issuance must refuse — there's no key whose
+    trusted-mode identity), OTP issuance must refuse  there's no key whose
     lifetime we could bind the resulting OAuth tokens to."""
     app, _, _ = app_with_oauth
     # Swap in an empty fingerprint map so get_user_key_fingerprint returns None
@@ -457,7 +457,7 @@ async def test_otp_endpoint_rejects_caller_without_fingerprint(app_with_oauth, c
 @pytest.mark.asyncio
 async def test_oauth_verify_rejects_verifier_without_fingerprint(app_with_oauth, client):
     """oauth-verify must refuse to bind OAuth state to an identity that has
-    no fingerprint — same invariant as OTP issuance."""
+    no fingerprint  same invariant as OTP issuance."""
     app, store, _ = app_with_oauth
     _, pending_id, _, _ = await _start_authorize(client, redirect_uri="https://x.test/cb")
     code = (await store.load_pending_authorization(pending_id))["display_code"]
@@ -477,7 +477,7 @@ async def test_dcr_downgrades_confidential_auth_to_public(app_with_oauth, client
     """OpenViking treats every client as public+PKCE. A registrar that asks
     for client_secret_basic / client_secret_post is silently downgraded to
     'none' so that the OAuth 2.0 default (client_secret_basic, which some
-    SDKs fill in unconditionally) does not break compatibility — but the
+    SDKs fill in unconditionally) does not break compatibility  but the
     stored record reflects the actual authentication contract.
     """
     _, store, _ = app_with_oauth
@@ -501,7 +501,7 @@ async def test_dcr_downgrades_confidential_auth_to_public(app_with_oauth, client
 @pytest.mark.asyncio
 async def test_otp_rejects_oauth_issued_caller(app_with_oauth, client):
     """A caller authenticated via an OAuth bearer (from_oauth=True) MUST
-    NOT be able to mint new OTPs — that would let a stolen access token
+    NOT be able to mint new OTPs  that would let a stolen access token
     launder itself into a fresh refresh-token chain."""
     app, _, _ = app_with_oauth
     from openviking.server.identity import RequestContext
@@ -574,7 +574,7 @@ async def test_oauth_verify_rejects_oauth_issued_caller(app_with_oauth, client):
 async def test_oauth_token_carries_authorizing_key_fp(app_with_oauth, client):
     """Happy path: every minted token records the verifier's fp; rotation of
     that fingerprint at the manager level invalidates the token at bearer
-    auth time. Here we just verify the fp is correctly recorded — auth-time
+    auth time. Here we just verify the fp is correctly recorded  auth-time
     rejection has its own coverage in test_auth_integration."""
     app, store, provider = app_with_oauth
     expected_fp = "f" * 64

@@ -103,7 +103,7 @@ class OpenAIRerankClient(RerankBase):
                 )
                 return None
 
-            # Results may not be in original order — sort by index
+            # Results may not be in original order  sort by index
             scores = [0.0] * len(documents)
             for item in results:
                 idx = item.get("index")

@@ -1,9 +1,9 @@
 # Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
 # SPDX-License-Identifier: AGPL-3.0
 """
-Session Extract Context Provider - 会话提取 Provider 实现
+Session Extract Context Provider -  Provider 
 
-从会话消息中提取记忆的实现。
+
 """
 
 import json
@@ -37,7 +37,7 @@ logger = get_logger(__name__)
 
 
 class SessionExtractContextProvider(ExtractContextProvider):
-    """会话提取 Provider - 从会话消息中提取记忆"""
+    """ Provider - """
 
     def __init__(
         self,
@@ -51,12 +51,11 @@ class SessionExtractContextProvider(ExtractContextProvider):
         self.messages = messages
         self.latest_archive_overview = latest_archive_overview
         self._output_language = self._detect_language()
-        self._registry = None  # 延迟加载
+        self._registry = None
         self._schema_directories = None
-        self._extract_context = None  # 缓存 ExtractContext 实例
+        self._extract_context = None
         self._isolation_handler = isolation_handler
         self._read_file_contents: Dict[str, MemoryFileContent] = {}
-        # 读取 eager_prefetch 配置
         config = get_openviking_config()
         self._eager_prefetch = config.memory.eager_prefetch if config.memory else False
         self._prefetch_search_topn = config.memory.prefetch_search_topn if config.memory else 5
@@ -73,7 +72,7 @@ class SessionExtractContextProvider(ExtractContextProvider):
         self._transaction_handle = handle
 
     def get_extract_context(self) -> "ExtractContext":
-        """获取或创建 ExtractContext 实例（缓存）"""
+        """ ExtractContext """
         from openviking.session.memory.memory_updater import ExtractContext
 
         if self._extract_context is None and self.messages:
@@ -81,7 +80,7 @@ class SessionExtractContextProvider(ExtractContextProvider):
         return self._extract_context
 
     def _detect_language(self) -> str:
-        """检测输出语言"""
+        """"""
         from openviking.session.memory.utils import resolve_output_language_from_conversation
 
         conversation = self._assemble_conversation(self.messages)
@@ -112,7 +111,7 @@ The system automatically generates URIs based on memory_type and fields. Just pr
         return goal
 
     def _build_conversation_message(self) -> Dict[str, Any]:
-        """构建包含 Conversation History 的 user message"""
+        """ Conversation History  user message"""
         from datetime import datetime
 
         if self.messages:
@@ -130,7 +129,6 @@ The system automatically generates URIs based on memory_type and fields. Just pr
         session_time_str = session_time.strftime("%Y-%m-%d %H:%M")
         day_of_week = session_time.strftime("%A")
 
-        # 检查是否需要显示范围
         if last_msg_time and last_msg_time != first_msg_time:
             last_time = parse_iso_datetime(last_msg_time)
             time_display = f"{session_time_str} - {last_time.strftime('%Y-%m-%d %H:%M')}"
@@ -193,10 +191,10 @@ After exploring, analyze the conversation and output ALL memory write/edit/delet
 
     async def prefetch(self) -> List[Dict]:
         """
-        执行 prefetch - 从会话消息中提取相关记忆上下文
+         prefetch - 
 
         Returns:
-            预取的消息列表，第一个元素是 Conversation History user message，后续是 tool call messages
+             Conversation History user message tool call messages
         """
         messages = self.messages
 
@@ -204,11 +202,9 @@ After exploring, analyze the conversation and output ALL memory write/edit/delet
             logger.warning(f"Expected List[Message], got {type(messages)}")
             return []
 
-        # 先构建 Conversation History user message
         pre_fetch_messages = []
         pre_fetch_messages.append(self._build_conversation_message())
 
-        # 触发 registry 加载，过滤掉 agent_only 的 schema（trajectory/experience 只由 agent memory 处理）
         schemas = [
             s for s in self._get_registry().list_all(include_disabled=False)
             if not getattr(s, "agent_only", False)
@@ -227,7 +223,6 @@ After exploring, analyze the conversation and output ALL memory write/edit/delet
             if not schema.directory:
                 continue
 
-            # 根据 operation_mode 决定是否需要 ls 和读取其他文件
             if schema.operation_mode == "add_only":
                 continue
 
@@ -253,23 +248,17 @@ After exploring, analyze the conversation and output ALL memory write/edit/delet
         read_tool = get_tool("read")
         search_tool = get_tool("search")
 
-        # 首先读取所有 .overview.md 文件（截断以避免窗口过大）
-        # 为 overview 读取创建一个基本的 tool_ctx
 
-        # 在每个之前 ls 的目录内执行 search（替换原来的 ls操作）
-        files_to_read_from_search = []  # 收集需要读取的文件（eager_prefetch 模式）
+        files_to_read_from_search = []
 
-        # 批量 search：所有目录一次搜索
         if ls_dirs:
             try:
-                # 将所有目录作为 target_uri 传入（支持 List[str]）
                 dir_list = list(ls_dirs)
                 search_result = await search_tool.execute(
                     viking_fs=self._viking_fs,
                     ctx=self.create_tool_context(dir_list),
                     query="[Keywords]",
                 )
-                # 处理搜索结果
                 if isinstance(search_result, list):
                     result_value = [m.get("uri", "") for m in search_result]
                     if self._eager_prefetch:
@@ -291,7 +280,6 @@ After exploring, analyze the conversation and output ALL memory write/edit/delet
             except Exception as e:
                 logger.warning(f"Failed to search in {ls_dirs}: {e}")
 
-        # 读取单文件 schema 的文件（只对非 add_only 模式）
         for file_uri in read_files:
             try:
                 result_str = await read_tool.execute(self.create_tool_context(), uri=file_uri)
@@ -307,9 +295,7 @@ After exploring, analyze the conversation and output ALL memory write/edit/delet
             except Exception as e:
                 logger.warning(f"Failed to read {file_uri}: {e}")
 
-        # eager_prefetch 模式：读取搜索结果 top-N
         if self._eager_prefetch and read_tool:
-            # 只读取 top-N 个文件
             topn_files = files_to_read_from_search[: self._prefetch_search_topn]
             for file_uri in topn_files:
                 if not file_uri:
@@ -342,21 +328,20 @@ After exploring, analyze the conversation and output ALL memory write/edit/delet
         return result
 
     def get_tools(self) -> List[str]:
-        """获取可用的工具列表"""
+        """"""
         if self._eager_prefetch:
-            # eager_prefetch 模式下不提供工具，所有内容已在 prefetch 中加载
             return []
         return ["read"]
 
     def get_memory_schemas(self, ctx: RequestContext) -> List[Any]:
-        """获取需要参与的 memory schemas（内部自动加载）"""
+        """ memory schemas"""
         return [
             s for s in self._get_registry().list_all(include_disabled=False)
             if not getattr(s, "agent_only", False)
         ]
 
     def get_schema_directories(self) -> List[str]:
-        """返回需要加载的 schema 目录"""
+        """ schema """
         if self._schema_directories is None:
             memory_templates_dir = str(resolve_memory_templates_dir())
             config = get_openviking_config()
@@ -369,8 +354,7 @@ After exploring, analyze the conversation and output ALL memory write/edit/delet
         return self._schema_directories
 
     def _get_registry(self) -> MemoryTypeRegistry:
-        """内部获取 registry（自动在初始化时加载）"""
+        """ registry"""
         if self._registry is None:
-            # MemoryTypeRegistry 在 __init__ 时自动加载 schemas
             self._registry = MemoryTypeRegistry(load_schemas=True)
         return self._registry

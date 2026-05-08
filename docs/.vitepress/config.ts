@@ -19,14 +19,14 @@ const sectionNames: Record<string, string> = {
 }
 
 const zhSectionNames: Record<string, string> = {
-  'getting-started': '快速开始',
-  concepts: '核心概念',
-  guides: '指南',
-  'agent-integrations': 'Agent 集成',
-  api: 'API 参考',
-  faq: '常见问题',
-  about: '关于',
-  design: '设计文档'
+  'getting-started': '',
+  concepts: '',
+  guides: '',
+  'agent-integrations': 'Agent ',
+  api: 'API ',
+  faq: '',
+  about: '',
+  design: ''
 }
 
 const navLabels = {
@@ -37,10 +37,10 @@ const navLabels = {
     about: 'About'
   },
   zh: {
-    guide: '指南',
-    api: 'API 参考',
-    faq: '常见问题',
-    about: '关于'
+    guide: '',
+    api: 'API ',
+    faq: '',
+    about: ''
   }
 }
 
@@ -174,7 +174,7 @@ function buildLlmsTxt(siteConfig: any) {
 
   // llms-full.txt: all content concatenated
   const fullLines: string[] = [
-    '# OpenViking — Full Documentation',
+    '# OpenViking  Full Documentation',
     '',
     '> This file contains the complete documentation for LLM consumption.',
     '',
@@ -273,11 +273,11 @@ export default defineConfig({
       }
     },
     zh: {
-      label: '简体中文',
+      label: '',
       lang: 'zh-CN',
       link: '/zh/',
       title: 'OpenViking',
-      description: '面向 AI Agent 的开源上下文数据库',
+      description: ' AI Agent ',
       themeConfig: {
         nav: zhNav,
         sidebar: {
@@ -289,16 +289,16 @@ export default defineConfig({
           '/zh/about/': localizedAboutSidebarItems('zh')
         },
         outline: {
-          label: '页面导航'
+          label: ''
         },
         docFooter: {
-          prev: '上一页',
-          next: '下一页'
+          prev: '',
+          next: ''
         },
-        darkModeSwitchLabel: '外观',
-        sidebarMenuLabel: '菜单',
-        returnToTopLabel: '返回顶部',
-        langMenuLabel: '切换语言'
+        darkModeSwitchLabel: '',
+        sidebarMenuLabel: '',
+        returnToTopLabel: '',
+        langMenuLabel: ''
       }
     }
   }

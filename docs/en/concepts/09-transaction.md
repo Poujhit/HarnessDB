@@ -1,6 +1,6 @@
 # Path Locks and Crash Recovery
 
-OpenViking uses two simple primitives — **path locks** and **redo log** — to protect the consistency of core write operations (`rm`, `mv`, `add_resource`, `session.commit`), ensuring that VikingFS, VectorDB, and QueueManager remain consistent even when failures occur.
+OpenViking uses two simple primitives  **path locks** and **redo log**  to protect the consistency of core write operations (`rm`, `mv`, `add_resource`, `session.commit`), ensuring that VikingFS, VectorDB, and QueueManager remain consistent even when failures occur.
 
 ## Design Philosophy
 
@@ -12,7 +12,7 @@ OpenViking is a context database where FS is the source of truth and VectorDB is
 
 1. **Write-exclusive**: Path locks ensure only one write operation can operate on a path at a time
 2. **On by default**: All data operations automatically acquire locks; no extra configuration needed
-3. **Lock as protection**: LockContext acquires locks on entry, releases on exit — no undo/journal/commit semantics
+3. **Lock as protection**: LockContext acquires locks on entry, releases on exit  no undo/journal/commit semantics
 4. **Only session_memory needs crash recovery**: RedoLog re-executes memory extraction after a process crash
 5. **Queue operations run outside locks**: SemanticQueue/EmbeddingQueue enqueue operations are idempotent and retriable
 
@@ -41,7 +41,7 @@ Storage Layer (VikingFS, VectorDB, QueueManager)
 
 ### Component 1: PathLock + LockManager + LockContext (Path Lock System)
 
-**PathLock** implements file-based distributed locks with two lock types — POINT and SUBTREE — using fencing tokens to prevent TOCTOU races and automatic stale lock detection and cleanup.
+**PathLock** implements file-based distributed locks with two lock types  POINT and SUBTREE  using fencing tokens to prevent TOCTOU races and automatic stale lock detection and cleanup.
 
 **LockHandle** is a lightweight lock holder token:
 
@@ -78,7 +78,7 @@ Used only for the memory extraction phase of `session.commit`. Writes a marker b
 /local/_system/redo/{task_id}/redo.json
 ```
 
-Memory extraction is idempotent — re-extracting from the same archive produces the same result.
+Memory extraction is idempotent  re-extracting from the same archive produces the same result.
 
 ## Consistency Issues and Solutions
 
@@ -134,7 +134,7 @@ Operation flow:
 | File moved from temp to final directory, then crash -> file exists but never searchable | Two separate paths for first-time add vs incremental update |
 | Resource already on disk but rm deletes it while semantic processing / vectorization is still running -> wasted work | Lifecycle SUBTREE lock held from finalization through processing completion |
 
-**First-time add** (target does not exist) — handled in `ResourceProcessor.process_resource` Phase 3.5:
+**First-time add** (target does not exist)  handled in `ResourceProcessor.process_resource` Phase 3.5:
 
 ```
 1. Acquire POINT lock on parent of final_uri
@@ -149,7 +149,7 @@ Operation flow:
 
 During this period, `rm` attempting to acquire a SUBTREE lock on the same path will fail with `ResourceBusyError`.
 
-**Incremental update** (target already exists) — temp stays in place:
+**Incremental update** (target already exists)  temp stays in place:
 
 ```
 1. Acquire SUBTREE lock on target_uri (protect existing resource)
@@ -172,13 +172,13 @@ Note: DAG callbacks do NOT wrap operations in an outer lock. Each `VikingFS.rm` 
 LLM calls have unpredictable latency (5s~60s+) and cannot be inside a lock-holding operation. The design splits into two phases:
 
 ```
-Phase 1 — Archive (no lock):
+Phase 1  Archive (no lock):
   1. Generate archive summary (LLM)
   2. Write archive (history/archive_N/messages.jsonl + summaries)
   3. Clear messages.jsonl
   4. Clear in-memory message list
 
-Phase 2 — Memory extraction + write (RedoLog):
+Phase 2  Memory extraction + write (RedoLog):
   1. Write redo marker (archive_uri, session_uri, user identity)
   2. Extract memories from archived messages (LLM)
   3. Write current message state
@@ -237,7 +237,7 @@ The lock mechanism uses two lock types to handle different conflict patterns:
 
 | | POINT on same path | SUBTREE on same path | POINT on descendant | SUBTREE on ancestor |
 |---|---|---|---|---|
-| **POINT** | Conflict | Conflict | — | Conflict |
+| **POINT** | Conflict | Conflict |  | Conflict |
 | **SUBTREE** | Conflict | Conflict | Conflict | Conflict |
 
 - **POINT (P)**: Used for write and semantic-processing operations. Only locks a single directory. Blocks if any ancestor holds a SUBTREE lock.

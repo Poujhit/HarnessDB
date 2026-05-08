@@ -416,7 +416,7 @@ class TestVikingFSEncryptionWithVolcengineKMS:
                         raw_content = agfs_client.read(agfs_path)
                         assert raw_content.startswith(b"OVE1"), f"File {entry_uri} is not encrypted"
                         if print_paths:
-                            print(f"✓ File is encrypted: {entry_uri}")
+                            print(f" File is encrypted: {entry_uri}")
             except Exception as e:
                 if "not found" in str(e).lower():
                     pass
@@ -717,7 +717,7 @@ This is a test skill for verifying Volcengine KMS encryption.
         user = UserIdentifier(test_account_id, test_user_id, test_user_id)
         ctx = RequestContext(user=user, role=Role.ADMIN)
 
-        print(f"\n✓ Created test account: {test_account_id}")
+        print(f"\n Created test account: {test_account_id}")
 
         # 1. Resource operations
         print("\n1. Testing resource operations...")
@@ -726,7 +726,7 @@ This is a test skill for verifying Volcengine KMS encryption.
         await svc.viking_fs.write_file(resource_uri, resource_content, ctx=ctx)
         read_content = await svc.viking_fs.read_file(resource_uri, ctx=ctx)
         assert read_content == resource_content
-        print("✓ Resource operations test passed")
+        print(" Resource operations test passed")
 
         # 2. Skill operations
         print("\n2. Testing skill operations...")
@@ -744,7 +744,7 @@ description: Test skill for complete workflow
         await svc.viking_fs.write_file(skill_md_uri, skill_content, ctx=ctx)
         read_skill = await svc.viking_fs.read_file(skill_md_uri, ctx=ctx)
         assert "Workflow Test Skill" in read_skill
-        print("✓ Skill operations test passed")
+        print(" Skill operations test passed")
 
         # 3. Memory operations
         print("\n3. Testing memory operations...")
@@ -758,18 +758,18 @@ description: Test skill for complete workflow
         await svc.viking_fs.write_file(memory_file_uri, memory_content, ctx=ctx)
         read_memory = await svc.viking_fs.read_file(memory_file_uri, ctx=ctx)
         assert "Test Memory" in read_memory
-        print("✓ Memory operations test passed")
+        print(" Memory operations test passed")
 
         # 4. Session operations
         print("\n4. Testing session operations...")
         session = await svc.sessions.create(ctx)
         assert session.session_id is not None
-        print("✓ Session operations test passed")
+        print(" Session operations test passed")
 
         # 5. Verify all files are encrypted
         print("\n5. Verifying all files are encrypted...")
         account_root_uri = f"viking://{test_account_id}"
         await self._check_all_files_encrypted(svc, ctx, account_root_uri, print_paths=False)
-        print("✓ All files are encrypted")
+        print(" All files are encrypted")
 
-        print("\n✓ Complete Volcengine KMS encryption workflow test passed!")
+        print("\n Complete Volcengine KMS encryption workflow test passed!")

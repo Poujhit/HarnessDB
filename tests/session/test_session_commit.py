@@ -166,7 +166,7 @@ class TestCommit:
         3. Used fetch_by_uri() to locate the record, but that method's path-field
            filter returns the entire subtree (hierarchical match), so any URI that
            has child records triggers a 'Duplicate records found' error and returns
-           None — leaving active_count un-updated even after fixes 1 and 2.
+           None  leaving active_count un-updated even after fixes 1 and 2.
 
         Fix: use storage.filter() to look up the record by URI and read
         its stored id, then call storage.update() with that id.

@@ -69,13 +69,13 @@ def _resolve_openviking_url() -> str:
 def _load_ov_conf() -> dict:
     ov_conf_path = resolve_config_path(None, OPENVIKING_CONFIG_ENV, DEFAULT_OV_CONF)
     if ov_conf_path is None:
-        _error("未找到 ov.conf，无法读取 root_api_key。")
+        _error(" ov.conf root_api_key")
         raise SystemExit(1)
 
     try:
         return _load_json(Path(ov_conf_path))
     except Exception as exc:
-        _error(f"读取 ov.conf 失败: {exc}")
+        _error(f" ov.conf : {exc}")
         raise SystemExit(1)
 
 
@@ -83,12 +83,12 @@ def _parse_accounts(body: str) -> list:
     try:
         payload = json.loads(body)
     except Exception as exc:
-        _error(f"/api/v1/admin/accounts 返回非 JSON: {exc}")
+        _error(f"/api/v1/admin/accounts  JSON: {exc}")
         raise SystemExit(1)
 
     accounts = payload.get("result", payload)
     if not isinstance(accounts, list):
-        _error("/api/v1/admin/accounts 返回格式异常。")
+        _error("/api/v1/admin/accounts ")
         raise SystemExit(1)
     return accounts
 
@@ -105,13 +105,13 @@ def _account_exists(accounts: list, account: str) -> bool:
 
 
 def _prompt_confirm_create(account: str) -> bool:
-    prompt = f"[preflight] account '{account}' 不存在，是否自动创建该 account? [Y/n]: "
+    prompt = f"[preflight] account '{account}'  account? [Y/n]: "
     try:
         with open("/dev/tty", "r", encoding="utf-8") as tty_in:
             print(prompt, end="", flush=True)
             answer = tty_in.readline().strip().lower()
     except Exception as exc:
-        _error(f"无法读取终端输入: {exc}")
+        _error(f": {exc}")
         raise SystemExit(1)
     return answer in ("", "y", "yes")
 
@@ -121,7 +121,7 @@ def _ensure_server_and_account_ready(url: str, account: str, interactive: bool) 
 
     root_key = str((ov_data.get("server") or {}).get("root_api_key") or "").strip()
     if not root_key:
-        _error("server.root_api_key 为空，无法执行服务连通性检查。")
+        _error("server.root_api_key ")
         raise SystemExit(1)
 
     admin_user_id = str(
@@ -142,23 +142,23 @@ def _ensure_server_and_account_ready(url: str, account: str, interactive: bool) 
             body = resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", errors="replace")
-        _error(f"OpenViking server 检查失败（HTTP {e.code}）: {detail}")
+        _error(f"OpenViking server HTTP {e.code}: {detail}")
         raise SystemExit(1)
     except Exception as exc:
-        _error(f"OpenViking server 不可用: {exc}")
+        _error(f"OpenViking server : {exc}")
         raise SystemExit(1)
 
     accounts = _parse_accounts(body)
     if _account_exists(accounts, account):
-        _log(f"OpenViking server 可用，account '{account}' 已就绪。")
+        _log(f"OpenViking server account '{account}' ")
         return
 
     if not interactive:
-        _error(f"account '{account}' 不存在，非交互模式下不会自动创建。")
+        _error(f"account '{account}' ")
         raise SystemExit(1)
 
     if not _prompt_confirm_create(account):
-        _error("已取消自动创建 account。")
+        _error(" account")
         raise SystemExit(1)
 
     create_req = urllib.request.Request(
@@ -176,10 +176,10 @@ def _ensure_server_and_account_ready(url: str, account: str, interactive: bool) 
             create_body = create_resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", errors="replace")
-        _error(f"创建 account 失败（HTTP {e.code}）: {detail}")
+        _error(f" account HTTP {e.code}: {detail}")
         raise SystemExit(1)
     except Exception as exc:
-        _error(f"创建 account 失败: {exc}")
+        _error(f" account : {exc}")
         raise SystemExit(1)
 
     try:
@@ -188,11 +188,11 @@ def _ensure_server_and_account_ready(url: str, account: str, interactive: bool) 
         create_payload = {}
 
     if isinstance(create_payload, dict) and create_payload.get("status") == "error":
-        _error(f"创建 account 失败: {create_payload}")
+        _error(f" account : {create_payload}")
         raise SystemExit(1)
 
-    _log(f"已创建 account '{account}'（admin_user_id={admin_user_id}）。")
-    _log(f"OpenViking server 可用，account '{account}' 已就绪。")
+    _log(f" account '{account}'admin_user_id={admin_user_id}")
+    _log(f"OpenViking server account '{account}' ")
 
 
 def _write_env_file(path: Path, account: str, openviking_url: str) -> None:
@@ -215,8 +215,8 @@ def main() -> int:
     account = _resolve_account()
     openviking_url = _resolve_openviking_url()
 
-    _log(f"本次导入与评测使用 account: {account}")
-    _log(f"本次导入使用 OpenViking URL: {openviking_url}")
+    _log(f" account: {account}")
+    _log(f" OpenViking URL: {openviking_url}")
 
     _ensure_server_and_account_ready(openviking_url, account, interactive)
     _write_env_file(Path(args.output_env_file), account, openviking_url)

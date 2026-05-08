@@ -70,7 +70,7 @@ class ExtractLoop:
             model: Model name to use
             max_iterations: Maximum number of ReAct iterations (default: 5)
             ctx: Request context
-            context_provider: ExtractContextProvider - 必须提供（由 provider 加载 schema）
+            context_provider: ExtractContextProvider -  provider  schema
         """
         self.vlm = vlm
         self.viking_fs = viking_fs or get_viking_fs()
@@ -83,11 +83,9 @@ class ExtractLoop:
         # Track format error retry (max 1 retry)
         self._format_retry_count = 0
 
-        # Schema 生成器（在 run() 中初始化）
         self.schema_model_generator = None
         self.schema_prompt_generator = None
 
-        # 预计算：避免每次迭代重复计算
         self._tool_schemas: Optional[List[Dict[str, Any]]] = None
         self._expected_fields: Optional[List[str]] = None
         self._operations_model: Optional[Any] = None
@@ -113,15 +111,12 @@ class ExtractLoop:
         # Reset format retry counter for each run
         self._format_retry_count = 0
 
-        # 从 provider 获取 schemas（内部自动加载 registry）
         schemas = self.context_provider.get_memory_schemas(self.ctx)
 
-        # 初始化 schema 生成器（使用 schemas 而非 registry）
         self.schema_model_generator = SchemaModelGenerator(schemas)
         self.schema_prompt_generator = SchemaPromptGenerator(schemas)
         self.schema_model_generator.generate_all_models()
 
-        # 预计算工具 schemas
         allowed_tools = self.context_provider.get_tools()
         self._tool_schemas = [
             tool.to_schema()
@@ -129,17 +124,14 @@ class ExtractLoop:
             if tool.name in allowed_tools
         ]
 
-        # 预计算 expected_fields
         self._expected_fields = ["delete_uris"]
 
-        # 获取 ExtractContext（整个流程复用）
         self._extract_context = self.context_provider.get_extract_context()
         if self._extract_context is None:
             raise ValueError("Failed to get ExtractContext from provider")
         for schema in schemas:
             self._expected_fields.append(f"{schema.memory_type}")
 
-        # 预计算 operations_model
         role_scope = self._isolation_handler.get_read_scope() if self._isolation_handler else None
 
         self._operations_model = self.schema_model_generator.create_structured_operations_model(
@@ -261,29 +253,22 @@ The final output of the model must strictly follow the JSON Schema format shown 
         delete_file_contents: List[MemoryFileContent] = []
         errors: List[str] = []
 
-        # 获取 registry
         registry = self.context_provider._get_registry()
         role_scope = self._isolation_handler.get_read_scope()
 
-        # 遍历每个 memory_type 字段
         for schema in self.context_provider.get_memory_schemas(self.ctx):
             memory_type = schema.memory_type
             value = getattr(operations, memory_type, None)
             if value is None:
                 continue
 
-            # 统一转为列表
             items = value if isinstance(value, list) else [value]
 
             for item in items:
-                # 转换为 dict
                 item_dict = dict(item)
                 item_dict["memory_type"] = memory_type
-                # 填充 user_id 和 agent_id
                 self._isolation_handler.fill_role_ids(item_dict, role_scope=role_scope)
 
-                # 构建 ResolvedOperation
-                # 注意：此时 uris 为空，稍后由 supplement_operation_uris 填充
 
                 resolved_op = ResolvedOperation(
                     old_memory_file_content=None,
@@ -293,24 +278,20 @@ The final output of the model must strictly follow the JSON Schema format shown 
                 )
                 upsert_operations.append(resolved_op)
 
-        # 处理 delete_uris - 转换为 delete_file_contents
         delete_uris_raw = getattr(operations, "delete_uris", []) or []
         for uri_str in delete_uris_raw:
             uri_str = uri_str.strip()
             if not uri_str:
                 continue
-            # 尝试从已读取的文件内容中获取
             old_content = self.context_provider.read_file_contents.get(uri_str)
             if old_content:
                 delete_file_contents.append(old_content)
 
-        # 构建 ResolvedOperations
         resolved = ResolvedOperations(
             upsert_operations=upsert_operations,
             delete_file_contents=delete_file_contents,
             errors=errors,
         )
-        # 调用 supplement_operation_uris 填充 uris
         if self._isolation_handler:
             supplement_operation_uris(
                 operations=resolved,
@@ -319,7 +300,6 @@ The final output of the model must strictly follow the JSON Schema format shown 
                 isolation_handler=self._isolation_handler,
             )
 
-        # 填充 old_memory_file_content：从 _read_file_contents 获取已读取的文件内容
         for op in upsert_operations:
             for uri in op.uris:
                 old_content = self.context_provider.read_file_contents.get(uri)
@@ -393,7 +373,6 @@ The final output of the model must strictly follow the JSON Schema format shown 
         Returns:
             Tuple of (tool_calls, operations) - one will be None, the other set
         """
-        # 标记 cache breakpoint
         await self._mark_cache_breakpoint(messages)
 
         # Call LLM with tools - use tools from strategy
@@ -499,7 +478,6 @@ The final output of the model must strictly follow the JSON Schema format shown 
                     content = await self.context_provider.execute_tool(
                         ToolCall(id="", name="read", arguments={"uri": uri})
                     )
-                    # 读取出错表示文件不存在
                     if isinstance(content, Dict):
                         continue
 
@@ -570,6 +548,5 @@ The final output of the model must strictly follow the JSON Schema format shown 
         )
 
     async def _mark_cache_breakpoint(self, messages):
-        # 支持 dict 消息和 object 消息
         last_msg = messages[-1]
         last_msg["cache_control"] = {"type": "ephemeral"}

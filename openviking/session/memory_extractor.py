@@ -71,16 +71,16 @@ class CandidateMemory:
 
 @dataclass
 class ToolSkillCandidateMemory(CandidateMemory):
-    """Tool/Skill Memory 专用候选，扩展名称字段。"""
+    """Tool/Skill Memory """
 
-    tool_name: str = ""  # Tool 名称（用于 tools 类别）
-    skill_name: str = ""  # Skill 名称（用于 skills 类别）
+    tool_name: str = ""
+    skill_name: str = ""
     # tool_status: str = "completed"  # completed | error
-    duration_ms: int = 0  # 执行耗时（毫秒）
-    prompt_tokens: int = 0  # 输入 Token
-    completion_tokens: int = 0  # 输出 Token
-    call_time: int = 0  # 调用次数
-    success_time: int = 0  # 成功调用次数
+    duration_ms: int = 0
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
+    call_time: int = 0
+    success_time: int = 0
     best_for: str = ""
     optimal_params: str = ""
     recommended_flow: str = ""
@@ -138,8 +138,8 @@ class MemoryExtractor:
     def _get_owner_space(category: MemoryCategory, ctx: RequestContext) -> str:
         """Derive owner_space from memory category.
 
-        PROFILE / PREFERENCES / ENTITIES / EVENTS → user_space
-        CASES / PATTERNS → agent_space
+        PROFILE / PREFERENCES / ENTITIES / EVENTS  user_space
+        CASES / PATTERNS  agent_space
         """
         if category in MemoryExtractor._USER_CATEGORIES:
             return ctx.user.user_id
@@ -196,7 +196,7 @@ class MemoryExtractor:
         return fallback
 
     def _format_message_with_parts(self, msg) -> str:
-        """格式化单条消息，包含文本和工具调用"""
+        """"""
         import json
 
         from openviking.message.part import ToolPart
@@ -341,7 +341,6 @@ class MemoryExtractor:
                 except ValueError:
                     category = MemoryCategory.PATTERNS
 
-                # 只在 tools/skills 时使用 ToolSkillCandidateMemory
                 if category in (MemoryCategory.TOOLS, MemoryCategory.SKILLS):
                     with telemetry.measure("memory.extract.stage.tool_skill_stats"):
                         llm_tool_name = mem.get("tool_name", "") or ""
@@ -408,7 +407,6 @@ class MemoryExtractor:
                             )
                         )
                 else:
-                    # 现有逻辑不变，前向兼容
                     with telemetry.measure("memory.extract.stage.normalize_candidates"):
                         candidates.append(
                             CandidateMemory(
@@ -630,7 +628,7 @@ class MemoryExtractor:
     async def _merge_tool_memory(
         self, tool_name: str, candidate: CandidateMemory, ctx: "RequestContext"
     ) -> Optional[Context]:
-        """合并 Tool Memory，统计数据用 Python 累加"""
+        """ Tool Memory Python """
         if not tool_name or not tool_name.strip():
             logger.warning("Tool name is empty, skipping tool memory merge")
             return None
@@ -753,7 +751,7 @@ class MemoryExtractor:
         return self._create_tool_context(uri, candidate, ctx, abstract_override=abstract_override)
 
     def _compute_statistics_derived(self, stats: dict) -> dict:
-        """计算派生统计数据（平均值、成功率）"""
+        """"""
         if stats["total_calls"] > 0:
             stats["avg_time_ms"] = stats["total_time_ms"] / stats["total_calls"]
             stats["avg_tokens"] = stats["total_tokens"] / stats["total_calls"]
@@ -765,7 +763,7 @@ class MemoryExtractor:
         return stats
 
     def _parse_tool_statistics(self, content: str) -> dict:
-        """从 Tools Markdown 内容中解析 Tools 已有信息，用于后续统计分析"""
+        """ Tools Markdown  Tools """
         stats = {
             "total_calls": 0,
             "success_count": 0,
@@ -774,7 +772,7 @@ class MemoryExtractor:
             "total_tokens": 0,
         }
 
-        match = re.search(r"总调用次数(?:\*+)?\s*[:：]\s*(\d+)", content)
+        match = re.search(r"(?:\*+)?\s*[:]\s*(\d+)", content)
         if match:
             stats["total_calls"] = int(match.group(1))
         else:
@@ -783,7 +781,7 @@ class MemoryExtractor:
                 stats["total_calls"] = int(match.group(1))
 
         match = re.search(
-            r"成功率(?:\*+)?\s*[:：]\s*([\d.]+)%\s*[（(]\s*(\d+)\s*成功\s*[，,]\s*(\d+)\s*失败",
+            r"(?:\*+)?\s*[:]\s*([\d.]+)%\s*[(]\s*(\d+)\s*\s*[,]\s*(\d+)\s*",
             content,
         )
         if match:
@@ -792,7 +790,7 @@ class MemoryExtractor:
             if stats["total_calls"] <= 0:
                 stats["total_calls"] = stats["success_count"] + stats["fail_count"]
         else:
-            match = re.search(r"成功率(?:\*+)?\s*[:：]\s*([\d.]+)%", content)
+            match = re.search(r"(?:\*+)?\s*[:]\s*([\d.]+)%", content)
             if match and stats["total_calls"] > 0:
                 success_rate = float(match.group(1)) / 100
                 stats["success_count"] = int(stats["total_calls"] * success_rate)
@@ -814,11 +812,11 @@ class MemoryExtractor:
                         stats["success_count"] = int(stats["total_calls"] * success_rate)
                         stats["fail_count"] = stats["total_calls"] - stats["success_count"]
 
-        match = re.search(r"平均耗时(?:\*+)?\s*[:：]\s*([\d.]+)ms", content)
+        match = re.search(r"(?:\*+)?\s*[:]\s*([\d.]+)ms", content)
         if match and stats["total_calls"] > 0:
             stats["total_time_ms"] = float(match.group(1)) * stats["total_calls"]
         else:
-            match = re.search(r"平均耗时(?:\*+)?\s*[:：]\s*([\d.]+)s", content)
+            match = re.search(r"(?:\*+)?\s*[:]\s*([\d.]+)s", content)
             if match and stats["total_calls"] > 0:
                 stats["total_time_ms"] = float(match.group(1)) * 1000 * stats["total_calls"]
         if stats["total_time_ms"] == 0:
@@ -830,7 +828,7 @@ class MemoryExtractor:
                 if match and stats["total_calls"] > 0:
                     stats["total_time_ms"] = float(match.group(1)) * stats["total_calls"]
 
-        match = re.search(r"平均Token(?:\*+)?\s*[:：]\s*(\d+)", content)
+        match = re.search(r"Token(?:\*+)?\s*[:]\s*(\d+)", content)
         if match and stats["total_calls"] > 0:
             stats["total_tokens"] = int(match.group(1)) * stats["total_calls"]
         else:
@@ -845,7 +843,7 @@ class MemoryExtractor:
         return stats
 
     def _merge_tool_statistics(self, existing: dict, new: dict) -> dict:
-        """累加Tools统计数据"""
+        """Tools"""
         merged = {
             "total_calls": existing["total_calls"] + new["total_calls"],
             "success_count": existing["success_count"] + new["success_count"],
@@ -863,7 +861,7 @@ class MemoryExtractor:
         return merged
 
     def _format_ms(self, value_ms: float) -> str:
-        """格式化毫秒值：默认保留3位小数，很小的值保留至少一个有效数字"""
+        """3"""
         if value_ms == 0:
             return "0.000ms"
         formatted = f"{value_ms:.3f}"
@@ -932,7 +930,7 @@ class MemoryExtractor:
         if not content:
             return ""
         for key in keys:
-            m = re.search(rf"(?im)^[ \t>*-]*{re.escape(key)}\s*[:：]\s*(.+?)\s*$", content)
+            m = re.search(rf"(?im)^[ \t>*-]*{re.escape(key)}\s*[:]\s*(.+?)\s*$", content)
             if m:
                 return (m.group(1) or "").strip()
         return ""
@@ -975,7 +973,7 @@ class MemoryExtractor:
             return a
         parts = []
         for s in (a, b):
-            for p in [x.strip() for x in re.split(r"[;\n；]+", s)]:
+            for p in [x.strip() for x in re.split(r"[;\n]+", s)]:
                 if p and p not in parts:
                     parts.append(p)
         merged = "; ".join(parts).strip()
@@ -1045,33 +1043,33 @@ class MemoryExtractor:
     def _extract_tool_memory_context_fields_from_text(self, text: str) -> dict:
         return {
             "best_for": self._extract_content_field(
-                text, ["Best for", "Best scenarios", "最佳场景", "适用场景"]
+                text, ["Best for", "Best scenarios", "", ""]
             ),
             "optimal_params": self._extract_content_field(
-                text, ["Optimal params", "Optimal parameters", "最优参数", "推荐参数"]
+                text, ["Optimal params", "Optimal parameters", "", ""]
             ),
             "common_failures": self._extract_content_field(
-                text, ["Common failures", "常见失败", "失败模式"]
+                text, ["Common failures", "", ""]
             ),
             "recommendation": self._extract_content_field(
-                text, ["Recommendation", "Recommendations", "推荐", "建议"]
+                text, ["Recommendation", "Recommendations", "", ""]
             ),
         }
 
     def _extract_skill_memory_context_fields_from_text(self, text: str) -> dict:
         return {
-            "best_for": self._extract_content_field(text, ["Best for", "最佳场景", "适用场景"]),
+            "best_for": self._extract_content_field(text, ["Best for", "", ""]),
             "recommended_flow": self._extract_content_field(
-                text, ["Recommended flow", "Recommended Flow", "推荐流程", "推荐步骤"]
+                text, ["Recommended flow", "Recommended Flow", "", ""]
             ),
             "key_dependencies": self._extract_content_field(
-                text, ["Key dependencies", "Key Dependencies", "关键依赖", "前置条件"]
+                text, ["Key dependencies", "Key Dependencies", "", ""]
             ),
             "common_failures": self._extract_content_field(
-                text, ["Common failures", "常见失败", "失败模式"]
+                text, ["Common failures", "", ""]
             ),
             "recommendation": self._extract_content_field(
-                text, ["Recommendation", "Recommendations", "推荐", "建议"]
+                text, ["Recommendation", "Recommendations", "", ""]
             ),
         }
 
@@ -1087,32 +1085,32 @@ class MemoryExtractor:
 
         if not best_for:
             best_for = self._extract_content_field(
-                guidelines, ["Best for", "Best scenarios", "最佳场景", "适用场景"]
+                guidelines, ["Best for", "Best scenarios", "", ""]
             ) or self._compact_block(
                 self._extract_content_section(
-                    guidelines, ["Best Scenarios", "Best for", "最佳场景"]
+                    guidelines, ["Best Scenarios", "Best for", ""]
                 )
             )
         if not optimal_params:
             optimal_params = self._extract_content_field(
-                guidelines, ["Optimal params", "Optimal parameters", "最优参数", "推荐参数"]
+                guidelines, ["Optimal params", "Optimal parameters", "", ""]
             ) or self._compact_block(
                 self._extract_content_section(
-                    guidelines, ["Optimal Parameters", "Optimal params", "最优参数"]
+                    guidelines, ["Optimal Parameters", "Optimal params", ""]
                 )
             )
         if not common_failures:
             common_failures = self._extract_content_field(
-                guidelines, ["Common failures", "常见失败", "失败模式"]
+                guidelines, ["Common failures", "", ""]
             ) or self._compact_block(
-                self._extract_content_section(guidelines, ["Common Failures", "常见失败"])
+                self._extract_content_section(guidelines, ["Common Failures", ""])
             )
         if not recommendation:
             recommendation = self._extract_content_field(
-                guidelines, ["Recommendation", "Recommendations", "推荐", "建议"]
+                guidelines, ["Recommendation", "Recommendations", "", ""]
             ) or self._compact_block(
                 self._extract_content_section(
-                    guidelines, ["Recommendations", "Recommendation", "推荐"]
+                    guidelines, ["Recommendations", "Recommendation", ""]
                 )
             )
 
@@ -1146,7 +1144,7 @@ class MemoryExtractor:
         ctx: "RequestContext",
         abstract_override: Optional[str] = None,
     ) -> Context:
-        """创建 Tool Memory 的 Context 对象"""
+        """ Tool Memory  Context """
         agent_root = canonical_agent_root(ctx)
         return Context(
             uri=uri,
@@ -1162,7 +1160,7 @@ class MemoryExtractor:
         )
 
     def _extract_tool_guidelines(self, content: str) -> str:
-        headings = r"(使用指南|Guidelines|Guildlines)"
+        headings = r"(|Guidelines|Guildlines)"
         m = re.search(rf"^##\s*{headings}\s*\n", content, flags=re.MULTILINE)
         if m:
             return content[m.end() :].strip()
@@ -1172,7 +1170,7 @@ class MemoryExtractor:
             return content[m.end() :].strip()
 
         m = re.search(
-            r"^##\s*工具信息[\s\S]*?^##\s*调用统计[\s\S]*?^\-\s*\*\*平均Token\*\*:.*$\n\n",
+            r"^
             content,
             flags=re.MULTILINE,
         )
@@ -1184,7 +1182,7 @@ class MemoryExtractor:
     async def _merge_skill_memory(
         self, skill_name: str, candidate: CandidateMemory, ctx: "RequestContext"
     ) -> Optional[Context]:
-        """合并 Skill Memory，统计数据用 Python 累加"""
+        """ Skill Memory Python """
         if not skill_name or not skill_name.strip():
             logger.warning("Skill name is empty, skipping skill memory merge")
             return None
@@ -1324,7 +1322,7 @@ class MemoryExtractor:
         return self._create_skill_context(uri, candidate, ctx, abstract_override=abstract_override)
 
     def _compute_skill_statistics_derived(self, stats: dict) -> dict:
-        """计算 Skill 派生统计数据（成功率）"""
+        """ Skill """
         if stats["total_executions"] > 0:
             stats["success_rate"] = stats["success_count"] / stats["total_executions"]
         else:
@@ -1332,14 +1330,14 @@ class MemoryExtractor:
         return stats
 
     def _parse_skill_statistics(self, content: str) -> dict:
-        """从 Markdown 内容中解析 Skill 统计数据"""
+        """ Markdown  Skill """
         stats = {
             "total_executions": 0,
             "success_count": 0,
             "fail_count": 0,
         }
 
-        match = re.search(r"总执行次数(?:\*+)?\s*[:：]\s*(\d+)", content)
+        match = re.search(r"(?:\*+)?\s*[:]\s*(\d+)", content)
         if match:
             stats["total_executions"] = int(match.group(1))
         else:
@@ -1351,7 +1349,7 @@ class MemoryExtractor:
                 stats["total_executions"] = int(match.group(1))
 
         match = re.search(
-            r"成功率(?:\*+)?\s*[:：]\s*([\d.]+)%\s*[（(]\s*(\d+)\s*成功\s*[，,]\s*(\d+)\s*失败",
+            r"(?:\*+)?\s*[:]\s*([\d.]+)%\s*[(]\s*(\d+)\s*\s*[,]\s*(\d+)\s*",
             content,
         )
         if match:
@@ -1360,7 +1358,7 @@ class MemoryExtractor:
             if stats["total_executions"] <= 0:
                 stats["total_executions"] = stats["success_count"] + stats["fail_count"]
         else:
-            match = re.search(r"成功率(?:\*+)?\s*[:：]\s*([\d.]+)%", content)
+            match = re.search(r"(?:\*+)?\s*[:]\s*([\d.]+)%", content)
             if match and stats["total_executions"] > 0:
                 success_rate = float(match.group(1)) / 100
                 stats["success_count"] = int(stats["total_executions"] * success_rate)
@@ -1385,7 +1383,7 @@ class MemoryExtractor:
         return stats
 
     def _merge_skill_statistics(self, existing: dict, new: dict) -> dict:
-        """累加 Skill 统计数据"""
+        """ Skill """
         merged = {
             "total_executions": existing["total_executions"] + new["total_executions"],
             "success_count": existing["success_count"] + new["success_count"],
@@ -1408,40 +1406,40 @@ class MemoryExtractor:
 
         if not best_for:
             best_for = self._extract_content_field(
-                guidelines, ["Best for", "最佳场景", "适用场景"]
+                guidelines, ["Best for", "", ""]
             ) or self._compact_block(
                 self._extract_content_section(
-                    guidelines, ["Best for", "Best Scenarios", "最佳场景"]
+                    guidelines, ["Best for", "Best Scenarios", ""]
                 )
             )
         if not recommended_flow:
             recommended_flow = self._extract_content_field(
-                guidelines, ["Recommended flow", "推荐流程", "推荐步骤"]
+                guidelines, ["Recommended flow", "", ""]
             ) or self._compact_block(
                 self._extract_content_section(
-                    guidelines, ["Recommended Flow", "推荐流程", "推荐步骤"]
+                    guidelines, ["Recommended Flow", "", ""]
                 )
             )
         if not key_dependencies:
             key_dependencies = self._extract_content_field(
-                guidelines, ["Key dependencies", "关键依赖", "前置条件"]
+                guidelines, ["Key dependencies", "", ""]
             ) or self._compact_block(
                 self._extract_content_section(
-                    guidelines, ["Key Dependencies", "关键依赖", "前置条件"]
+                    guidelines, ["Key Dependencies", "", ""]
                 )
             )
         if not common_failures:
             common_failures = self._extract_content_field(
-                guidelines, ["Common failures", "常见失败", "失败模式"]
+                guidelines, ["Common failures", "", ""]
             ) or self._compact_block(
-                self._extract_content_section(guidelines, ["Common Failures", "常见失败"])
+                self._extract_content_section(guidelines, ["Common Failures", ""])
             )
         if not recommendation:
             recommendation = self._extract_content_field(
-                guidelines, ["Recommendation", "Recommendations", "推荐", "建议"]
+                guidelines, ["Recommendation", "Recommendations", "", ""]
             ) or self._compact_block(
                 self._extract_content_section(
-                    guidelines, ["Recommendations", "Recommendation", "推荐"]
+                    guidelines, ["Recommendations", "Recommendation", ""]
                 )
             )
 
@@ -1474,7 +1472,7 @@ class MemoryExtractor:
         ctx: "RequestContext",
         abstract_override: Optional[str] = None,
     ) -> Context:
-        """创建 Skill Memory 的 Context 对象"""
+        """ Skill Memory  Context """
         agent_root = canonical_agent_root(ctx)
         return Context(
             uri=uri,
@@ -1490,7 +1488,7 @@ class MemoryExtractor:
         )
 
     def _extract_skill_guidelines(self, content: str) -> str:
-        headings = r"(使用指南|Guidelines|Guildlines)"
+        headings = r"(|Guidelines|Guildlines)"
         m = re.search(rf"^##\s*{headings}\s*\n", content, flags=re.MULTILINE)
         if m:
             return content[m.end() :].strip()
@@ -1500,7 +1498,7 @@ class MemoryExtractor:
             return content[m.end() :].strip()
 
         m = re.search(
-            r"^##\s*技能信息[\s\S]*?^##\s*执行统计[\s\S]*?^\-\s*\*\*成功率\*\*:.*$\n\n",
+            r"^
             content,
             flags=re.MULTILINE,
         )

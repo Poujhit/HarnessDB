@@ -5,12 +5,12 @@
 This script verifies **two independent concerns** without invoking the full
 ``ResourceService`` pipeline:
 
-1. **Parser selection** – given a set of file extensions, the ``ParserRegistry``
+1. **Parser selection**  given a set of file extensions, the ``ParserRegistry``
    (and ``scan_directory``) correctly classifies each file and selects the
    expected parser type (MarkdownParser, HTMLParser, PDFParser, TextParser,
    or the text-fallback path for code / config files).
 
-2. **Path mapping** – the ``_process_directory_file`` helper in
+2. **Path mapping**  the ``_process_directory_file`` helper in
    ``ResourceService`` converts each file's relative path into the correct
    Viking target URI so that the imported directory structure is preserved.
    For example, ``a/b/c.md`` with base target ``viking://resources/mydir``
@@ -38,9 +38,9 @@ from openviking.parse.parsers.word import WordParser
 from openviking.parse.parsers.zip_parser import ZipParser
 from openviking.parse.registry import ParserRegistry
 
-# ═══════════════════════════════════════════════════════════════════════════
-# Part 1 – Parser selection
-# ═══════════════════════════════════════════════════════════════════════════
+# 
+# Part 1  Parser selection
+# 
 
 
 @pytest.fixture
@@ -166,7 +166,7 @@ class TestParserSelection:
     }
 
     # Extensions that are *processable* (via is_text_file) but have no
-    # dedicated parser in the registry – they fall back to TextParser at
+    # dedicated parser in the registry  they fall back to TextParser at
     # parse-time via ``ParserRegistry.parse``.
     TEXT_FALLBACK_EXTENSIONS = {".py", ".cc", ".js", ".css", ".yaml", ".json", ".toml"}
 
@@ -278,9 +278,9 @@ class TestParserCanParse:
             )
 
 
-# ═══════════════════════════════════════════════════════════════════════════
-# Part 2 – Relative-path → Viking URI mapping
-# ═══════════════════════════════════════════════════════════════════════════
+# 
+# Part 2  Relative-path  Viking URI mapping
+# 
 
 # The mapping logic lives in ``ResourceService._process_directory_file``.
 # Instead of pulling in the full service we replicate the *pure* path
@@ -406,7 +406,7 @@ class TestPathMappingFromScan:
             )
 
     def test_empty_directory_produces_no_mappings(self, tmp_path: Path) -> None:
-        """An empty directory has no processable files → zero URI mappings."""
+        """An empty directory has no processable files  zero URI mappings."""
         (tmp_path / ".gitkeep").write_text("", encoding="utf-8")  # skipped: empty
         result = scan_directory(tmp_path, strict=False)
         assert len(result.processable) == 0

@@ -2,7 +2,7 @@
 
 ## English Version
 
-[中文版 README](./README_zh.md)
+[ README](./README_zh.md)
 
 RAG is an independent RAG (Retrieval-Augmented Generation) system evaluation framework, fully compatible with the latest version of OpenViking.
 
@@ -10,41 +10,41 @@ RAG is an independent RAG (Retrieval-Augmented Generation) system evaluation fra
 
 ```
 benchmark/RAG/
-├── src/                        # Source code
-│   ├── __init__.py
-│   ├── pipeline.py              # Evaluation core pipeline
-│   ├── adapters/                # Dataset adapters
-│   │   ├── __init__.py
-│   │   ├── base.py              # Base adapter class
-│   │   ├── locomo_adapter.py    # Locomo dataset adapter
-│   │   ├── syllabusqa_adapter.py # SyllabusQA dataset adapter
-│   │   ├── qasper_adapter.py    # Qasper dataset adapter
-│   │   └── financebench_adapter.py # FinanceBench dataset adapter
-│   └── core/                    # Core components
-│       ├── __init__.py
-│       ├── logger.py            # Logging module
-│       ├── vector_store.py      # Vector store wrapper
-│       ├── llm_client.py        # LLM client wrapper
-│       ├── metrics.py           # Metrics calculation
-│       ├── judge_util.py        # LLM judge utility
-│       └── monitor.py           # Monitoring utility
-├── config/                      # Configuration files
-│   ├── config.yaml              # Main configuration file
-│   ├── locomo_config.yaml       # Locomo dataset configuration
-│   ├── syllabusqa_config.yaml   # SyllabusQA dataset configuration
-│   ├── qasper_config.yaml       # Qasper dataset configuration
-│   └── financebench_config.yaml # FinanceBench dataset configuration
-├── scripts/                     # Utility scripts
-│   ├── __init__.py
-│   ├── download_dataset.py      # Dataset download script
-│   ├── sample_dataset.py        # Dataset sampling script
-│   ├── prepare_dataset.py       # Unified dataset preparation script
-│   └── run_sampling.py          # Custom sampling script
-├── raw_data/                    # Raw dataset directory (downloaded)
-├── datasets/                    # Sampled dataset directory
-├── Output/                      # Output result directory
-├── run.py                       # Main execution script
-└── README.md
+ src/                        # Source code
+    __init__.py
+    pipeline.py              # Evaluation core pipeline
+    adapters/                # Dataset adapters
+       __init__.py
+       base.py              # Base adapter class
+       locomo_adapter.py    # Locomo dataset adapter
+       syllabusqa_adapter.py # SyllabusQA dataset adapter
+       qasper_adapter.py    # Qasper dataset adapter
+       financebench_adapter.py # FinanceBench dataset adapter
+    core/                    # Core components
+        __init__.py
+        logger.py            # Logging module
+        vector_store.py      # Vector store wrapper
+        llm_client.py        # LLM client wrapper
+        metrics.py           # Metrics calculation
+        judge_util.py        # LLM judge utility
+        monitor.py           # Monitoring utility
+ config/                      # Configuration files
+    config.yaml              # Main configuration file
+    locomo_config.yaml       # Locomo dataset configuration
+    syllabusqa_config.yaml   # SyllabusQA dataset configuration
+    qasper_config.yaml       # Qasper dataset configuration
+    financebench_config.yaml # FinanceBench dataset configuration
+ scripts/                     # Utility scripts
+    __init__.py
+    download_dataset.py      # Dataset download script
+    sample_dataset.py        # Dataset sampling script
+    prepare_dataset.py       # Unified dataset preparation script
+    run_sampling.py          # Custom sampling script
+ raw_data/                    # Raw dataset directory (downloaded)
+ datasets/                    # Sampled dataset directory
+ Output/                      # Output result directory
+ run.py                       # Main execution script
+ README.md
 ```
 
 ### Quick Start
@@ -69,7 +69,7 @@ Dataset preparation involves two main steps:
 2. **Sample**: Sample from raw datasets (optional) to the `datasets/` directory
 
 ```
-Raw data source → Download → raw_data/{dataset_name}/ → Sample → datasets/{dataset_name}/
+Raw data source  Download  raw_data/{dataset_name}/  Sample  datasets/{dataset_name}/
 ```
 
 ##### Download Datasets
@@ -148,11 +148,11 @@ After preparing the datasets, you need to update the `dataset_path` in the evalu
 
 ```
 benchmark/RAG/config/
-├── config.yaml          # Main configuration file
-├── locomo_config.yaml
-├── syllabusqa_config.yaml
-├── qasper_config.yaml
-└── financebench_config.yaml
+ config.yaml          # Main configuration file
+ locomo_config.yaml
+ syllabusqa_config.yaml
+ qasper_config.yaml
+ financebench_config.yaml
 ```
 
 **Dataset Configuration Examples:**
@@ -321,13 +321,13 @@ Evaluation results are saved in the `Output/` directory with the following struc
 
 ```
 Output/
-└── {dataset_name}/
-    └── experiment_{experiment_name}/
-        ├── generated_answers.json       # Generated answers from LLM
-        ├── qa_eval_detailed_results.json # Detailed evaluation results
-        ├── benchmark_metrics_report.json # Aggregated metrics report
-        ├── docs/                         # Processed documents (if skip_ingestion=false)
-        └── benchmark.log                 # Log file
+ {dataset_name}/
+     experiment_{experiment_name}/
+         generated_answers.json       # Generated answers from LLM
+         qa_eval_detailed_results.json # Detailed evaluation results
+         benchmark_metrics_report.json # Aggregated metrics report
+         docs/                         # Processed documents (if skip_ingestion=false)
+         benchmark.log                 # Log file
 ```
 
 **Vector Store Database Location:**

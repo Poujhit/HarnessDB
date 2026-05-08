@@ -5,48 +5,48 @@ OpenViking is a context database designed for AI Agents, unifying all context ty
 ## System Overview
 
 ```
-┌────────────────────────────────────────────────────────────────────────────┐
-│                        OpenViking System Architecture                       │
-├────────────────────────────────────────────────────────────────────────────┤
-│                                                                            │
-│                              ┌─────────────┐                               │
-│                              │   Client    │                               │
-│                              │ (OpenViking)│                               │
-│                              └──────┬──────┘                               │
-│                                     │ delegates                            │
-│                              ┌──────▼──────┐                               │
-│                              │   Service   │                               │
-│                              │    Layer    │                               │
-│                              └──────┬──────┘                               │
-│                                     │                                      │
-│           ┌─────────────────────────┼─────────────────────────┐            │
-│           │                         │                         │            │
-│           ▼                         ▼                         ▼            │
-│    ┌─────────────┐          ┌─────────────┐          ┌─────────────┐      │
-│    │  Retrieve   │          │   Session   │          │    Parse    │      │
-│    │  (Context   │          │  (Session   │          │  (Context   │      │
-│    │  Retrieval) │          │  Management)│          │  Extraction)│      │
-│    │ search/find │          │ add/used    │          │ Doc parsing │      │
-│    │ Intent      │          │ commit      │          │ L0/L1/L2    │      │
-│    │ Rerank      │          │ commit      │          │ Tree build  │      │
-│    └──────┬──────┘          └──────┬──────┘          └──────┬──────┘      │
-│           │                        │                        │             │
-│           │                        │ Memory extraction      │             │
-│           │                        ▼                        │             │
-│           │                 ┌─────────────┐                 │             │
-│           │                 │ Compressor  │                 │             │
-│           │                 │ Compress/   │                 │             │
-│           │                 │ Deduplicate │                 │             │
-│           │                 └──────┬──────┘                 │             │
-│           │                        │                        │             │
-│           └────────────────────────┼────────────────────────┘             │
-│                                    ▼                                      │
-│    ┌─────────────────────────────────────────────────────────────────┐    │
-│    │                         Storage Layer                            │    │
-│    │               AGFS (File Content)  +  Vector Index               │    │
-│    └─────────────────────────────────────────────────────────────────┘    │
-│                                                                            │
-└────────────────────────────────────────────────────────────────────────────┘
+
+                        OpenViking System Architecture                       
+
+                                                                            
+                                                             
+                                 Client                                   
+                               (OpenViking)                               
+                                                             
+                                      delegates                            
+                                                             
+                                 Service                                  
+                                  Layer                                   
+                                                             
+                                                                           
+                       
+                                                                         
+                                                                         
+                              
+      Retrieve                Session                 Parse          
+      (Context               (Session               (Context         
+      Retrieval)             Management)            Extraction)      
+     search/find            add/used               Doc parsing       
+     Intent                 commit                 L0/L1/L2          
+     Rerank                 commit                 Tree build        
+                              
+                                                                        
+                                    Memory extraction                   
+                                                                        
+                                                          
+                             Compressor                                
+                             Compress/                                 
+                             Deduplicate                               
+                                                          
+                                                                        
+                        
+                                                                          
+        
+                             Storage Layer                                
+                   AGFS (File Content)  +  Vector Index                   
+        
+                                                                            
+
 ```
 
 ## Core Modules
@@ -89,7 +89,7 @@ OpenViking uses a dual-layer storage architecture separating content from index 
 ### Adding Context
 
 ```
-Input → Parser → TreeBuilder → AGFS → SemanticQueue → Vector Index
+Input  Parser  TreeBuilder  AGFS  SemanticQueue  Vector Index
 ```
 
 1. **Parser**: Parse documents, create file and directory structure (no LLM calls)
@@ -100,7 +100,7 @@ Input → Parser → TreeBuilder → AGFS → SemanticQueue → Vector Index
 ### Retrieving Context
 
 ```
-Query → Intent Analysis → Hierarchical Retrieval → Rerank → Results
+Query  Intent Analysis  Hierarchical Retrieval  Rerank  Results
 ```
 
 1. **Intent Analysis**: Analyze query intent, generate 0-5 typed queries
@@ -111,7 +111,7 @@ Query → Intent Analysis → Hierarchical Retrieval → Rerank → Results
 ### Session Commit
 
 ```
-Messages → Compress → Archive → Memory Extraction → Storage
+Messages  Compress  Archive  Memory Extraction  Storage
 ```
 
 1. **Messages**: Accumulate conversation messages and usage records

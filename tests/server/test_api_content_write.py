@@ -158,7 +158,7 @@ async def test_api_create_mode_new_file_success(client):
 
 
 async def test_api_create_mode_write_then_read(client):
-    """Create a new file then read it back — verify content roundtrips."""
+    """Create a new file then read it back  verify content roundtrips."""
     uri = "viking://user/default/memories/create_readback_test.md"
 
     write_resp = await client.post(

@@ -414,7 +414,7 @@ class MemoryDeduplicator:
 
         normalized = " ".join(str(text).strip().split())
         # Prefer common separators used by extraction templates.
-        for sep in ("：", ":", "-", "—"):
+        for sep in ("", ":", "-", ""):
             if sep in normalized:
                 left = normalized.split(sep, 1)[0].strip().lower()
                 if left:

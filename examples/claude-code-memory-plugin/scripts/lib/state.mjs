@@ -22,7 +22,7 @@ export const STATE_DIR = join(OV_HOME, "state");
 function ensureDir() {
   try {
     mkdirSync(STATE_DIR, { recursive: true });
-  } catch { /* best effort — caller will see write failure */ }
+  } catch { /* best effort  caller will see write failure */ }
 }
 
 export function statePath(name) {

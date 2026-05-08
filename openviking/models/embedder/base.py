@@ -365,7 +365,7 @@ class EmbedderBase(ABC):
         self._token_tracker.reset()
 
     def _estimate_tokens(self, text: str) -> int:
-        """Estimate token count from text (1 token ≈ 4 characters for English)
+        """Estimate token count from text (1 token  4 characters for English)
 
         Args:
             text: Input text to estimate tokens for
@@ -375,8 +375,8 @@ class EmbedderBase(ABC):
         """
         if not text:
             return 0
-        # Approximate: 1 token ≈ 4 characters
-        # For Chinese characters, 1 token ≈ 1-2 characters
+        # Approximate: 1 token  4 characters
+        # For Chinese characters, 1 token  1-2 characters
         chinese_chars = sum(1 for c in text if "\u4e00" <= c <= "\u9fff")
         other_chars = len(text) - chinese_chars
         return max(1, (chinese_chars // 1) + (other_chars // 4))
@@ -559,22 +559,22 @@ def exponential_backoff_retry(
     logger=None,
 ) -> T:
     """
-    指数退避重试函数
+    
 
     Args:
-        func: 要执行的函数
-        max_wait: 最大总等待时间（秒）
-        base_delay: 基础延迟时间（秒）
-        max_delay: 单次最大延迟时间（秒）
-        jitter: 是否添加随机抖动
-        is_retryable: 判断异常是否可重试的函数
-        logger: 日志记录器
+        func: 
+        max_wait: 
+        base_delay: 
+        max_delay: 
+        jitter: 
+        is_retryable: 
+        logger: 
 
     Returns:
-        函数执行结果
+        
 
     Raises:
-        最后一次尝试的异常
+        
     """
     start_time = time.time()
     attempt = 0

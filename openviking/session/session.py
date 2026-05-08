@@ -355,7 +355,7 @@ class Session:
             )
             self._meta = SessionMeta.from_dict(json.loads(meta_content))
         except Exception:
-            # Old session without meta — derive from existing data
+            # Old session without meta  derive from existing data
             self._meta.message_count = len(self._messages)
             self._meta.commit_count = self._compression.compression_index
             self._meta.total_message_count = None
@@ -634,7 +634,7 @@ class Session:
                 }
 
             # WM v2 boundary: if all live messages already fit inside the keep
-            # window, there is nothing to archive — just remember the new
+            # window, there is nothing to archive  just remember the new
             # keep_recent_count and reset pending_tokens so the next
             # add_message uses the sliding-window path.
             total = len(self._messages)
@@ -674,7 +674,7 @@ class Session:
                 self._messages = list(messages_to_archive) + list(self._messages)
                 self._compression.compression_index -= 1
                 raise
-        # Lock released — live session now contains only the retained tail.
+        # Lock released  live session now contains only the retained tail.
 
         # ===== Phase 1 continued: Write raw archive (no LLM calls, no lock needed) =====
         archive_uri = (
@@ -697,7 +697,7 @@ class Session:
 
         self._compression.original_count += len(messages_to_archive)
         logger.info(
-            f"Archived: {len(messages_to_archive)} messages → "
+            f"Archived: {len(messages_to_archive)} messages  "
             f"history/archive_{self._compression.compression_index:03d}/"
         )
 
@@ -742,7 +742,7 @@ class Session:
         first_message_id: str,
         last_message_id: str,
     ) -> None:
-        """Phase 2: Extract memories, write relations, enqueue — runs in background."""
+        """Phase 2: Extract memories, write relations, enqueue  runs in background."""
         import uuid
 
         from openviking.service.task_tracker import get_task_tracker
@@ -829,7 +829,7 @@ class Session:
                             ctx=self.ctx,
                         )
 
-                    # Memory extraction — user memory and agent memory run concurrently.
+                    # Memory extraction  user memory and agent memory run concurrently.
                     if self._session_compressor:
                         ov_config = get_openviking_config()
                         if not ov_config.memory.extraction_enabled:
@@ -950,7 +950,7 @@ class Session:
                 request_wait_tracker.cleanup(telemetry.telemetry_id)
                 unregister_telemetry(telemetry.telemetry_id)
 
-            # Phase 2 complete — update meta with telemetry and commit info
+            # Phase 2 complete  update meta with telemetry and commit info
             snapshot = telemetry.finish("ok")
             await self._merge_and_save_commit_meta(
                 archive_index=archive_index,
@@ -958,7 +958,7 @@ class Session:
                 telemetry_snapshot=snapshot,
             )
 
-            # Write .done file last — signals that all state is finalized
+            # Write .done file last  signals that all state is finalized
             await self._write_done_file(archive_uri, first_message_id, last_message_id)
 
             tracker.complete(
@@ -1077,7 +1077,6 @@ class Session:
 
         message_tokens = sum(m.estimated_tokens for m in merged_messages)
 
-        # 精简日志：只打印关键信息
         logger.info(
             f"[get_session_context] session_id={self.session_id}, "
             f"messages={len(merged_messages)}, tokens={message_tokens}"
@@ -1093,7 +1092,6 @@ class Session:
         if include_latest_overview:
             remaining_budget -= latest_archive_tokens
 
-        # pre_archive_abstracts: 保留字段返回空数组，保持 API 向下兼容
         included_pre_archive_abstracts: List[Dict[str, str]] = []
         pre_archive_tokens = 0
 
@@ -1107,7 +1105,7 @@ class Session:
             "latest_archive_overview": (
                 latest_archive["overview"] if include_latest_overview else ""
             ),
-            "pre_archive_abstracts": [],  # 保持 API 向后兼容，返回空数组
+            "pre_archive_abstracts": [],
             "messages": [m.to_dict() for m in merged_messages],
             "estimatedTokens": message_tokens + archive_tokens,
             "stats": {
@@ -1801,7 +1799,7 @@ class Session:
     _WM_SECTION_TOKEN_THRESHOLD = 1500
     _WM_OVERSIZED_APPEND_CAP = 5
     _WM_CONSOLIDATION_SENTINEL = (
-        "[⚠ CONSOLIDATION REQUIRED: Key Facts exceeds size limit. "
+        "[ CONSOLIDATION REQUIRED: Key Facts exceeds size limit. "
         "You MUST use UPDATE to merge and compress existing bullets "
         "before adding new facts.]"
     )
@@ -2075,16 +2073,16 @@ class Session:
     ) -> Dict[str, Any]:
         """Guard: allow controlled consolidation for Key Facts & Decisions.
 
-        Layer 1 — reject trivially small UPDATEs (< 15% bullet count).
-        Layer 2 — require >= 70% lexical anchor coverage.
+        Layer 1  reject trivially small UPDATEs (< 15% bullet count).
+        Layer 2  require >= 70% lexical anchor coverage.
         Rejection salvages genuinely new items from the rejected UPDATE
         via APPEND, so current-round facts are not silently lost.
 
         Anti-bloat: when Key Facts is already oversized (bullets or tokens
         exceed threshold), APPEND is throttled:
-        - 1x~2x threshold → accept only genuinely new items (deduped),
+        - 1x~2x threshold  accept only genuinely new items (deduped),
           capped at _WM_OVERSIZED_APPEND_CAP
-        - >2x threshold (emergency) → reject all normal facts, insert a
+        - >2x threshold (emergency)  reject all normal facts, insert a
           single idempotent consolidation sentinel; on subsequent rounds
           the sentinel is already present so nothing is added (hard stop)
         """
@@ -2120,14 +2118,14 @@ class Session:
                     _wm_debug(
                         f"guard: Key Facts APPEND blocked (emergency, "
                         f"sentinel already present): "
-                        f"bullets={len(old_items)} est_tok={est_tokens} — "
+                        f"bullets={len(old_items)} est_tok={est_tokens}  "
                         f"dropped {len(fresh)} new item(s)"
                     )
                     return {"op": "KEEP"}
                 _wm_debug(
                     f"guard: Key Facts APPEND blocked (emergency, "
                     f"inserting sentinel): "
-                    f"bullets={len(old_items)} est_tok={est_tokens} — "
+                    f"bullets={len(old_items)} est_tok={est_tokens}  "
                     f"dropped {len(fresh)} new item(s)"
                 )
                 return {"op": "APPEND", "items": [sentinel]}
@@ -2135,7 +2133,7 @@ class Session:
             accepted = fresh[:cap]
             _wm_debug(
                 f"guard: Key Facts APPEND throttled (oversized): "
-                f"bullets={len(old_items)} est_tok={est_tokens} — "
+                f"bullets={len(old_items)} est_tok={est_tokens}  "
                 f"input={len(append_items)} deduped={len(fresh)} "
                 f"accepted={len(accepted)} (cap={cap})"
             )

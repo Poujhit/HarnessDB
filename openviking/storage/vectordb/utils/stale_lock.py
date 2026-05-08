@@ -153,7 +153,7 @@ def clean_stale_rocksdb_locks(data_dir: str) -> int:
                 # Another startup path may have removed it already.
                 continue
             except PermissionError:
-                # File is held by a live process — leave it alone.
+                # File is held by a live process  leave it alone.
                 logger.debug(
                     "RocksDB LOCK is held by a live process, skipping: %s",
                     _safe_log_text(lock_path),

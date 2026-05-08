@@ -1178,7 +1178,7 @@ def sample_dataset(
         
         metadata_file = output_dir / "sampling_metadata.json"
         save_json_data(metadata, metadata_file)
-        print(f"✓ Saved metadata to {metadata_file}")
+        print(f" Saved metadata to {metadata_file}")
         
         return True
     except Exception as e:

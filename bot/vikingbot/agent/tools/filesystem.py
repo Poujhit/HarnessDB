@@ -153,7 +153,7 @@ class ListDirTool(Tool):
 
             formatted_items = []
             for name, is_dir in items:
-                prefix = "📁 " if is_dir else "📄 "
+                prefix = " " if is_dir else " "
                 formatted_items.append(f"{prefix}{name}")
 
             return "\n".join(formatted_items)

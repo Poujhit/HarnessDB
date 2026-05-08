@@ -52,16 +52,16 @@ class OpenVikingServiceManager:
 
     def start_server(self) -> bool:
         if self._is_port_in_use(Config.SERVER_PORT):
-            print(f"⚠️  Server port {Config.SERVER_PORT} already in use, verifying service...")
+            print(f"  Server port {Config.SERVER_PORT} already in use, verifying service...")
             if self._wait_for_service(Config.SERVER_URL, 5):
-                print(f"✅ Server is already running on {Config.SERVER_URL}")
+                print(f" Server is already running on {Config.SERVER_URL}")
                 self._server_was_started_by_us = False
                 return True
             else:
-                print(f"❌ Port {Config.SERVER_PORT} is in use but service is not responding")
+                print(f" Port {Config.SERVER_PORT} is in use but service is not responding")
                 return False
 
-        print(f"🚀 Starting OpenViking server on {Config.SERVER_URL}...")
+        print(f" Starting OpenViking server on {Config.SERVER_URL}...")
         cmd = ["python", "-m", "openviking.server.bootstrap"]
 
         try:
@@ -81,16 +81,16 @@ class OpenVikingServiceManager:
             ).start()
 
             if self._wait_for_service(Config.SERVER_URL, Config.SERVER_STARTUP_TIMEOUT):
-                print(f"✅ Server started successfully on {Config.SERVER_URL}")
+                print(f" Server started successfully on {Config.SERVER_URL}")
                 self._server_was_started_by_us = True
                 return True
             else:
-                print(f"❌ Failed to start server after {Config.SERVER_STARTUP_TIMEOUT} seconds")
+                print(f" Failed to start server after {Config.SERVER_STARTUP_TIMEOUT} seconds")
                 self._print_process_output("SERVER", self.server_output)
                 self.stop_server()
                 return False
         except Exception as e:
-            print(f"❌ Error starting server: {e}")
+            print(f" Error starting server: {e}")
             self.stop_server()
             return False
 
@@ -119,11 +119,11 @@ class OpenVikingServiceManager:
 
     def stop_server(self):
         if self.server_process:
-            print("🛑 Stopping server (started by us)...")
+            print(" Stopping server (started by us)...")
             self._terminate_process_tree(self.server_process.pid)
             self.server_process = None
         elif self._is_port_in_use(Config.SERVER_PORT):
-            print("🛑 Server was not started by us, but port is in use - trying to stop...")
+            print(" Server was not started by us, but port is in use - trying to stop...")
             proc = self._find_process_by_port(Config.SERVER_PORT)
             if proc:
                 print(
@@ -145,7 +145,7 @@ class OpenVikingServiceManager:
         except psutil.NoSuchProcess:
             pass
         except Exception as e:
-            print(f"⚠️  Error terminating process {pid}: {e}")
+            print(f"  Error terminating process {pid}: {e}")
 
     def start_all(self) -> bool:
         print("\n" + "=" * 60)
@@ -153,10 +153,10 @@ class OpenVikingServiceManager:
         print("=" * 60 + "\n")
 
         if not self.start_server():
-            print("\n❌ Failed to start all services")
+            print("\n Failed to start all services")
             return False
 
-        print("\n✅ All services started successfully!")
+        print("\n All services started successfully!")
         print("=" * 60 + "\n")
         return True
 
@@ -165,7 +165,7 @@ class OpenVikingServiceManager:
         print("Stopping OpenViking Services")
         print("=" * 60 + "\n")
         self.stop_server()
-        print("\n✅ All services stopped")
+        print("\n All services stopped")
         print("=" * 60 + "\n")
 
     def __enter__(self):

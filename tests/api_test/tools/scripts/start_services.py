@@ -11,7 +11,7 @@ def main():
 
     try:
         if not manager.start_all():
-            print("❌ Failed to start services")
+            print(" Failed to start services")
             return 1
 
         print("\n" + "=" * 60)

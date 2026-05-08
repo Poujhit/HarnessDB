@@ -5,18 +5,18 @@ OpenViking uses a dual-layer storage architecture that separates content storage
 ## Overview
 
 ```
-┌─────────────────────────────────────────┐
-│          VikingFS (URI Abstraction)      │
-│    URI Mapping · Hierarchical Access     │
-│           · Relation Management          │
-└────────────────┬────────────────────────┘
-        ┌────────┴────────┐
-        │                 │
-┌───────▼────────┐  ┌─────▼───────────┐
-│  Vector Index  │  │      AGFS       │
-│ (Semantic      │  │ (Content        │
-│  Search)       │  │  Storage)       │
-└────────────────┘  └─────────────────┘
+
+          VikingFS (URI Abstraction)      
+    URI Mapping  Hierarchical Access     
+            Relation Management          
+
+        
+                         
+  
+  Vector Index          AGFS       
+ (Semantic         (Content        
+  Search)           Storage)       
+  
 ```
 
 ## Dual-Layer Storage
@@ -41,9 +41,9 @@ VikingFS is the unified URI abstraction layer that hides underlying storage deta
 ### URI Mapping
 
 ```
-viking://resources/docs/auth  →  /local/resources/docs/auth
-viking://user/memories        →  /local/user/memories
-viking://agent/skills         →  /local/agent/skills
+viking://resources/docs/auth    /local/resources/docs/auth
+viking://user/memories          /local/user/memories
+viking://agent/skills           /local/agent/skills
 ```
 
 ### Core API
@@ -94,10 +94,10 @@ Each context directory follows a unified structure:
 
 ```
 viking://resources/docs/auth/
-├── .abstract.md          # L0 abstract
-├── .overview.md          # L1 overview
-├── .relations.json       # Relations table
-└── *.md                  # L2 detailed content
+ .abstract.md          # L0 abstract
+ .overview.md          # L1 overview
+ .relations.json       # Relations table
+ *.md                  # L2 detailed content
 ```
 
 ## Vector Index

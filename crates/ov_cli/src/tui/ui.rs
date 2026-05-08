@@ -68,7 +68,7 @@ fn render_tree(frame: &mut Frame, app: &App, area: ratatui::layout::Rect) {
         .map(|row| {
             let indent = "  ".repeat(row.depth);
             let icon = if row.is_dir {
-                if row.expanded { "▾ " } else { "▸ " }
+                if row.expanded { " " } else { " " }
             } else {
                 "  "
             };

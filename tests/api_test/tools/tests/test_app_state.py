@@ -34,10 +34,10 @@ async def test_app_state():
             print(f"app.state attributes: {dir(app.state)}")
 
             if hasattr(app.state, 'api_key_manager'):
-                print(f"\n✅ api_key_manager exists!")
+                print(f"\n api_key_manager exists!")
                 print(f"  api_key_manager: {app.state.api_key_manager}")
             else:
-                print(f"\n❌ api_key_manager does NOT exist!")
+                print(f"\n api_key_manager does NOT exist!")
 
             print("\n" + "="*80)
             print("Now let's test _get_api_key_manager function!")
@@ -54,14 +54,14 @@ async def test_app_state():
 
             try:
                 manager = _get_api_key_manager(mock_request)
-                print(f"✅ _get_api_key_manager returned: {manager}")
+                print(f" _get_api_key_manager returned: {manager}")
             except Exception as e:
-                print(f"❌ _get_api_key_manager error: {e}")
+                print(f" _get_api_key_manager error: {e}")
                 import traceback
                 traceback.print_exc()
 
     except Exception as e:
-        print(f"\n❌ Error: {e}")
+        print(f"\n Error: {e}")
         import traceback
         traceback.print_exc()
 

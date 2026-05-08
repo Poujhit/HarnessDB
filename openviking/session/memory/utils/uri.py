@@ -53,15 +53,11 @@ def render_template(
     Returns:
         Rendered template string
     """
-    # 创建 Jinja2 环境，允许未定义的变量（打印警告但不报错）
     env = jinja2.Environment(autoescape=False, undefined=jinja2.DebugUndefined)
 
-    # 创建模板变量
     template_vars = fields.copy()
-    # 始终传入 extract_context，即使是 None，避免模板中访问时 undefined
     template_vars["extract_context"] = extract_context
 
-    # 渲染模板
     jinja_template = env.from_string(template)
     return jinja_template.render(**template_vars).strip()
 
