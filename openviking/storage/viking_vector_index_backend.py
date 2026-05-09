@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """VikingDB storage backend for OpenViking."""
 
 from __future__ import annotations

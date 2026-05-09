@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 
 """Datasource entry points for event, state, probe, and aggregated metrics inputs."""
 

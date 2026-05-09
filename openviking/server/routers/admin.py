@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """Admin endpoints for OpenViking multi-tenant HTTP Server."""
 
 from fastapi import APIRouter, Depends, Path, Request

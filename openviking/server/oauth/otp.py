@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """OTP and short-code utilities for the OAuth 2.1 Phase-1 OTP grant."""
 
 from __future__ import annotations

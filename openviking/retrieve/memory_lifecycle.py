@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """Hotness scoring for cold/hot memory lifecycle management (#296).
 
 Provides a pure function to compute a 0.01.0 hotness score based on

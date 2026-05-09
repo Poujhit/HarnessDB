@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """Unified API Key management with support for both legacy and new formats.
 
 This module exports APIKeyManager which internally uses NewAPIKeyManager that:

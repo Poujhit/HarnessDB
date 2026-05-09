@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """Tests for the ollama embedding factory in EmbeddingConfig._create_embedder.
 
 Regression tests for two bugs fixed in the ollama factory lambda:

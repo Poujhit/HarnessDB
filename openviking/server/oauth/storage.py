@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """SQLite-backed OAuth state storage.
 
 Holds three tables  DCR clients, short-lived codes (auth codes + OTPs share

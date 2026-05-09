@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """Unit tests for retrieval statistics and observer."""
 
 from openviking.retrieve.retrieval_stats import RetrievalStats, RetrievalStatsCollector

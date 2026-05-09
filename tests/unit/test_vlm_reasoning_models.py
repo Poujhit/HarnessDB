@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """Tests for reasoning-model parameter translation in the OpenAI VLM backend.
 
 OpenAI reasoning-model families (gpt-5, o1, o3, o4) reject the `max_tokens` and

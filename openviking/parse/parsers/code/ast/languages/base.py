@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """Abstract base class for language-specific AST extractors."""
 
 from abc import ABC, abstractmethod

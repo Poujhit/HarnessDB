@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """Tests for ``vlm.timeout`` configuration propagation.
 
 Before this was wired through, ``_build_openai_client_kwargs`` exposed a

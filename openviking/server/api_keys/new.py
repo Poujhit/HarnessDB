@@ -1,5 +1,4 @@
-# Copyright (c) 2026 Beijing Volcano Engine Technology Co., Ltd.
-# SPDX-License-Identifier: AGPL-3.0
+
 """New format API Key implementation with directly decodable identity.
 
 This implementation delegates legacy format support to LegacyAPIKeyManager
