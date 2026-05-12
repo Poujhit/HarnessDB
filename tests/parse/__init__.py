@@ -1,3 +1,0 @@
-
-
-"""Directory scan test module"""

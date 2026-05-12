@@ -3,10 +3,10 @@ name = "ragfs"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.91.1"
-authors = ["OpenViking Contributors"]
+authors = ["HarnessDB Contributors"]
 description = "Rust implementation of AGFS - Aggregated File System for AI Agents"
 license = "Apache-2.0"
-repository = "https://github.com/OpenViking/openviking"
+repository = "https://github.com/harnessdb/harnessdb"
 keywords = ["filesystem", "agents", "rest-api", "plugin-system"]
 categories = ["filesystem", "network-programming"]
 

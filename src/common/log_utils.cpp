@@ -42,7 +42,7 @@ void init_logging(const std::string& log_level, const std::string& log_output,
           std::make_shared<spdlog::sinks::basic_file_sink_mt>(log_output, true);
     }
 
-    auto logger = std::make_shared<spdlog::logger>("vikingdb", sink);
+    auto logger = std::make_shared<spdlog::logger>("harnessdb", sink);
     logger->set_level(level);
 
     logger->set_pattern(log_format);

@@ -20,10 +20,10 @@ namespace vdb = vectordb;
 
 namespace {
 
-constexpr const char* kIndexCapsuleName = "openviking.vectordb.IndexEngine";
-constexpr const char* kStoreCapsuleName = "openviking.vectordb.KVStore";
-constexpr const char* kSchemaCapsuleName = "openviking.vectordb.Schema";
-constexpr const char* kBytesRowCapsuleName = "openviking.vectordb.BytesRow";
+constexpr const char* kIndexCapsuleName = "harnessdb.vectordb.IndexEngine";
+constexpr const char* kStoreCapsuleName = "harnessdb.vectordb.KVStore";
+constexpr const char* kSchemaCapsuleName = "harnessdb.vectordb.Schema";
+constexpr const char* kBytesRowCapsuleName = "harnessdb.vectordb.BytesRow";
 
 struct SchemaHandle {
   std::shared_ptr<vdb::Schema> schema;
@@ -1515,7 +1515,7 @@ PyMethodDef kModuleMethods[] = {
 PyModuleDef kModuleDef = {
     PyModuleDef_HEAD_INIT,
     "_ov_engine_backend",
-    "OpenViking abi3 vectordb backend.",
+    "HarnessDB abi3 vectordb backend.",
     -1,
     kModuleMethods,
 };

@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.15)
 
-project(openviking_cpp)
+project(harnessdb_cpp)
 
 include(CheckCXXCompilerFlag)
 include(CMakeParseArguments)
@@ -317,7 +317,7 @@ if(OV_PLATFORM_X86)
         set(OV_ENGINE_IMPL_TARGET "engine_impl")
     endif()
 
-    message(STATUS "OpenViking x86 engine variants: ${OV_BUILT_X86_VARIANTS}")
+    message(STATUS "HarnessDB x86 engine variants: ${OV_BUILT_X86_VARIANTS}")
 else()
     add_library(engine_index_native STATIC ${OV_INDEX_SOURCES})
     target_compile_options(engine_index_native PRIVATE -fPIC)
@@ -345,5 +345,5 @@ else()
     endif()
     set(OV_ENGINE_IMPL_TARGET "engine_impl")
 
-    message(STATUS "OpenViking native engine backend: _native")
+    message(STATUS "HarnessDB native engine backend: _native")
 endif()
